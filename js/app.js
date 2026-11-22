@@ -286,9 +286,20 @@
     var s = estado(), r = rutaSugerida();
     h += "<details><summary>Ruta de " + esc(datos.actual) + "</summary><p>Final sugerido: <b>" + r.final + "</b></p><ul>" + r.razones.map(function (x) { return "<li>" + x[1] + "</li>"; }).join("") + "</ul>" +
       "<p>Confianza: " + Object.keys(s.confianza).map(function (p) { return C.personajes[p].nombre + " " + s.confianza[p]; }).join(" · ") + "</p></details>";
+    var sr = [];
+    Object.keys(datos.equipos).forEach(function (eq) { (datos.equipos[eq].sinRespuesta || []).forEach(function (x) { sr.push({ eq: eq, pid: x.pid, texto: x.texto, duda: x.duda }); }); });
+    h += "<details><summary>Preguntas sin buena respuesta (" + sr.length + ")</summary>" +
+      (sr.length ? "<p class='ayuda'>Lo que los equipos preguntaron y el motor no supo contestar o tuvo que pedir aclaración. Cópialas y mándalas para agregar esas respuestas.</p><ul id='sr-lista'>" +
+        sr.map(function (x) { return "<li><b>" + esc(C.personajes[x.pid].nombre) + "</b> · " + esc(x.texto) + (x.duda ? " <small>(pidió aclaración)</small>" : "") + " <small>· " + esc(x.eq) + "</small></li>"; }).join("") +
+        "</ul><button class='btn chico' id='sr-copiar'>Copiar la lista</button>" : "<p>Ninguna por ahora.</p>") + "</details>";
     h += "</div><div class='acciones'><button class='btn' id='fac-todas'>Entregar todas las evidencias</button><button class='btn' id='fac-salir'>Salir del modo facilitador</button><button class='btn prim' data-cerrar>Cerrar</button></div>";
     modal(h, function (m) {
       m.querySelector("#fac-todas").onclick = function () { registrarEv(Object.keys(C.evidencias)); pintarEtapa(); };
+      var cp = m.querySelector("#sr-copiar");
+      if (cp) cp.onclick = function () {
+        var txt = sr.map(function (x) { return C.personajes[x.pid].nombre + ": " + x.texto; }).join("\n");
+        try { navigator.clipboard.writeText(txt).then(function () { aviso("Lista copiada"); }); } catch (e) { prompt("Copia la lista:", txt); }
+      };
       m.querySelector("#fac-salir").onclick = function () { fac = false; document.body.classList.remove("fac"); $("#btn-fac").textContent = "Modo facilitador"; cerrarModal(); pintarEtapa(); pintarEquipo(); };
     });
   }

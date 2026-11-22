@@ -36,7 +36,7 @@ window.DM_DIALOGOS = {
   "proveedor": ["proveedor*", "cambiar de proveedor"],
 
   "t_1x1": ["1x1", "uno por uno", "problem solving", "grasping"],
-  "t_compuerta": ["compuerta", "escalar*", "escalamiento", "controla la zona", "100% controlable", "cien por ciento controlable"],
+  "t_compuerta": ["compuerta", "escal*", "escalamiento", "controla la zona", "100% controlable", "cien por ciento controlable"],
   "t_dmaic": ["dmaic", "fases", "define measure"],
   "t_qrep": ["qrep", "qdep", "que deberia pasar"],
   "t_punto_causa": ["punto de causa"],
