@@ -1,0 +1,29 @@
+{
+  "_nota": "Cambia voice_id por voces en español de México de la Voice Library de ElevenLabs (busca 'Mexican Spanish'). Las de abajo son voces predeterminadas que hablan español con el modelo multilingüe.",
+  "modelo": "eleven_multilingual_v2",
+  "formato": "mp3_44100_128",
+  "voces": {
+    "villarreal": {"voice_id": "JBFqnCBsd6RMkjVDRZzb", "stability": 0.55, "similarity_boost": 0.8, "style": 0.15},
+    "salazar":    {"voice_id": "pqHfZKP75CvOlQylNhV4", "stability": 0.5,  "similarity_boost": 0.8, "style": 0.2},
+    "marcos":     {"voice_id": "nPczCjzI2devNBz1zQrb", "stability": 0.4,  "similarity_boost": 0.8, "style": 0.35},
+    "donchuy":    {"voice_id": "2EiwWnXFnvU5JabPnv8n", "stability": 0.45, "similarity_boost": 0.8, "style": 0.3},
+    "beto":       {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "stability": 0.4,  "similarity_boost": 0.8, "style": 0.3},
+    "rosa":       {"voice_id": "EXAVITQu4vr4xnSDxMaL", "stability": 0.45, "similarity_boost": 0.8, "style": 0.3},
+    "lupita":     {"voice_id": "cgSgspJ2msm6clMCkdW9", "stability": 0.4,  "similarity_boost": 0.8, "style": 0.35},
+    "paty":       {"voice_id": "FGY2WhTYpPnrIDTdsKH5", "stability": 0.45, "similarity_boost": 0.8, "style": 0.25},
+    "ana":        {"voice_id": "XrExE9yKIg1WjnnlVkGX", "stability": 0.5,  "similarity_boost": 0.8, "style": 0.2},
+    "coach":      {"voice_id": "Xb7hH8MSUJpSbSDYk0k2", "stability": 0.6,  "similarity_boost": 0.8, "style": 0.1}
+  },
+  "pronunciacion": [
+    ["8D-AUR-0457", "ocho de, A, U, R, cero cuatro cinco siete"],
+    ["ODS-L2-014", "o de ese, ele dos, cero catorce"],
+    ["OT 4471", "o te cuarenta y cuatro setenta y uno"],
+    ["DP-220", "de pe doscientos veinte"],
+    ["5W+1H", "cinco W más una H"],
+    ["2.º", "segundo"], ["1.º", "primer"], ["3.º", "tercer"], ["1.er", "primer"],
+    ["°C", " grados"], ["8D", "ocho de"], ["A/B", "A B"], ["B/C", "B entre C"],
+    ["R&R", "erre y erre"], ["MSA", "eme ese a"], ["TDS", "te de ese"], ["ODS", "o de ese"],
+    ["1x1", "uno por uno"], ["A3", "a tres"], ["L2", "ele dos"], ["LH", "ele hache"], ["RH", "erre hache"],
+    ["κ", "kappa"], ["%", " por ciento"]
+  ]
+}

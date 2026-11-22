@@ -1,0 +1,16 @@
+# Nunca subir llaves
+.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+
+# Respaldos grabados (pesados)
+*.webm
+*.mp4
+
+# Windows / OneDrive
+Thumbs.db
+desktop.ini
+~$*
