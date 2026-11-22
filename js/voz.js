@@ -7,23 +7,47 @@
   var ajustes = { mudo: false, volumen: 1, voces: true };
   var actual = null, cancelado = 0, vocesSis = [];
 
-  function cargarVoces() { try { vocesSis = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { vocesSis = []; } }
+  function cargarVoces() { try { vocesSis = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { vocesSis = []; } asignadas = null; if (window.DM_ALCAMBIAR_VOCES) window.DM_ALCAMBIAR_VOCES(); }
   cargarVoces();
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = cargarVoces;
 
-  function vozSistema(pid) {
-    var es = vocesSis.filter(function (v) { return /^es/i.test(v.lang); });
+  /* Elige la mejor voz del sistema: prefiere las neuronales "Natural" (Edge) en español de México,
+     y reparte una voz distinta a cada personaje del mismo género. */
+  var FEM = /(dalia|renata|larissa|marina|nuria|candela|beatriz|carlota|paloma|sabina|helena|laura|elvira|paulina|monica|lucia|camila|elena|ximena|abril|irene|triana|vera|estrella|teresa|google español)/i;
+  var MAS = /(jorge|cecilio|gerardo|liberto|luciano|pelayo|yago|raul|pablo|alvaro|alonso|tomas|diego|juan|carlos|arnau|dario|elias|saul|teo|emilio)/i;
+  var asignadas = null;
+  function calidad(v) {
+    var s = 0, n = v.name;
+    if (/natural/i.test(n)) s += 6; else if (/online|neural|premium|enhanced/i.test(n)) s += 3;
+    if (/es[-_]MX/i.test(v.lang)) s += 4; else if (/es[-_](US|419)/i.test(v.lang)) s += 2.5; else if (/es[-_](CO|AR|CL|PE|VE)/i.test(v.lang)) s += 1.5;
+    if (/google/i.test(n)) s += 1;
+    if (/desktop/i.test(n)) s -= 1;
+    return s;
+  }
+  function repartir() {
+    var es = vocesSis.filter(function (v) { return /^es/i.test(v.lang); }).sort(function (a, b) { return calidad(b) - calidad(a); });
     if (!es.length) return null;
-    var mx = es.filter(function (v) { return /MX|419|US/i.test(v.lang); });
-    var lista = mx.length ? mx : es;
-    var g = (C.personajes[pid] || {}).genero;
-    var fem = /(sabina|paulina|helena|laura|elvira|dalia|monica|lucia|paloma|camila|female|mujer|google español de estados)/i;
-    var mas = /(raul|jorge|pablo|alvaro|diego|juan|carlos|gerardo|male|hombre)/i;
-    var pref = lista.filter(function (v) { return g === "f" ? fem.test(v.name) : mas.test(v.name); });
-    var pool = pref.length ? pref : lista;
-    // Distribuye personajes entre las voces disponibles para que no suenen todos igual.
-    var idx = Object.keys(C.personajes).indexOf(pid);
-    return pool[Math.max(0, idx) % pool.length];
+    var fem = es.filter(function (v) { return FEM.test(v.name); }), mas = es.filter(function (v) { return MAS.test(v.name); });
+    // Solo las de mejor calidad, para no mezclar voces naturales con robóticas.
+    function mejores(l) { if (!l.length) return es; var top = calidad(l[0]); var m = l.filter(function (v) { return calidad(v) >= top - 2; }); return m.length ? m : l; }
+    fem = mejores(fem); mas = mejores(mas);
+    var r = {}, fi = 0, mi = 0;
+    // Orden pensado para que los personajes que conviven en escena tengan voces distintas.
+    ["villarreal", "salazar", "marcos", "rosa", "lupita", "paty", "ana", "donchuy", "beto", "coach"].forEach(function (pid) {
+      var g = (C.personajes[pid] || {}).genero;
+      r[pid] = g === "f" ? fem[fi++ % fem.length] : mas[mi++ % mas.length];
+    });
+    return r;
+  }
+  function vozSistema(pid) {
+    if (!asignadas || !Object.keys(asignadas).length) asignadas = repartir() || {};
+    return asignadas[pid] || null;
+  }
+  function describirVoces() {
+    if (!asignadas) asignadas = repartir() || {};
+    var v = asignadas.rosa || asignadas.villarreal;
+    if (!v) return "Sin voz del sistema: solo subtítulos";
+    return /natural/i.test(v.name) ? "Voces naturales del sistema (" + v.lang + ")" : "Voz del sistema básica · para mejores voces abre el sitio en Microsoft Edge";
   }
 
   function estimar(texto) { return Math.max(1400, texto.split(/\s+/).length * 380 + 500); }
@@ -54,7 +78,9 @@
           var u = new SpeechSynthesisUtterance(texto.replace(/“|”/g, ""));
           var v = vozSistema(pid); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "es-MX";
           var vz = (C.personajes[pid] || {}).voz || {};
-          u.pitch = vz.pitch || 1; u.rate = vz.rate || 1; u.volume = ajustes.volumen;
+          var nat = v && /natural/i.test(v.name);
+          // Las voces naturales ya suenan distintas; se les mueve poco el tono para que no se oigan raras.
+          u.pitch = 1 + ((vz.pitch || 1) - 1) * (nat ? 0.35 : 1); u.rate = 1 + ((vz.rate || 1) - 1) * (nat ? 0.6 : 1); u.volume = ajustes.volumen;
           var guard = setTimeout(fin, estimar(texto) * 2.2 + 2000);
           u.onend = function () { clearTimeout(guard); fin(); };
           u.onerror = function () { clearTimeout(guard); setTimeout(fin, 300); };
@@ -99,5 +125,6 @@
   }
 
   window.DM_VOZ = { decir: decir, detener: detener, ajustes: ajustes, ambiente: ambiente,
-    tieneAudio: function (id) { return !!disponibles[id]; }, totalAudios: function () { return Object.keys(disponibles).length; } };
+    tieneAudio: function (id) { return !!disponibles[id]; }, totalAudios: function () { return Object.keys(disponibles).length; },
+    describir: describirVoces, vozDe: function (pid) { var v = vozSistema(pid); return v ? v.name : null; } };
 })();

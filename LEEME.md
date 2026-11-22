@@ -9,6 +9,47 @@ Funciona sin internet y sin instalar nada.
 2. Haz doble clic en `index.html`. Se abre en Chrome o Edge. Firefox y Safari también sirven, pero Chrome y Edge son los recomendados.
 3. Para proyectar, usa pantalla completa (F11).
 
+## Cómo se usa en el curso
+
+El sitio **no sustituye el material impreso**: lo complementa. Sustituye los archivos de video y vuelve el gemba recorrible. Lo que los equipos escriben, calculan y entregan sigue en papel.
+
+| Lo hace el sitio | Sigue en papel |
+|---|---|
+| Los 6 videos (V1–V6) proyectados | Cuaderno del participante: ejercicios, cuentas, apuntes |
+| Planta virtual: recorrer, medir, observar | Expediente: tarjetas E01–E18, fichas de Fisher, pasaporte |
+| Entrevistas a los personajes y coach | Hojas 1x1, escalamiento y A3 |
+| Ejercicio 1 calificado en pantalla | Pósters de las estaciones (respaldo del gemba) |
+| Ruta de cada equipo y final sugerido | Prueba PRE/POST y certificado |
+
+**Equipo necesario:**
+- **Proyector:** tu computadora, con el sitio abierto en Edge y en pantalla completa (F11). Edge trae voces naturales en español.
+- **Una laptop o tablet por mesa, si se puede:** cada equipo abre el enlace y elige su nombre con el botón «Equipo» para recorrer la planta y entrevistar.
+- **Sin dispositivos por mesa:** proyecta la planta y maneja tú; los equipos te dicen a dónde ir y qué preguntar, y su vocero dicta la pregunta.
+- **Modo facilitador:** ábrelo en tu celular o en otra pestaña que no se proyecte, para ver claves y rutas sin que los equipos las vean.
+
+**Las evidencias (E01–E18):** no se sube nada a ningún lado; el sitio no tiene servidor.
+- Cuando un equipo «recibe» una evidencia en la app (por preguntar bien o por tocar la ficha técnica), le entregas la tarjeta impresa, igual que antes.
+- Con el botón «Entregar» del modo facilitador marcas en la app las tarjetas que repartes a mano.
+- Así la app y el papel van parejos.
+
+**Lo que entregan los equipos:** el cuaderno, la hoja 1x1, el A3 y el pasaporte con sus DaiPuntos, en papel. Como respaldo digital opcional, en la etapa Cierre está «Resumen del equipo»: con «Imprimir → Guardar como PDF» queda su bitácora, lo que dijeron los personajes, sus evidencias y su ruta, y lo pueden mandar por correo o Teams.
+
+**El día, paso a paso:**
+
+| Hora | Bloque | En pantalla | En papel |
+|---|---|---|---|
+| 0:00 | Apertura | V1 y la contención | Prueba PRE, cuaderno p. 6 |
+| 0:20 | Cómo se hace un 1x1 | Coach (chips de la etapa) | Cuaderno pp. 7–8 |
+| 0:35 | Junta caótica | V4 + Ejercicio 1 | Cuaderno p. 9 |
+| 0:50 | Gemba | V2, planta y entrevistas (V3 Rosa) | Bitácora p. 10, hoja 1x1, tarjetas E06, E09 y E10 |
+| 1:35 | Compuerta | Coach | Cuaderno p. 12, hoja de escalamiento |
+| 2:00 | Define y Measure | Evidencias E02–E04, E08, E11 y E12, coach | Cuaderno pp. 13–18 |
+| 4:00 | Analyze | E13 y E14 (Marcos y Salazar cambian de postura) | Cuaderno pp. 19–24, fichas |
+| 5:30 | Improve y Control | V5 (criterio antes del piloto), E15–E17 | Cuaderno pp. 25–30 |
+| 6:40 | Cierre | V6 con el final de cada ruta, resumen del equipo | A3 p. 31, prueba POST, 30/60/90 |
+
+La teoría corta de cada bloque se explica con el cuaderno y los pósters. El sitio sirve de guía visual del día: las flechas siguen la agenda.
+
 ## Qué incluye
 
 | Pieza | Dónde está | Qué hace |

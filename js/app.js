@@ -243,7 +243,7 @@
     $("#equipo-nombre").textContent = datos.actual;
     $("#equipo-ev").textContent = s.expediente.length + " de 18";
     var aud = V.totalAudios();
-    $("#voz-estado").textContent = aud ? "Voces ElevenLabs: " + aud + " audios" : "Voz del sistema (aún sin audios de ElevenLabs)";
+    $("#voz-estado").textContent = aud ? "Voces de ElevenLabs (" + aud + " audios)" : V.describir();
     pintarExpediente();
   }
   function elegirEquipo() {
@@ -318,5 +318,6 @@
     alCerrarCine: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
   };
   window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API);
+  window.DM_ALCAMBIAR_VOCES = function () { try { pintarEquipo(); } catch (e) {} };
   iniciar();
 })();

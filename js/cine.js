@@ -485,8 +485,8 @@
     if (el.raiz) return;
     var d = document.createElement("div"); d.id = "cine"; d.className = "cine"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Video del caso");
     d.innerHTML = '<div class="cine-marco"><div class="cine-lienzo"><svg class="cine-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"><g class="cam"></g></svg>' +
-      '<div class="cine-capa"></div><div class="cine-rotulo"></div><div class="cine-sub"></div><div class="cine-panel"></div></div>' +
-      '<div class="cine-barra"><span class="cine-titulo"></span><div class="cine-ctrl">' +
+      '<div class="cine-capa"></div><img class="cine-logo" src="img/daimay_blanco.png" alt=""><div class="cine-rotulo"></div><div class="cine-sub"></div><div class="cine-panel"></div></div>' +
+      '<div class="cine-barra"><span class="cine-izq"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><span class="cine-titulo"></span></span><div class="cine-ctrl">' +
       '<button class="btn chico" data-c="pausa">Pausa</button><button class="btn chico" data-c="saltar">Saltar línea</button><button class="btn chico" data-c="reiniciar">Reiniciar</button>' +
       '<button class="btn chico" data-c="subs" aria-pressed="true">Subtítulos</button><button class="btn chico solo-fac" data-c="grabar">Grabar respaldo</button><button class="btn chico" data-c="cerrar">Cerrar</button></div></div></div>';
     document.body.appendChild(d);
