@@ -467,3 +467,13 @@ body.con-doe { overflow: hidden; }
 .doe-ver { list-style: none; padding: 0; } .doe-ver li { padding: 6px 0; }
 .doe-q { background: var(--papel); border-radius: var(--r); padding: 14px 18px; margin: 12px 0; } .doe-exp { font-size: .92rem; margin: 6px 0 0; }
 .doe-elegir { display: grid; gap: 14px; max-width: 640px; margin: 40px auto; } .doe-card { text-align: left; background: var(--papel); border: 0; border-left: 8px solid var(--rojo); border-radius: var(--r); padding: 22px 24px; cursor: pointer; font: inherit; } .doe-card b { display: block; font-family: var(--disp); font-size: 1.6rem; } .doe-card:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, .15); } .doe-card span { color: var(--tinta-s); }
+
+/* Caso termoformado: mapa térmico */
+.doe-opc { display: flex; gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+.doe-mapa { border-collapse: separate; border-spacing: 4px; width: 100%; max-width: 760px; }
+.doe-mapa th { font-family: var(--disp); text-align: left; padding: 4px 8px; white-space: nowrap; }
+.doe-mapa td { text-align: center; }
+.celda { width: 100%; min-width: 64px; min-height: 48px; padding: 12px 6px; border: 2px solid transparent; border-radius: 6px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.celda.sel { border-color: var(--tinta); outline: 2px solid var(--amarillo); }
+.doe-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .85rem; margin: 10px 0; }
+.doe-leyenda span { display: inline-block; width: 18px; height: 14px; border-radius: 3px; }

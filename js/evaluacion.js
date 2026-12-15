@@ -48,6 +48,12 @@
       it("DOE", "Acertó la pregunta sobre qué hacer con un óptimo no corrido", ac.q4);
       it("DOE", "Corrió la confirmación de 30 piezas", !!dz.conf);
     }
+    var tf = (s.tf && s.tf.aciertos) || {};
+    if (s.tf && s.tf.resp) {
+      it("Datos", "Acertó la máquina de mayor scrap en el Pareto", tf.p1);
+      it("Datos", "Identificó la mayor desviación térmica del mapa", tf.m1);
+      it("Datos", "Interpretó bien la asociación scrap-temperatura (no prueba causa)", tf.m3);
+    }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
     var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;

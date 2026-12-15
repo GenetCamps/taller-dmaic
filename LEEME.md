@@ -75,6 +75,10 @@ Para ensayar sin internet elige **Solo esta computadora** al crear la sesión y 
 
 **Cuidado:** el enlace de sesión lleva la llave. Compártelo solo con los equipos del taller; vence con la llave (1 día).
 
+## Caso termoformado (botón «Caso termoformado»)
+
+Menú con **Pareto por máquina** (por mes, solo las 6 del estudio), **mapa térmico** (desviación contra 343 °C por máquina y zona, con aviso de pocas lecturas), **scrap contra temperatura** (Spearman) y 7 preguntas. Los datos y la configuración se leen del repositorio privado (`scrap_maquinas.csv`, `termicos_zonas.csv`, `tf_config.json`) o de `privado/` para ensayar.
+
 ## Laboratorio de DOE (casos Green Belt y Black Belt)
 
 Botón **Laboratorio DOE** en la barra. Caso «La visera que suena» (cliente Aurora), con datos internos de Daimay.
