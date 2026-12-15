@@ -16,7 +16,7 @@
     if (!d.equipos[d.actual]) d.equipos[d.actual] = nuevoEstado();
     return d;
   }
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} pintarEquipo(); }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} pintarEquipo(); if (window.DM_SYNC) DM_SYNC.cambio(); }
   function estado() { var s = datos.equipos[datos.actual]; if (!s) s = datos.equipos[datos.actual] = nuevoEstado(); s.flags = s.flags || {}; s.chats = s.chats || {}; return s; }
 
   function registrarEv(lista) {
@@ -25,20 +25,7 @@
     if (nuevas.length) { guardar(); aviso("Nueva evidencia: " + nuevas.map(function (e) { return e + " · " + C.evidencias[e].titulo; }).join(", ")); }
   }
 
-  function rutaSugerida() {
-    var s = estado(), f = s.flags, r = [];
-    var culpaBeto = (f.culpa || 0) > 0 || (s.contencion || []).indexOf("culpable") >= 0 || (s.ej1 && s.ej1[3] && s.ej1[3].t === "H");
-    if (culpaBeto) r.push(["C2", "Buscaron culpable en una persona (Beto) en algún momento."]);
-    if ((f.vinil || 0) > 0) r.push(["C5", "Propusieron cambiar de proveedor de vinil."]);
-    if ((s.contencion || []).length === 1 && s.contencion[0] === "insp100") r.push(["C1", "La contención fue solo inspección al 100%."]);
-    if (s.pilotoDecision === "marcha") r.push(["C6", "Ajustaron el piloto sobre la marcha."]);
-    if (s.pilotoDecision === "escalar" || s.pilotoDecision === "meta") r.push(["C4", "Siguieron con un piloto que no cumplió el criterio."]);
-    if (!r.length) {
-      if (s.pilotoDecision === "analyze") r.push(["C8", "Regresaron a Analyze con el piloto fallido y no culparon a nadie."]);
-      else r.push(["C1", "Todavía no llegan a Improve: si hoy se quedan en la contención, este es su final."]);
-    }
-    return { final: r[0][0], razones: r };
-  }
+  function rutaSugerida(s) { return window.DM_EVAL.ruta(s || estado()); }
 
   /* ---------- Avisos ---------- */
   function aviso(t) {
@@ -292,8 +279,9 @@
       (sr.length ? "<p class='ayuda'>Lo que los equipos preguntaron y el motor no supo contestar o tuvo que pedir aclaración. Cópialas y mándalas para agregar esas respuestas.</p><ul id='sr-lista'>" +
         sr.map(function (x) { return "<li><b>" + esc(C.personajes[x.pid].nombre) + "</b> · " + esc(x.texto) + (x.duda ? " <small>(pidió aclaración)</small>" : "") + " <small>· " + esc(x.eq) + "</small></li>"; }).join("") +
         "</ul><button class='btn chico' id='sr-copiar'>Copiar la lista</button>" : "<p>Ninguna por ahora.</p>") + "</details>";
-    h += "</div><div class='acciones'><button class='btn' id='fac-todas'>Entregar todas las evidencias</button><button class='btn' id='fac-salir'>Salir del modo facilitador</button><button class='btn prim' data-cerrar>Cerrar</button></div>";
+    h += "</div><div class='acciones'><button class='btn prim' id='fac-vivo'>Sesión en vivo</button><button class='btn' id='fac-todas'>Entregar todas las evidencias</button><button class='btn' id='fac-salir'>Salir del modo facilitador</button><button class='btn prim' data-cerrar>Cerrar</button></div>";
     modal(h, function (m) {
+      m.querySelector("#fac-vivo").onclick = function () { cerrarModal(); window.DM_VIVO.abrir(); };
       m.querySelector("#fac-todas").onclick = function () { registrarEv(Object.keys(C.evidencias)); pintarEtapa(); };
       var cp = m.querySelector("#sr-copiar");
       if (cp) cp.onclick = function () {
@@ -309,7 +297,7 @@
     $(".dia").innerHTML = ETAPAS.map(function (e, i) {
       return '<button class="chev" data-etapa="' + e.id + '" style="--i:' + i + '"><span class="chev-h">' + e.h + "</span><b>" + e.n + "</b></button>";
     }).join("");
-    $$(".dia .chev").forEach(function (b) { b.onclick = function () { etapa = b.dataset.etapa; pintarEtapa(); }; });
+    $$(".dia .chev").forEach(function (b) { b.onclick = function () { etapa = b.dataset.etapa; pintarEtapa(); if (window.DM_SYNC) DM_SYNC.cambio(); }; });
     $("#btn-equipo").onclick = elegirEquipo;
     $("#btn-fac").onclick = modoFac;
     $("#btn-exp").onclick = function () { pintarExpediente(); $("#exp").classList.toggle("ver"); };
@@ -329,6 +317,21 @@
     alCerrarCine: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
   };
   window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API);
+  /* Sincronización en vivo con el facilitador (solo si abrieron un enlace de sesión) */
+  function pintarSync(st) {
+    var p = document.getElementById("sync-pill"); if (!p) return;
+    if (!st.activa || st.rol === "admin") { p.hidden = true; return; }
+    p.hidden = false;
+    var txt = st.red === "en vivo" ? (st.pendiente ? "Guardando…" : "En vivo · guardado") : st.red === "conectando" ? "Conectando…" : "Sin conexión · se reintenta";
+    p.textContent = txt; p.className = "sync-pill " + (st.red === "en vivo" ? "ok" : st.red === "conectando" ? "" : "mal"); p.title = st.error || ("Sesión " + st.sesion);
+  }
+  DM_SYNC.alCambiarEstado(pintarSync);
+  DM_SYNC.iniciarDesdeEnlace();
+  DM_SYNC.conectarApp({
+    estado: estado, nombre: function () { return datos.actual; }, etapa: function () { return etapa; }, registrarEv: registrarEv,
+    adoptar: function (e) { datos.equipos[datos.actual] = e; guardar(); pintarEtapa(); aviso("Recuperamos el avance de " + datos.actual); }
+  });
+  var bv = document.getElementById("btn-vivo"); if (bv) bv.onclick = function () { window.DM_VIVO.abrir(); };
   window.DM_ALCAMBIAR_VOCES = function () { try { pintarEquipo(); } catch (e) {} };
   iniciar();
 })();

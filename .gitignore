@@ -14,3 +14,8 @@ __pycache__/
 Thumbs.db
 desktop.ini
 ~$*
+
+# Documentos de otros trabajos que viven en esta carpeta: no publicar
+Propuesta_Consultoria.html
+img/logo.svg
+img/red-*.jpg

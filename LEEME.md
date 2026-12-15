@@ -50,6 +50,31 @@ El sitio **no sustituye el material impreso**: lo complementa. Sustituye los arc
 
 La teoría corta de cada bloque se explica con el cuaderno y los pósters. El sitio sirve de guía visual del día: las flechas siguen la agenda.
 
+## Sesión en vivo (equipos conectados al facilitador)
+
+Cada equipo trabaja en su laptop y el facilitador ve el avance de todos en tiempo casi real (5 a 15 segundos).
+Los datos se guardan en el repositorio **privado** `taller-dmaic-datos`.
+
+**Antes del taller (una vez por sesión):**
+1. En GitHub: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+   - Repository access: solo `taller-dmaic-datos`.
+   - Permissions → Repository → **Contents: Read and write**.
+   - Vencimiento: **1 día**.
+2. Abre el sitio, entra al **Modo facilitador** (clave 0457) → **Sesión en vivo**.
+3. Escribe el nombre de la sesión, pega la llave y pulsa **Crear sesión**. Te da un **enlace de sesión**.
+4. Mándales ese enlace a los equipos (Teams o proyectado). La llave no se escribe en ningún lado: va dentro del enlace y la app la borra de la barra de direcciones.
+
+**Durante el taller:** cada equipo abre el enlace, elige su nombre de equipo y trabaja normal. Verás:
+- El **ranking** (gana la evidencia, no la velocidad), con **Proyectar ranking** para mostrarlo en pantalla.
+- Una tarjeta por equipo con su etapa, evidencias y **alertas** (culpó a alguien, quiere cambiar de proveedor, ajustó el piloto sobre la marcha, lleva rato sin actividad).
+- Al tocar un equipo: sus puntos automáticos, su ruta sugerida (C1 a C8), lo que respondió contra la clave y lo que le preguntó a los personajes.
+- **Entregar evidencias** a un equipo o a todos; les aparecen solas en su expediente.
+
+Si un equipo cambia de laptop o recarga la página, recupera su avance. Si se cae el wifi, sigue trabajando y se guarda al volver la conexión.
+Para ensayar sin internet elige **Solo esta computadora** al crear la sesión y abre el enlace en varias pestañas.
+
+**Cuidado:** el enlace de sesión lleva la llave. Compártelo solo con los equipos del taller; vence con la llave (1 día).
+
 ## Qué incluye
 
 | Pieza | Dónde está | Qué hace |

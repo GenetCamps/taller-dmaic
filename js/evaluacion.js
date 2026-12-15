@@ -1,0 +1,93 @@
+/* Reglas de puntos, alertas y ruta. Funciones puras: reciben el estado de un equipo y devuelven resultados.
+   Las usan el equipo (su propia pantalla) y el tablero en vivo del facilitador, para que siempre coincidan.
+   Criterio del ranking (como pide la guía): gana la evidencia, no la velocidad. */
+(function () {
+  var C = window.DM_CASO;
+
+  function ej1(s) {
+    var ej = s.ej1 || {}, r = { resp: 0, bien: 0, ops: 0, h8: false };
+    C.clave_ej1.forEach(function (k) {
+      var v = ej[k.n] || {};
+      if (v.t) r.resp++;
+      var ok = v.t === k.tipo;
+      if (k.tipo === "H" && ok) ok = (v.s === "si") === !!k.sirve || !v.s;
+      if (v.t === "O" && k.tipo === "O") r.ops++;
+      if (k.n === 8 && v.t === "H" && v.s === "no") r.h8 = true;
+      if (ok) r.bien++;
+    });
+    return r;
+  }
+
+  function entrevistados(s) {
+    var n = 0;
+    Object.keys(s.chats || {}).forEach(function (p) {
+      if (p !== "coach" && (s.chats[p] || []).some(function (m) { return m.de === "yo"; })) n++;
+    });
+    return n;
+  }
+
+  /* Puntos automáticos. Lo que no se puede calificar solo (texto libre) lo marca el facilitador. */
+  function puntos(s) {
+    s = s || {};
+    var g = s.gemba || { notas: [], claves: [], visitadas: [] }, e1 = ej1(s), con = s.contencion || [], d = [];
+    function it(bloque, txt, ok) { d.push({ bloque: bloque, txt: txt, ok: !!ok }); }
+    it("Llamada", "Su contención no busca culpables", con.length && con.indexOf("culpable") < 0);
+    it("Llamada", "Incluyó aislar y responder al cliente", con.indexOf("aislar") >= 0 && con.indexOf("responder") >= 0);
+    it("Ej. 1", "Separó al menos 5 opiniones", e1.ops >= 5);
+    it("Ej. 1", "Encontró el hecho que NO sirve (#8)", e1.h8);
+    it("Ej. 1", "10 o más de las 12 frases bien clasificadas", e1.bien >= 10);
+    it("Ej. 2", "Visitó al menos 3 estaciones", (g.visitadas || []).length >= 3);
+    it("Ej. 2", "Encontró 8 o más hechos clave en la planta", (g.claves || []).length >= 8);
+    it("Ej. 2", "Entrevistó al menos a 3 personajes", entrevistados(s) >= 3);
+    it("Ej. 7", "Escribió el criterio del piloto antes de verlo", !!(s.criterio && s.criterio.pct > 0));
+    it("Ej. 7", "Ante el piloto que falla, regresó a Analyze", s.pilotoDecision === "analyze");
+    var f = s.flags || {};
+    // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
+    var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;
+    var bonus = hanDecidido ? ((f.culpa || 0) === 0 ? 1 : 0) + ((f.vinil || 0) === 0 ? 1 : 0) : 0;
+    var base = d.filter(function (x) { return x.ok; }).length;
+    var evidencia = ((s.expediente || []).length) + (g.claves || []).length;
+    return { base: base, bonus: bonus, total: base + bonus, max: d.length + 2, detalle: d, evidencia: evidencia };
+  }
+
+  function ruta(s) {
+    s = s || {};
+    var f = s.flags || {}, r = [];
+    var culpaBeto = (f.culpa || 0) > 0 || (s.contencion || []).indexOf("culpable") >= 0 || (s.ej1 && s.ej1[3] && s.ej1[3].t === "H");
+    if (culpaBeto) r.push(["C2", "Buscaron culpable en una persona (Beto) en algún momento."]);
+    if ((f.vinil || 0) > 0) r.push(["C5", "Propusieron cambiar de proveedor de vinil."]);
+    if ((s.contencion || []).length === 1 && s.contencion[0] === "insp100") r.push(["C1", "La contención fue solo inspección al 100%."]);
+    if (s.pilotoDecision === "marcha") r.push(["C6", "Ajustaron el piloto sobre la marcha."]);
+    if (s.pilotoDecision === "escalar" || s.pilotoDecision === "meta") r.push(["C4", "Siguieron con un piloto que no cumplió el criterio."]);
+    if (!r.length) {
+      if (s.pilotoDecision === "analyze") r.push(["C8", "Regresaron a Analyze con el piloto fallido y no culparon a nadie."]);
+      else r.push(["C1", "Todavía no llegan a Improve: si hoy se quedan en la contención, este es su final."]);
+    }
+    return { final: r[0][0], razones: r };
+  }
+
+  /* Alertas para el facilitador. ahora y actualizado en milisegundos. */
+  function alertas(s, actualizado, ahora) {
+    s = s || {}; var f = s.flags || {}, a = [];
+    if ((f.culpa || 0) > 0 || (s.contencion || []).indexOf("culpable") >= 0) a.push({ n: "alto", t: "Buscó culpable en una persona" });
+    if ((f.vinil || 0) > 0) a.push({ n: "medio", t: "Quiere cambiar de proveedor de vinil" });
+    if ((s.contencion || []).length === 1 && s.contencion[0] === "insp100") a.push({ n: "medio", t: "Contención solo con inspección al 100%" });
+    if (s.pilotoDecision === "marcha") a.push({ n: "alto", t: "Ajustó el piloto sobre la marcha" });
+    if (s.pilotoDecision === "escalar" || s.pilotoDecision === "meta") a.push({ n: "alto", t: "Siguió con un piloto que no cumplió" });
+    var ult = actualizado ? (ahora || Date.now()) - actualizado : 0;
+    if (actualizado && ult > 8 * 60 * 1000) a.push({ n: "medio", t: "Sin actividad hace " + Math.round(ult / 60000) + " min" });
+    return a;
+  }
+
+  /* Últimas preguntas que el equipo le hizo a los personajes. */
+  function preguntas(s, max) {
+    var out = [];
+    Object.keys((s && s.chats) || {}).forEach(function (p) {
+      (s.chats[p] || []).forEach(function (m) { if (m.de === "yo") out.push({ pid: p, t: m.t }); });
+    });
+    return out.slice(-(max || 8));
+  }
+
+  var ETAPAS = ["apertura", "junta", "gemba", "dm", "analyze", "ic", "cierre"];
+  window.DM_EVAL = { puntos: puntos, ruta: ruta, alertas: alertas, preguntas: preguntas, ej1: ej1, ETAPAS: ETAPAS };
+})();
