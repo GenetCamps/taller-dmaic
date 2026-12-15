@@ -75,6 +75,15 @@ Para ensayar sin internet elige **Solo esta computadora** al crear la sesión y 
 
 **Cuidado:** el enlace de sesión lleva la llave. Compártelo solo con los equipos del taller; vence con la llave (1 día).
 
+## Laboratorio de DOE (casos Green Belt y Black Belt)
+
+Botón **Laboratorio DOE** en la barra. Caso «La visera que suena» (cliente Aurora), con datos internos de Daimay.
+- **Green Belt:** analiza las 16 corridas reales (efectos, interacciones, modelo, óptimo, confirmación de 30 piezas y preguntas).
+- **Black Belt:** diseña el experimento (completo, ½ o ¼), elige piezas, orden y estabilización, lo corre en un simulador calibrado con los datos reales, lo analiza y confirma.
+- **Los datos reales no están en el sitio.** Se leen del repositorio privado con la llave del enlace de sesión. Para ensayar en tu computadora, pon `doe_corridas.csv` y `config.json` en la carpeta `privado/` (no se sube a git).
+- El resultado de la confirmación es un **valor simulado del curso**; se sustituye cuando exista la corrida real.
+- Los puntos del laboratorio cuentan en el ranking del facilitador.
+
 ## Qué incluye
 
 | Pieza | Dónde está | Qué hace |

@@ -314,9 +314,10 @@
   var API = {
     estado: estado, guardar: guardar, registrarEv: registrarEv, abrirChat: abrirChat, rutaSugerida: rutaSugerida,
     facilitador: function () { return fac; },
+    nombre: function () { return datos.actual; },
     alCerrarCine: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
   };
-  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API);
+  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API); window.DM_DOE.conectar(API);
   /* Sincronización en vivo con el facilitador (solo si abrieron un enlace de sesión) */
   function pintarSync(st) {
     var p = document.getElementById("sync-pill"); if (!p) return;
@@ -331,6 +332,7 @@
     estado: estado, nombre: function () { return datos.actual; }, etapa: function () { return etapa; }, registrarEv: registrarEv,
     adoptar: function (e) { datos.equipos[datos.actual] = e; guardar(); pintarEtapa(); aviso("Recuperamos el avance de " + datos.actual); }
   });
+  var bd = document.getElementById("btn-doe"); if (bd) bd.onclick = function () { window.DM_DOE.abrir(); };
   var bv = document.getElementById("btn-vivo"); if (bv) bv.onclick = function () { window.DM_VIVO.abrir(); };
   window.DM_ALCAMBIAR_VOCES = function () { try { pintarEquipo(); } catch (e) {} };
   iniciar();

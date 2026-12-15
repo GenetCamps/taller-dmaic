@@ -19,3 +19,6 @@ desktop.ini
 Propuesta_Consultoria.html
 img/logo.svg
 img/red-*.jpg
+
+# Datos internos del caso real: nunca se publican (se leen del repositorio privado en cada sesion)
+privado/

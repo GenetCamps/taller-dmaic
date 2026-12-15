@@ -212,6 +212,13 @@
     });
   }
 
+  /* Archivos del caso (datos internos): se leen del repositorio privado solo con la llave de la sesión. */
+  function leerCaso(ruta) {
+    if (!S || S.m === "local" || !S.t) return Promise.resolve(null);
+    return fetch("https://api.github.com/repos/" + S.r + "/contents/" + ruta, { headers: { "Authorization": "Bearer " + S.t, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" }, cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
+  }
+
   /* ---------- Arranque ---------- */
   function conectarApp(a) {
     app = a;
@@ -221,5 +228,5 @@
 
   window.DM_SYNC = { iniciarDesdeEnlace: iniciarDesdeEnlace, configurar: configurar, desconectar: desconectar, enlace: enlace, conectarApp: conectarApp,
     cambio: cambio, enviarYa: enviar, iniciarAdmin: iniciarAdmin, detenerAdmin: detenerAdmin, entregar: entregar, estado: estadoPublico,
-    alCambiarEstado: alCambiarEstado, slug: slug, sesion: function () { return S; }, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };
+    alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, slug: slug, sesion: function () { return S; }, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };
 })();

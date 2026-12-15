@@ -41,6 +41,13 @@
     it("Ej. 2", "Entrevistó al menos a 3 personajes", entrevistados(s) >= 3);
     it("Ej. 7", "Escribió el criterio del piloto antes de verlo", !!(s.criterio && s.criterio.pct > 0));
     it("Ej. 7", "Ante el piloto que falla, regresó a Analyze", s.pilotoDecision === "analyze");
+    var dz = s.doe || {}, ac = dz.aciertos || {};
+    if (dz.modo) {
+      it("DOE", "Acertó la pregunta sobre el factor dominante", ac.q1);
+      it("DOE", "Acertó la pregunta sobre la hipótesis de la presión", ac.q3);
+      it("DOE", "Acertó la pregunta sobre qué hacer con un óptimo no corrido", ac.q4);
+      it("DOE", "Corrió la confirmación de 30 piezas", !!dz.conf);
+    }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
     var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;

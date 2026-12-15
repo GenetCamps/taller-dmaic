@@ -434,3 +434,36 @@ body.con-vivo { overflow: hidden; }
 .v-form input, .v-form select, .v-form textarea { display: block; width: 100%; margin-top: 4px; padding: .55em .7em; border: 1.5px solid var(--concreto-o); border-radius: var(--r); font: inherit; }
 .v-form .ayuda.alto { color: var(--rojo-o); }
 @media (max-width: 820px) { .v-rank { font-size: .85rem; } .v-rank th:nth-child(5), .v-rank td:nth-child(5), .v-rank th:nth-child(8), .v-rank td:nth-child(8) { display: none; } }
+
+/* ===== Laboratorio de DOE ===== */
+body.con-doe { overflow: hidden; }
+.doe { position: fixed; inset: 0; z-index: 78; background: var(--concreto); display: none; flex-direction: column; }
+.doe.abierto { display: flex; }
+.doe-barra { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #1F2630; color: #fff; flex-wrap: wrap; }
+.doe-barra b { font-family: var(--disp); font-size: 1.15rem; }
+.doe-modo { background: var(--rojo); padding: 2px 12px; border-radius: 99px; font-family: var(--disp); font-size: .9rem; }
+.doe-modo:empty { display: none; }
+.doe-barra .v-acc .btn { background: transparent; color: #fff; border-color: #59616D; }
+.doe-tabs { display: flex; gap: 2px; background: var(--papel); padding: 0 12px; overflow-x: auto; border-bottom: 1px solid var(--concreto-o); }
+.doe-tabs button { border: 0; background: none; padding: 12px 16px; font-family: var(--disp); font-size: 1rem; cursor: pointer; color: var(--tinta-s); border-bottom: 4px solid transparent; white-space: nowrap; }
+.doe-tabs button[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--rojo); }
+.doe-cuerpo { flex: 1; overflow: auto; padding: 22px; max-width: 980px; width: 100%; margin: 0 auto; }
+.doe-cuerpo h2, .doe-cuerpo h3 { margin-top: 0; } .doe-cuerpo h4 { margin: 22px 0 6px; color: var(--tinta-s); }
+.doe-svg { width: 100%; height: auto; display: block; background: var(--papel); border-radius: var(--r); font-family: var(--txt); }
+.doe-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.doe-mini { background: var(--papel); border-radius: var(--r); }
+.doe-aviso, .doe-ctx, .doe-form { background: var(--papel); border-radius: var(--r); padding: 20px 24px; }
+.doe-form fieldset { border: 0; padding: 0; margin: 14px 0; } .doe-form legend { font-family: var(--disp); font-weight: 600; margin-bottom: 6px; }
+.opcion { display: block; background: var(--concreto); border-radius: var(--r); padding: 10px 12px; margin: 4px 0; cursor: pointer; border: 1.5px solid transparent; }
+.opcion small { display: block; color: var(--tinta-s); margin-left: 24px; }
+.opcion.corta { display: inline-block; margin-right: 6px; } .doe-q .opcion.corta { display: block; }
+.opcion.bien { border-color: var(--verde); background: #E6F4EC; } .opcion.mal { border-color: var(--rojo); background: #FDEDEE; }
+.doe-resumen { background: var(--papel); border-left: 5px solid var(--amarillo); padding: 10px 14px; border-radius: 0 var(--r) var(--r) 0; margin: 12px 0; }
+.doe-resumen .ok, .ok { color: var(--verde); } .doe-resumen .mal, .mal { color: var(--rojo-o); }
+.doe-tabla td, .doe-tabla th { text-align: center; padding: 6px 10px; }
+.doe-terms { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .doe-terms .chk { background: var(--papel); }
+.doe-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; } .doe-sel label { font-weight: 600; font-size: .9rem; } .doe-sel select { display: block; width: 100%; margin-top: 4px; padding: .5em; border: 1.5px solid var(--concreto-o); border-radius: var(--r); font: inherit; }
+.doe-pred { display: flex; align-items: baseline; gap: 14px; background: var(--tinta); color: #fff; padding: 14px 20px; border-radius: var(--r); flex-wrap: wrap; } .doe-pred b { font-family: var(--disp); font-size: 2.4rem; color: var(--amarillo); } .doe-pred small { opacity: .8; }
+.doe-ver { list-style: none; padding: 0; } .doe-ver li { padding: 6px 0; }
+.doe-q { background: var(--papel); border-radius: var(--r); padding: 14px 18px; margin: 12px 0; } .doe-exp { font-size: .92rem; margin: 6px 0 0; }
+.doe-elegir { display: grid; gap: 14px; max-width: 640px; margin: 40px auto; } .doe-card { text-align: left; background: var(--papel); border: 0; border-left: 8px solid var(--rojo); border-radius: var(--r); padding: 22px 24px; cursor: pointer; font: inherit; } .doe-card b { display: block; font-family: var(--disp); font-size: 1.6rem; } .doe-card:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, .15); } .doe-card span { color: var(--tinta-s); }
