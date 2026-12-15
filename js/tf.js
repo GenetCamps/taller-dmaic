@@ -34,6 +34,15 @@
       return true;
     });
   }
+  var JAL = {}, JARCH = { lh31: "jalon_crv_lh_tf31.csv", rh25: "jalon_crv_rh_tf25.csv", hrv: "jalon_hrv_lh.csv" }, selJ = "lh31", excl = false;
+  function cargarJalon(k) {
+    if (JAL[k]) return Promise.resolve(JAL[k]);
+    return leer(JARCH[k], "datos/").then(function (t) {
+      if (!t) return null;
+      var R = filas(t).reverse().map(function (o) { var p = [o.punto1_N, o.punto2_N, o.punto3_N].map(parseFloat).filter(function (v) { return !isNaN(v); }); return { f: o.fecha_hora, p: p, x: media(p) }; }).filter(function (r) { return r.p.length; });
+      return (JAL[k] = R);
+    });
+  }
   function celdas() {
     var m = {};
     TZ.forEach(function (r) { var k = r.maq + "|" + r.zona; (m[k] = m[k] || []).push(r); });
@@ -113,6 +122,46 @@
     return '<div class="doe-ctx">' + CFG.ctx_corr + "</div>" + s + '<div class="doe-resumen">Correlación de rangos de Spearman: <b>ρ = ' + rho.toFixed(2) + "</b> con " + P.length + " máquinas.</div><p class='ayuda'>Una asociación con 6 puntos orienta dónde investigar, pero no prueba que la temperatura cause el scrap. Eso se prueba con un experimento.</p>";
   }
 
+
+  /* ---------- Capacidad e I-MR (Control) ---------- */
+  function limites(R) {
+    var x = R.map(function (r) { return r.x; }), mr = []; for (var i = 1; i < x.length; i++) mr.push(Math.abs(x[i] - x[i - 1]));
+    var c = media(x), mrb = media(mr); return { c: c, mrb: mrb, ucl: c + 2.66 * mrb, lcl: c - 2.66 * mrb, mrucl: 3.267 * mrb, mr: mr };
+  }
+  function nelson(R, L) {
+    var m = {}, run = 0, prev = 0; // regla 1: fuera de límites; regla 2: 9 seguidos del mismo lado
+    R.forEach(function (r, i) {
+      if (r.x > L.ucl || r.x < L.lcl) m[i] = "R1";
+      var sg = r.x > L.c ? 1 : -1; run = sg === prev ? run + 1 : 1; prev = sg;
+      if (run >= 9) for (var k = i - 8; k <= i; k++) if (!m[k]) m[k] = "R2";
+    });
+    return m;
+  }
+  function svgSerie(v, L, M, titulo, lim, esMR) {
+    var W = 760, H = 210, ml = 50, mr = 14, mt = 22, mb = 22, n = v.length, lo = Math.min.apply(null, v.concat(lim.lo)), hi = Math.max.apply(null, v.concat(lim.hi)), pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    var X = function (i) { return ml + (W - ml - mr) * i / Math.max(1, n - 1); }, Y = function (y) { return mt + (H - mt - mb) * (1 - (y - lo) / (hi - lo)); };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" class="doe-svg" role="img" aria-label="' + titulo + '"><text x="' + ml + '" y="14" font-size="12" font-weight="700">' + titulo + "</text>";
+    L.forEach(function (l) { s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(l[0]) + '" y2="' + Y(l[0]) + '" stroke="' + l[1] + '" stroke-dasharray="' + (l[2] || "") + '" stroke-width="1.5"/><text x="' + (ml - 4) + '" y="' + (Y(l[0]) + 4) + '" text-anchor="end" font-size="10" fill="#5E656E">' + f0(l[0]) + "</text>"; });
+    s += '<polyline fill="none" stroke="#8B929B" stroke-width="1" points="' + v.map(function (y, i) { return X(i) + "," + Y(y); }).join(" ") + '"/>';
+    v.forEach(function (y, i) { var f = M[i]; s += '<circle cx="' + X(i) + '" cy="' + Y(y) + '" r="' + (f ? 4 : 2) + '" fill="' + (f ? ROJO : GRIS) + '"/>'; });
+    return s + "</svg>";
+  }
+  function vImr() {
+    var R = JAL[selJ], h = '<div class="doe-ctx">' + CFG.ctx_imr + "</div>";
+    if (!R) return h + '<p class="v-vacio">Cargando…</p>';
+    var base = R, L = limites(base), M = nelson(base, L);
+    if (excl) { base = R.filter(function (r, i) { return !(M[i] === "R1"); }); L = limites(base); M = nelson(base, L); }
+    var x = base.map(function (r) { return r.x; }), pts = []; base.forEach(function (r) { r.p.forEach(function (q) { pts.push(q); }); });
+    var m = media(pts), sd = desv(pts), lsl = CFG.lsl_jalon, ppk = (m - lsl) / (3 * sd), nf = Object.keys(M).length, mrs = [0].concat(L.mr);
+    var ex = { "lh31": "TF-31 · CRV LH", "rh25": "TF-25 · CRV RH", "hrv": "HRV LH" };
+    h += '<div class="doe-opc">' + Object.keys(JARCH).map(function (k) { return '<label class="chk"><input type="radio" name="t-j" value="' + k + '"' + (selJ === k ? " checked" : "") + "> " + ex[k] + "</label>"; }).join("") + '<label class="chk"><input type="checkbox" id="t-ex"' + (excl ? " checked" : "") + "> Recalcular límites sin los puntos fuera</label></div>";
+    h += svgSerie(x, [[L.ucl, ROJO, "6 5"], [L.c, TINTA], [L.lcl, ROJO, "6 5"]], M, "Individuales (promedio de 3 puntos por captura)", { lo: [L.lcl], hi: [L.ucl] });
+    h += svgSerie(mrs, [[L.mrucl, ROJO, "6 5"], [L.mrb, TINTA]], {}, "Rango móvil", { lo: [0], hi: [L.mrucl] }, true);
+    h += '<div class="doe-resumen">' + base.length + " capturas · media " + f1(m) + " N · desv. " + f1(sd) + " N · límites " + f0(L.lcl) + " – " + f0(L.ucl) + " N · <b>" + nf + " señales</b> (fuera de límites o 9 seguidos del mismo lado) · <b>Ppk = " + ppk.toFixed(2) + "</b> contra LSL " + lsl + " N (objetivo " + CFG.cpk_obj + ")</div>";
+    h += '<p class="ayuda">Los puntos rojos son señales. Que el proceso esté controlado no significa que sea capaz, ni al revés: mira los límites contra la especificación.</p>';
+    return h;
+  }
+
   /* ---------- Preguntas ---------- */
   function vPre() {
     var h = "<h3>Preguntas de comprensión</h3>", ok = 0, tot = 0;
@@ -125,13 +174,16 @@
 
   /* ---------- Marco y navegación ---------- */
   function guardar() { if (app) { app.estado().tf = D; app.guardar(); } }
-  var TABS = [["par", "Pareto por máquina"], ["map", "Mapa térmico"], ["cor", "Scrap y temperatura"], ["pre", "Preguntas"]];
+  var TABS = [["par", "Pareto por máquina"], ["map", "Mapa térmico"], ["cor", "Scrap y temperatura"], ["imr", "Capacidad e I-MR"], ["pre", "Preguntas"]];
   function render() {
     $(".doe-tabs").innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + "</button>"; }).join("");
     el.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; render(); }; });
-    var c = $(".doe-cuerpo"); c.innerHTML = tab === "par" ? vPar() : tab === "map" ? vMapa() : tab === "cor" ? vCorr() : vPre();
+    var c = $(".doe-cuerpo"); c.innerHTML = tab === "par" ? vPar() : tab === "map" ? vMapa() : tab === "cor" ? vCorr() : tab === "imr" ? vImr() : vPre();
     c.querySelectorAll("[data-maq]").forEach(function (b) { b.onclick = function () { selMaq = b.dataset.maq; render(); }; });
     c.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { selCel = b.dataset.c.split("|"); render(); }; });
+    c.querySelectorAll("input[name=t-j]").forEach(function (i) { i.onchange = function () { selJ = i.value; cargarJalon(selJ).then(render); render(); }; });
+    var ex = c.querySelector("#t-ex"); if (ex) ex.onchange = function () { excl = ex.checked; render(); };
+    if (tab === "imr" && !JAL[selJ]) cargarJalon(selJ).then(function () { if (tab === "imr") render(); });
     var a = c.querySelector("#t-6"); if (a) a.onchange = function () { solo6 = a.checked; render(); };
     var b = c.querySelector("#t-mes"); if (b) b.onchange = function () { mensual = b.checked; render(); };
     c.querySelectorAll(".doe-q input").forEach(function (i) { i.onchange = function () { D.resp = D.resp || {}; D.aciertos = D.aciertos || {}; D.resp[i.name] = +i.value; var q = CFG.q.filter(function (z) { return z.id === i.name; })[0]; D.aciertos[i.name] = !!q && +i.value === q.c; guardar(); render(); }; });

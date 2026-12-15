@@ -53,6 +53,7 @@
       it("Datos", "Acertó la máquina de mayor scrap en el Pareto", tf.p1);
       it("Datos", "Identificó la mayor desviación térmica del mapa", tf.m1);
       it("Datos", "Interpretó bien la asociación scrap-temperatura (no prueba causa)", tf.m3);
+      it("Datos", "Entendió que el jalón de núcleo no mide el sellado", tf.i2);
     }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
