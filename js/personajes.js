@@ -66,22 +66,27 @@
       s += '<path d="M36 160 Q40 128 100 124 Q160 128 164 160 L160 262 L40 262 Z" fill="' + camisa + '"/>' +
         '<path d="M86 126 Q100 142 114 126" fill="none" stroke="' + oscurecer(camisa, 0.75) + '" stroke-width="4" stroke-linecap="round"/>';
     }
+    // Volumen: sombra en el costado derecho y luz en el hombro izquierdo
+    s += '<path d="M128 130 Q158 136 164 160 L160 262 L136 262 Q146 200 128 130 Z" fill="#0E1217" opacity=".12"/>' +
+      '<path d="M44 150 Q52 132 80 127 Q60 140 54 162 Z" fill="#fff" opacity=".13"/>';
     if (o.gafete !== false) s += '<rect x="118" y="168" width="22" height="28" rx="3" fill="#fff" opacity=".9"/><rect x="121" y="172" width="16" height="6" fill="' + oscurecer(camisa, 0.7) + '"/>';
     // Cuello y cabeza
-    s += '<rect x="88" y="108" width="24" height="24" rx="8" fill="' + oscurecer(L.piel, 0.9) + '"/>';
+    s += '<rect x="88" y="108" width="24" height="24" rx="8" fill="' + oscurecer(L.piel, 0.9) + '"/><path d="M88 116 Q100 126 112 116 L112 122 Q100 130 88 122 Z" fill="' + oscurecer(L.piel, 0.74) + '" opacity=".55"/>';
     s += '<g transform="translate(' + dx + ',0)"><g class="cabeza">';
     s += pelo(L, "atras");
     s += '<circle cx="54" cy="86" r="9" fill="' + oscurecer(L.piel, 0.92) + '"/><circle cx="146" cy="86" r="9" fill="' + oscurecer(L.piel, 0.92) + '"/>';
     s += '<circle cx="100" cy="80" r="46" fill="' + L.piel + '"/>';
+    s += '<ellipse cx="72" cy="96" rx="8" ry="5" fill="#E0605A" opacity=".16"/><ellipse cx="128" cy="96" rx="8" ry="5" fill="#E0605A" opacity=".16"/>';
     s += pelo(L, "frente");
     s += '<g class="cejas" fill="none" stroke="' + oscurecer(L.pelo === "#B9BCC2" ? "#777777" : L.pelo, 0.9) + '" stroke-width="3.2" stroke-linecap="round">' + cejas(expr) + '</g>';
-    s += '<g class="ojos" fill="#1E232B"><circle cx="82" cy="76" r="4.6"/><circle cx="118" cy="76" r="4.6"/></g>';
+    s += '<g class="ojos" fill="#1E232B"><circle cx="82" cy="76" r="4.6"/><circle cx="118" cy="76" r="4.6"/><circle cx="83.6" cy="74.4" r="1.4" fill="#fff"/><circle cx="119.6" cy="74.4" r="1.4" fill="#fff"/></g>';
     if (ex.indexOf("lentes") >= 0) s += '<g fill="none" stroke="#2A2F38" stroke-width="2.6"><circle cx="82" cy="77" r="12"/><circle cx="118" cy="77" r="12"/><path d="M94 77 L106 77"/></g>';
     s += '<path d="M100 82 Q97 92 100 96" fill="none" stroke="' + oscurecer(L.piel, 0.75) + '" stroke-width="2.4" stroke-linecap="round"/>';
     if (ex.indexOf("bigote") >= 0) s += '<path d="M84 104 Q92 98 100 102 Q108 98 116 104 Q108 108 100 105 Q92 108 84 104 Z" fill="' + oscurecer(L.pelo, 1) + '"/>';
     var bocaC = expr === "preocupado" ? "M88 110 Q100 104 112 110" : (expr === "serio" ? "M89 108 L111 108" : "M86 106 Q100 116 114 106");
     s += '<path class="boca boca-c" d="' + bocaC + '" fill="none" stroke="#7A2E2E" stroke-width="3.2" stroke-linecap="round"/>';
     s += '<ellipse class="boca boca-a" cx="100" cy="108" rx="9" ry="6.5" fill="#6B2424"/>';
+    if (expr === "preocupado") s += '<path class="sudor" d="M140 58 Q146 68 146 72 A6 6 0 0 1 134 72 Q134 68 140 58 Z" fill="#8FC8F0" stroke="#5A9CCB" stroke-width="1.2"/>';
     if (ex.indexOf("gorra") >= 0) s += '<path d="M52 66 Q54 30 100 30 Q146 30 148 66 Z" fill="#2B5FA6"/><path d="M120 62 Q158 60 168 70 L122 70 Z" fill="#214C86"/><rect x="92" y="38" width="16" height="10" rx="2" fill="#fff" opacity=".85"/>';
     if (ex.indexOf("casco") >= 0) s += '<path d="M48 70 Q50 24 100 24 Q150 24 152 70 Z" fill="#F3C318"/><rect x="42" y="64" width="116" height="10" rx="5" fill="#E2B10C"/><path d="M98 26 L102 26 L104 64 L96 64 Z" fill="#E2B10C"/>';
     s += '</g></g></g>';

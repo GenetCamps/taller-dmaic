@@ -166,7 +166,7 @@
   function sub(quien, texto) {
     if (!texto) { el.sub.classList.remove("ver"); return; }
     var P = C.personajes[quien];
-    el.sub.innerHTML = (P ? "<b>" + P.nombre + "</b> " : "") + texto;
+    el.sub.innerHTML = (P ? '<b style="--c:' + P.look.camisa + '">' + P.nombre + "</b> " : "") + texto;
     el.sub.classList.toggle("ver", R.subs);
   }
   function rotulo(texto, clase) {
@@ -201,7 +201,7 @@
     var x = (rc.left + rc.width / 2 - rl.left) / rl.width * 100, y = (rc.top - rl.top) / rl.height * 100;
     var b = document.createElement("div"); b.className = "burbuja-dialogo";
     b.style.left = Math.max(12, Math.min(88, x)) + "%"; b.style.top = Math.max(14, y - 1 + (Math.random() * 4 - 2)) + "%";
-    b.innerHTML = "<b>" + C.personajes[quien].nombre + "</b>" + texto;
+    b.innerHTML = '<b style="--c:' + C.personajes[quien].look.camisa + '">' + C.personajes[quien].nombre + "</b>" + texto;
     el.capa.appendChild(b);
     var todas = el.capa.querySelectorAll(".burbuja-dialogo");
     if (todas.length > 3) todas[0].remove();
@@ -485,10 +485,10 @@
     if (el.raiz) return;
     var d = document.createElement("div"); d.id = "cine"; d.className = "cine"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Video del caso");
     d.innerHTML = '<div class="cine-marco"><div class="cine-lienzo"><svg class="cine-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"><g class="cam"></g></svg>' +
-      '<div class="cine-capa"></div><img class="cine-logo" src="img/daimay_blanco.png" alt=""><div class="cine-rotulo"></div><div class="cine-sub"></div><div class="cine-panel"></div></div>' +
+      '<div class="cine-capa"></div><img class="cine-logo" src="img/daimay_blanco.png" alt=""><div class="cine-rotulo"></div><div class="cine-sub" aria-live="polite"></div><div class="cine-cartela" aria-hidden="true"><span class="cc-id"></span><b class="cc-tit"></b><span class="cc-mom"></span></div><div class="cine-panel"></div></div>' +
       '<div class="cine-barra"><span class="cine-izq"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><span class="cine-titulo"></span></span><div class="cine-ctrl">' +
-      '<button class="btn chico" data-c="pausa">Pausa</button><button class="btn chico" data-c="saltar">Saltar línea</button><button class="btn chico" data-c="reiniciar">Reiniciar</button>' +
-      '<button class="btn chico" data-c="subs" aria-pressed="true">Subtítulos</button><button class="btn chico solo-fac" data-c="grabar">Grabar respaldo</button><button class="btn chico" data-c="cerrar">Cerrar</button></div></div></div>';
+      '<button class="btn chico" data-c="pausa" title="Pausa (barra espaciadora)">Pausa</button><button class="btn chico" data-c="saltar" title="Saltar a la siguiente línea">Saltar línea</button><button class="btn chico" data-c="reiniciar" title="Ver desde el principio">Reiniciar</button>' +
+      '<button class="btn chico" data-c="subs" aria-pressed="true" title="Mostrar u ocultar subtítulos">Subtítulos</button><button class="btn chico solo-fac" data-c="grabar">Grabar respaldo</button><button class="btn chico" data-c="cerrar" title="Cerrar (Esc)">Cerrar</button></div></div></div>';
     document.body.appendChild(d);
     el = { raiz: d, svg: $(".cine-svg", d), sub: $(".cine-sub", d), rot: $(".cine-rotulo", d), panel: $(".cine-panel", d), capa: $(".cine-capa", d), titulo: $(".cine-titulo", d) };
     d.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { control(b.dataset.c, b); }; });
@@ -501,7 +501,7 @@
   var ultimo = null;
   function control(c, b) {
     if (c === "pausa") {
-      R.pausado = !R.pausado; b.textContent = R.pausado ? "Seguir" : "Pausa";
+      R.pausado = !R.pausado; b.textContent = R.pausado ? "Seguir" : "Pausa"; b.classList.toggle("en-pausa", R.pausado); el.raiz.classList.toggle("pausado", R.pausado);
       if (R.pausado) { R.interrumpida = true; V.detener(); }
     } else if (c === "saltar") V.detener();
     else if (c === "reiniciar" && ultimo) reproducir(ultimo.id, ultimo.o);
@@ -511,7 +511,7 @@
   }
   function limpiar() {
     R.token++; R.pausado = false; V.detener();
-    var bp = el.raiz.querySelector('[data-c="pausa"]'); if (bp) bp.textContent = "Pausa";
+    var bp = el.raiz.querySelector('[data-c="pausa"]'); if (bp) { bp.textContent = "Pausa"; bp.classList.remove("en-pausa"); } el.raiz.classList.remove("pausado");
     sub(null); rotulo(null); el.panel.classList.remove("ver"); el.panel.innerHTML = ""; el.capa.innerHTML = "";
   }
   async function reproducir(id, o) {
@@ -519,6 +519,12 @@
     ultimo = { id: id, o: o };
     var info = G.videos.filter(function (v) { return v.id === id; })[0];
     el.titulo.textContent = id + " · " + (info ? info.titulo : "");
+    var ct = el.raiz.querySelector(".cine-cartela");
+    if (ct) {
+      ct.querySelector(".cc-id").textContent = id; ct.querySelector(".cc-tit").textContent = info ? info.titulo : "";
+      ct.querySelector(".cc-mom").textContent = info ? info.momento : "";
+      ct.classList.remove("ver"); void ct.offsetWidth; ct.classList.add("ver");
+    }
     el.raiz.classList.add("abierto"); document.body.classList.add("con-cine");
     var t = R.token;
     try {

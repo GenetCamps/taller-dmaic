@@ -120,7 +120,26 @@
     s += plano({ x: -6.55, y: 1.8, z: -24.6, w: 1.0, h: 1.3, ry: 90, obj: "bod_ficha", html: '<div class="p-ficha"><b>Ficha técnica · adhesivo</b><table><tr><td>20 °C</td><td>4–8 min</td></tr><tr><td>23 °C</td><td>3–6 min</td></tr><tr><td>26 °C</td><td>2.5–5 min</td></tr><tr><td>29 °C</td><td>2–4 min</td></tr><tr><td>32 °C</td><td>1.5–3 min</td></tr></table></div>' });
     s += plano({ x: -6.55, y: 1.9, z: -30.2, w: 2.0, h: 1.4, ry: 90, obj: "bod_tablero", html: '<div class="p-tablero"><b>Tablero de mantenimiento</b><div class="cards"><i></i><i></i><i class="vieja">OT 4471<br>extractor<br>sem. −6</i><i></i><i></i></div></div>' });
     s += persona("donchuy", -3.6, -30.6, "bod") + persona("ana", -2.9, -26.4, "bod");
+    if (window.DM_HALLAZGOS) s += gembaMundo();
     return s;
+  }
+
+  /* ---------- Gemba: puntos con lupa (G01–G11, ver js/gemba.js) ---------- */
+  var PINES = { G01: [4.35, -10.2, 1.75], G02: [6.25, -8.4, 3.2], G03: [6.3, -10.6, 2.95], G04: [6.3, -12.8, 3.75], G05: [6.25, -6.4, 2.95], G06: [-6.0, -25.4, 2.75],
+    G07: [3.8, -20, 1.95], G08: [-4.8, -27.5, 2.45], G09: [3.0, -2.9, 2.4], G10: [4.6, -11.7, 1.6], G11: [4.35, -1.75, 1.75] };
+  function gembaMundo() {
+    var s = carritoCaja("gm_G01", 4.35, -10.2, 6) + tambo("gm_G06_1", -6.0, -25.4, "ADH v2", "#2E9461");
+    Object.keys(PINES).forEach(function (id) {
+      var p = PINES[id];
+      s += sprite({ id: "pin_" + id, x: p[0], z: p[1], w: 0.5, h: p[2], cls: "gm-spr", html: '<div class="gm-pin" data-obj="gm_' + id + '" title="Punto de observación ' + id + '"><i></i></div>' });
+    });
+    return s;
+  }
+  function pintarPines() {
+    if (!el.raiz || !app) return;
+    var v = ((app.estado().gemba || {}).vistos) || [];
+    el.raiz.querySelectorAll(".gm-pin").forEach(function (n) { n.classList.toggle("gm-visto", v.indexOf(n.dataset.obj.slice(3)) >= 0); });
+    var b = el.raiz.querySelector('[data-p="gemba"]'); if (b && window.DM_HALLAZGOS) b.textContent = "Gemba · lupa (" + v.length + "/" + Object.keys(window.DM_HALLAZGOS).length + ")";
   }
 
   /* ---------- Objetos: qué se ve y qué se anota ---------- */
@@ -173,6 +192,7 @@
   }
   function pintarBitacora() {
     if (!el.bit) return;
+    pintarPines();
     var e = app.estado(), g = e.gemba || { notas: [], claves: [], visitadas: [] }, fac = app.facilitador();
     var html = '<h4>Bitácora del gemba</h4><p class="ayuda">' + g.notas.length + " observaciones · " + g.visitadas.length + " de 5 estaciones</p>";
     html += g.notas.length ? "<ul>" + g.notas.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>" : '<p class="vacio">Toquen lo que vean en la planta: lo que observen se anota aquí.</p>';
@@ -231,6 +251,7 @@
   }
 
   function abrirDetalle(id) {
+    if (id.indexOf("gm_") === 0) { if (window.DM_GEMBA) { el.det.classList.remove("ver"); window.DM_GEMBA.inspeccionar(id.slice(3), { turno: st.turno }); } return; }
     if (id.indexOf("pj_") === 0) {
       var pid = id.slice(3), turnoPj = { rosa: 2, beto: 2, marcos: 2 }[pid];
       if (turnoPj && st.turno !== turnoPj) { detalle(C.personajes[pid].nombre, "<p>" + C.personajes[pid].nombre + " trabaja en el 2.º turno. Cambien de turno para entrevistarle.</p>"); return; }
@@ -391,7 +412,7 @@
     d.innerHTML = '<div class="p-vista"><div class="p-mundo"></div><div class="p-calor"></div></div>' +
       '<div class="p-hud"><div class="p-arriba"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><div class="p-titulo"><b>Planta 3 · Línea L2</b><span>Recorrido al gemba</span></div>' +
       '<div class="p-turnos" role="group" aria-label="Turno"><button class="btn chico" data-turno-b="1">1.er turno</button><button class="btn chico" data-turno-b="2" aria-pressed="true">2.º turno</button><button class="btn chico" data-turno-b="3">3.er turno</button></div>' +
-      '<div class="p-acc"><button class="btn chico" data-p="tour">Ver recorrido guiado (V2)</button><button class="btn chico" data-p="bit">Bitácora</button><button class="btn chico" data-p="coach">Coach</button><button class="btn chico" data-p="cerrar">Salir de la planta</button></div></div>' +
+      '<div class="p-acc"><button class="btn chico" data-p="tour">Ver recorrido guiado (V2)</button><button class="btn chico" data-p="bit">Bitácora</button>' + (window.DM_GEMBA ? '<button class="btn chico" data-p="gemba">Gemba · lupa</button>' : "") + '<button class="btn chico" data-p="coach">Coach</button><button class="btn chico" data-p="cerrar">Salir de la planta</button></div></div>' +
       '<div class="p-est"></div><div class="p-rotulo-tour"></div>' +
       '<nav class="p-ir" aria-label="Ir a estación">' + C.estaciones.map(function (e) { return '<button class="chev" data-ir="' + e.id + '"><b>' + e.num + "</b>" + e.nombre + "</button>"; }).join("") + '<button class="chev ing" data-ir="ing"><b>Ing</b>Ingeniería</button></nav>' +
       '<div class="p-mapa"></div><div class="p-ayuda">W A S D o flechas para caminar · arrastra para mirar · toca lo que veas</div>' +
@@ -406,6 +427,7 @@
     d.querySelectorAll("[data-ir]").forEach(function (b) { b.onclick = function () { terminarTour(); volar(PARADAS[b.dataset.ir], 2200); visitar(b.dataset.ir); }; });
     d.querySelector('[data-p="tour"]').onclick = function () { recorrido(); };
     d.querySelector('[data-p="bit"]').onclick = function () { pintarBitacora(); el.bit.classList.toggle("ver"); };
+    var bg = d.querySelector('[data-p="gemba"]'); if (bg) bg.onclick = function () { window.DM_GEMBA.abrir({ turno: st.turno }); };
     d.querySelector('[data-p="coach"]').onclick = function () { app.abrirChat("coach"); };
     d.querySelector('[data-p="cerrar"]').onclick = cerrar;
     d.querySelectorAll("[data-k]").forEach(function (b) {

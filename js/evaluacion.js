@@ -99,6 +99,36 @@
       it("AK", "Estimó bien al menos 4 de 5 puntajes del 5QF0D inicial", ak.q5est);
       it("AK", "Eligió bien los prerrequisitos antes de expandir", ak.expand);
     }
+    var cz = s.causa || {}, czv = cz.validado, czd = cz.decisiones || {};
+    if (czv) {
+      it("Causa", "Demostró la causa raíz con evidencia en el tablero", czv.raiz);
+      it("Causa", "Demostró al menos 2 agravantes en su rama del Ishikawa", czv.agrav);
+      it("Causa", "Toda causa colocada tiene evidencia (una causa sin evidencia no cuenta)", czv.sinEvidencia === 0);
+      it("Causa", "No usó pistas falsas como prueba", !czv.pistaFalsa);
+      it("Causa", "No culpó a una persona en la cadena causal", !czv.persona);
+      it("Causa", "Atacó la causa raíz: ODS con ventana y control de cambios", czd.correctiva === "ods");
+      it("Causa", "Arregló la medición antes de comparar (MSA)", czd.medicion === "msa");
+      it("Causa", "Cerró con 8 semanas de control y plan de reacción", czd.control === "spc");
+    }
+    var ad = s.adh || {}, aa = ad.aciertos || {};
+    if (ad.resp) {
+      it("Adhesivo", "Ubicó la burbuja del DP-220 en el scrap total (Pareto en cascada)", aa.a1);
+      it("Adhesivo", "Leyó la ventana de tiempo abierto contra la temperatura (E06)", aa.a2);
+      it("Adhesivo", "Distinguió correlación de causa al estratificar", aa.c1);
+      it("Adhesivo", "Separó señal (E13) de ruido (E14) en los A/B", ad.abOk);
+      it("Adhesivo", "Ante el piloto fallido, regresar a Analyze (pregunta)", aa.a6);
+      it("Adhesivo", "No cerró el proyecto con una buena semana", !!(ad.cierre && ad.cierre.ok) && aa.cierre !== false);
+    }
+    var gr = window.DM_GEMBA ? DM_GEMBA.resumen(s) : null;
+    if (gr && gr.vistos) {
+      it("Gemba", "Observó al menos 8 de los 11 puntos antes de concluir", gr.vistos >= 8);
+      it("Gemba", "Encontró los 7 hallazgos reales", gr.reales === 7);
+      it("Gemba", "Inspeccionó al menos 2 pistas falsas (y no se quedó en ellas)", gr.falsas >= 2);
+      it("Gemba", "Cronometró la espera del carrito en el 2.º turno", gr.cronometro);
+      it("Gemba", "Clasificó bien (H/O/S) al menos 8 frases de la línea", gr.aciertos >= 8);
+      it("Gemba", "Justificó por qué en al menos 6 tarjetas", gr.conPorque >= 6);
+      it("Gemba", "No culpó a Beto: G09 marcado como opinión", ((g.fichas || {}).G09 || {}).tipo === "O");
+    }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
     var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;
@@ -110,15 +140,20 @@
 
   function ruta(s) {
     s = s || {};
-    var f = s.flags || {}, r = [];
-    var culpaBeto = (f.culpa || 0) > 0 || (s.contencion || []).indexOf("culpable") >= 0 || (s.ej1 && s.ej1[3] && s.ej1[3].t === "H");
+    var f = s.flags || {}, z = s.causa || {}, d = z.decisiones || {}, con = s.contencion || [], r = [];
+    var culpaBeto = (f.culpa || 0) > 0 || con.indexOf("culpable") >= 0 || (s.ej1 && s.ej1[3] && s.ej1[3].t === "H");
     if (culpaBeto) r.push(["C2", "Buscaron culpable en una persona (Beto) en algún momento."]);
     if ((f.vinil || 0) > 0) r.push(["C5", "Propusieron cambiar de proveedor de vinil."]);
-    if ((s.contencion || []).length === 1 && s.contencion[0] === "insp100") r.push(["C1", "La contención fue solo inspección al 100%."]);
-    if (s.pilotoDecision === "marcha") r.push(["C6", "Ajustaron el piloto sobre la marcha."]);
-    if (s.pilotoDecision === "escalar" || s.pilotoDecision === "meta") r.push(["C4", "Siguieron con un piloto que no cumplió el criterio."]);
+    if (con.length === 1 && con[0] === "insp100") r.push(["C1", "La contención fue solo inspección al 100%."]);
+    if (d.correctiva === "insp100") r.push(["C1", "Dejaron la inspección al 100% como solución: contiene, no elimina."]);
+    if (d.medicion === "sinmsa") r.push(["C3", "Midieron la mejora sin arreglar antes el sistema de medición (MSA)."]);
+    if (s.pilotoDecision === "marcha" || d.piloto === "marcha") r.push(["C6", "Ajustaron el piloto sobre la marcha."]);
+    if (["escalar", "meta"].indexOf(s.pilotoDecision) >= 0 || ["escalar", "meta"].indexOf(d.piloto) >= 0) r.push(["C4", "Siguieron con un piloto que no cumplió el criterio."]);
+    if (d.control === "semana") r.push(["C7", "Cerraron con una buena semana, sin plan de reacción."]);
     if (!r.length) {
-      if (s.pilotoDecision === "analyze") r.push(["C8", "Regresaron a Analyze con el piloto fallido y no culparon a nadie."]);
+      if (d.control === "spc" && d.correctiva === "ods") r.push(["C8", "Demostraron la causa raíz con evidencia, corrigieron la ODS con control de cambios y cerraron con 8 semanas de control."]);
+      else if (d.control && d.correctiva !== "ods") r.push(["C1", "Cerraron sin atacar la causa raíz demostrada."]);
+      else if (s.pilotoDecision === "analyze") r.push(["C8", "Regresaron a Analyze con el piloto fallido y no culparon a nadie."]);
       else r.push(["C1", "Todavía no llegan a Improve: si hoy se quedan en la contención, este es su final."]);
     }
     return { final: r[0][0], razones: r };
@@ -129,6 +164,7 @@
     s = s || {}; var f = s.flags || {}, a = [];
     if ((f.culpa || 0) > 0 || (s.contencion || []).indexOf("culpable") >= 0) a.push({ n: "alto", t: "Buscó culpable en una persona" });
     if ((f.vinil || 0) > 0) a.push({ n: "medio", t: "Quiere cambiar de proveedor de vinil" });
+    if (s.causa && s.causa.validado && s.causa.validado.pistaFalsa) a.push({ n: "medio", t: "Usó una pista falsa como prueba" });
     if ((s.contencion || []).length === 1 && s.contencion[0] === "insp100") a.push({ n: "medio", t: "Contención solo con inspección al 100%" });
     if (s.pilotoDecision === "marcha") a.push({ n: "alto", t: "Ajustó el piloto sobre la marcha" });
     if (s.pilotoDecision === "escalar" || s.pilotoDecision === "meta") a.push({ n: "alto", t: "Siguió con un piloto que no cumplió" });
@@ -147,5 +183,5 @@
   }
 
   var ETAPAS = ["apertura", "junta", "gemba", "dm", "analyze", "ic", "cierre"];
-  window.DM_EVAL = { puntos: puntos, ruta: ruta, alertas: alertas, preguntas: preguntas, ej1: ej1, ETAPAS: ETAPAS };
+  window.DM_EVAL = { conCausa: true, puntos: puntos, ruta: ruta, alertas: alertas, preguntas: preguntas, ej1: ej1, ETAPAS: ETAPAS };
 })();

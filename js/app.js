@@ -29,8 +29,15 @@
 
   /* ---------- Avisos ---------- */
   function aviso(t) {
-    var a = document.createElement("div"); a.className = "toast"; a.setAttribute("role", "status"); a.textContent = t;
-    $("#toasts").appendChild(a); setTimeout(function () { a.classList.add("sale"); setTimeout(function () { a.remove(); }, 400); }, 4200);
+    var a = document.createElement("div"); a.className = "toast"; a.setAttribute("role", "status");
+    var m = /^Nueva evidencia: (.*)$/.exec(t);
+    if (m) {
+      a.className = "toast toast-ev";
+      a.innerHTML = '<span class="toast-sello" aria-hidden="true"></span><span class="toast-txt"><b>Nueva evidencia en el expediente</b><span></span></span>';
+      a.querySelector(".toast-txt span").textContent = m[1];
+      var be = $("#btn-exp"); if (be) { be.classList.remove("premio"); void be.offsetWidth; be.classList.add("premio"); setTimeout(function () { be.classList.remove("premio"); }, 1600); }
+    } else a.textContent = t;
+    $("#toasts").appendChild(a); setTimeout(function () { a.classList.add("sale"); setTimeout(function () { a.remove(); }, 400); }, m ? 5200 : 4200);
   }
 
   /* ---------- Etapas del día ---------- */
@@ -60,38 +67,87 @@
   }
   function vid(id) { return G.videos.filter(function (v) { return v.id === id; })[0]; }
 
+  /* Guía de cada etapa (solo presentación): qué hace el equipo ahora, qué entrega y cuál es el siguiente paso. */
+  var GUIA = {
+    apertura: { fase: "Antes de DMAIC", ahora: "Entiendan qué pide el cliente y qué todavía no saben.", entrega: "Lista de preguntas para el cliente", paso: "video:V1", pasoTxt: "Ver V1 · La llamada" },
+    junta: { fase: "Antes de DMAIC", ahora: "Separen hechos de opiniones antes de buscar culpables.", entrega: "Ejercicio 1 resuelto", paso: "video:V4", pasoTxt: "Ver V4 · La junta caótica" },
+    gemba: { fase: "Ir al lugar", ahora: "Caminen las estaciones y hablen uno a uno con la gente. Observen antes de opinar.", entrega: "Bitácora del gemba con observaciones", paso: "gemba", pasoTxt: "Gemba con lupa: observen" },
+    dm: { fase: "Define · Measure", ahora: "Definan el problema con datos y comprueben que el sistema de medición sirve.", entrega: "Pareto de 3 niveles, meta SMART y kappa", paso: "adh:par", pasoTxt: "Laboratorio del adhesivo", _p: "Preguntar al coach por el Pareto" },
+    analyze: { fase: "Analyze", ahora: "Prueben cada causa con datos y descarten la que no se sostenga.", entrega: "Ishikawa, 5 porqués y prueba estadística", paso: "causa:tablero", pasoTxt: "Tablero de causa raíz" },
+    ic: { fase: "Improve · Control", ahora: "Escriban el criterio del piloto antes de verlo y blinden el proceso.", entrega: "Criterio del piloto y plan de control", paso: "video:V5", pasoTxt: "Ver V5 · El piloto" },
+    cierre: { fase: "Cierre", ahora: "Vean a dónde los llevaron sus decisiones y armen el A3.", entrega: "A3 y resumen del equipo", paso: "resumen", pasoTxt: "Abrir el resumen del equipo" }
+  };
+
+  /* Tira D-M-A-I-C: qué letra trabaja el equipo en esta etapa y cuáles ya pasaron. */
+  function dmaic(idx) {
+    var fases = [["D", "Define", 3], ["M", "Measure", 3], ["A", "Analyze", 4], ["I", "Improve", 5], ["C", "Control", 5]];
+    var g = GUIA[ETAPAS[idx].id] || {}, antes = idx < 3;
+    return '<span class="dmaic" role="img" aria-label="' + (antes ? "Antes de DMAIC" : "Fase DMAIC: " + g.fase) + '">' + fases.map(function (f) {
+      var c = idx === 6 || idx > f[2] ? "hecho" : idx === f[2] ? "on" : "";
+      return '<i class="' + c + '" title="' + f[1] + '">' + f[0] + "</i>";
+    }).join("") + (antes ? "<small>" + g.fase + "</small>" : "") + "</span>";
+  }
+
   function pintarEtapa() {
-    $$(".dia .chev").forEach(function (b) { b.setAttribute("aria-current", b.dataset.etapa === etapa ? "step" : "false"); });
-    var h = "", s = estado();
+    var idx = 0;
+    ETAPAS.forEach(function (e, i) { if (e.id === etapa) idx = i; });
+    $$(".dia .chev").forEach(function (b, i) {
+      b.setAttribute("aria-current", b.dataset.etapa === etapa ? "step" : "false");
+      b.classList.toggle("pasada", i < idx);
+    });
+    var dia = $(".dia");
+    if (dia) {
+      dia.style.setProperty("--avance", ((idx + 1) / ETAPAS.length).toFixed(3));
+      var act = dia.querySelector('[aria-current="step"]');
+      if (act && dia.scrollWidth > dia.clientWidth) dia.scrollLeft = Math.max(0, act.offsetLeft - 24);
+    }
+    var s = estado(), g = GUIA[etapa] || {}, E = ETAPAS[idx], sig = ETAPAS[idx + 1];
+    var principal = "", lateral = "";
     function video(id) { var v = vid(id); return fila("play", v.id + " · " + v.titulo, v.desc, v.dur, "video:" + v.id); }
     if (etapa === "apertura") {
-      h += '<ul class="filas">' + video("V1") + fila("chat", "Hablar con el Sr. Villarreal", "Pregúntenle al cliente lo que necesiten saber. No acepta “fue el operador”.", "", "chat:villarreal") + "</ul>";
+      principal += '<ul class="filas">' + video("V1") + fila("chat", "Hablar con el Sr. Villarreal", "Pregúntenle al cliente lo que necesiten saber. No acepta “fue el operador”.", "", "chat:villarreal") + "</ul>";
     } else if (etapa === "junta") {
-      h += '<ul class="filas">' + video("V4") + fila("lista", "Ejercicio 1 · hechos contra opiniones", "Clasifiquen las 12 frases de la junta. Se abre al terminar el video o desde aquí.", (s.ej1 ? "en curso" : ""), "ej1") + "</ul>";
+      principal += '<ul class="filas">' + video("V4") + fila("lista", "Ejercicio 1 · hechos contra opiniones", "Clasifiquen las 12 frases de la junta. Se abre al terminar el video o desde aquí.", (s.ej1 ? "en curso" : ""), "ej1") + "</ul>";
     } else if (etapa === "gemba") {
-      h += '<ul class="filas">' + fila("planta", "Entrar a la planta", "Caminen las estaciones 30, 40, 50, 70 y la bodega. Toquen, midan y pregunten.", (s.gemba.visitadas.length) + " de 5 estaciones", "planta", "destacada") +
+      var gv = ((s.gemba.vistos || []).length);
+      principal += '<ul class="filas">' + fila("planta", "Gemba con lupa", "Observen antes de preguntar: 11 puntos de la línea, algunos son pistas falsas. Clasifiquen cada hallazgo.", gv + " de 11", "gemba", "destacada") + fila("planta", "Entrar a la planta", "Caminen las estaciones 30, 40, 50, 70 y la bodega. Toquen, midan y pregunten.", (s.gemba.visitadas.length) + " de 5 estaciones", "planta") +
         video("V2") + video("V3") + "</ul>";
-      h += '<h3 class="sub">Personajes del caso</h3><div class="elenco">' + ["rosa", "marcos", "lupita", "donchuy", "paty", "beto", "ana", "salazar"].map(function (p) {
-        var P = C.personajes[p], conf = s.confianza[p] != null ? s.confianza[p] : D.personajes[p].confianza;
-        return '<button class="pj-btn" data-accion="chat:' + p + '"><svg viewBox="20 20 160 180" aria-hidden="true">' + A.personaje(p, { gafete: false }) + '</svg><b>' + P.nombre + "</b><span>" + P.rol + "</span>" +
+      principal += '<h3 class="sub">Personajes del caso <small>Toquen a alguien para entrevistarlo</small></h3><div class="elenco">' + ["rosa", "marcos", "lupita", "donchuy", "paty", "beto", "ana", "salazar"].map(function (p) {
+        var P = C.personajes[p], conf = s.confianza[p] != null ? s.confianza[p] : D.personajes[p].confianza, hablaron = (s.chats[p] || []).length > 0;
+        return '<button class="pj-btn' + (hablaron ? " hablado" : "") + '" data-accion="chat:' + p + '" style="--pj:' + P.look.camisa + '"><span class="pj-retrato"><svg viewBox="20 20 160 180" aria-hidden="true">' + A.personaje(p, { gafete: false }) + '</svg></span><b>' + P.nombre + "</b><span>" + P.rol + "</span>" +
+          (hablaron ? '<em class="pj-estado">Ya hablaron</em>' : "") +
           (fac ? '<i class="conf" title="Confianza">' + "●".repeat(conf) + "○".repeat(Math.max(0, 4 - conf)) + "</i>" : "") + "</button>";
       }).join("") + "</div>";
+    } else if (etapa === "dm") {
+      principal += '<ul class="filas">' + fila("lista", "Laboratorio del adhesivo", "Pareto en cascada, ventana de tiempo abierto y estratificación por turno.", (s.adh && s.adh.visto ? "en curso" : ""), "adh:par", "destacada") + "</ul>";
+    } else if (etapa === "analyze") {
+      var cz = s.causa || {};
+      principal += '<ul class="filas">' + fila("lista", "Tablero de causa raíz", "Ishikawa y 5 porqués armados con evidencia. Una causa sin evidencia no cuenta.", cz.validado ? (cz.validado.raiz ? "causa raíz demostrada" : "validado") : "", "causa:tablero", "destacada") +
+        fila("lista", "Pruebas A/B del adhesivo", "¿Tiempo abierto o lote de vinil? Separen señal de ruido.", "", "adh:ab") + "</ul>";
     } else if (etapa === "ic") {
-      h += '<ul class="filas">' + video("V5") + "</ul>";
+      var czf = (s.causa || {}).final;
+      principal += '<ul class="filas">' + video("V5") + fila("lista", "Decisiones con medidores", "Contención, acción correctiva, piloto y control: cada opción mueve dinero, días, confianza de Aurora y riesgo.", czf ? "final " + czf : "", "causa:decisiones", "destacada") +
+        fila("lista", "Piloto y semanas de control", "Revelen las semanas una por una. ¿Cuándo se puede cerrar?", "", "adh:pil") + "</ul>";
     } else if (etapa === "cierre") {
       var r = rutaSugerida();
-      h += '<ul class="filas">' + fila("play", "V6 · El final de su ruta", "Según sus decisiones de hoy, su final sugerido es " + r.final + ". El facilitador puede elegir otro.", "20 s", "final:" + r.final) +
+      principal += '<ul class="filas">' + fila("play", "V6 · El final de su ruta", "Según sus decisiones de hoy, su final sugerido es " + r.final + ". El facilitador puede elegir otro.", "20 s", "final:" + r.final, "destacada") +
         fila("lista", "Resumen del equipo", "Lo que observaron, lo que decidieron y las evidencias que juntaron.", "", "resumen") + "</ul>";
-      if (fac) h += '<div class="finales">' + ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"].map(function (c) { return '<button class="btn chico" data-accion="final:' + c + '">' + c + " · " + C.consecuencias[c].titulo + "</button>"; }).join("") + "</div>";
+      if (fac) principal += '<h3 class="sub">Otros finales <small>Solo facilitador</small></h3><div class="finales">' + ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"].map(function (c) { return '<button class="btn chico" data-accion="final:' + c + '">' + c + " · " + C.consecuencias[c].titulo + "</button>"; }).join("") + "</div>";
     }
     if (EVS[etapa]) {
-      h += '<h3 class="sub">Evidencias de esta etapa</h3><div class="evs">' + EVS[etapa].map(function (e) {
+      var n = EVS[etapa].filter(function (e) { return s.expediente.indexOf(e) >= 0; }).length;
+      var evs = '<h3 class="sub">Evidencias de esta etapa <small>' + n + " de " + EVS[etapa].length + '</small></h3><div class="evs">' + EVS[etapa].map(function (e) {
         var tiene = s.expediente.indexOf(e) >= 0;
-        return '<button class="ev-mini' + (tiene ? " tiene" : "") + '" data-accion="' + (tiene ? "ev:" + e : (fac ? "dar:" + e : "nada")) + '"><b>' + e + "</b><span>" + (tiene || fac ? C.evidencias[e].titulo : "La entrega el facilitador") + "</span>" + (!tiene && fac ? "<em>Entregar</em>" : "") + "</button>";
+        return '<button class="ev-mini' + (tiene ? " tiene" : "") + '" data-accion="' + (tiene ? "ev:" + e : (fac ? "dar:" + e : "nada")) + '"' + (!tiene && !fac ? ' aria-disabled="true"' : "") + '><b>' + e + "</b><span>" + (tiene || fac ? C.evidencias[e].titulo : "La entrega el facilitador") + "</span>" + (!tiene && fac ? "<em>Entregar</em>" : "") + "</button>";
       }).join("") + "</div>";
+      if (principal) lateral += evs; else principal += evs;
     }
-    if (CHIPS[etapa]) h += '<h3 class="sub">Pregúntenle al coach</h3><div class="chips">' + CHIPS[etapa].map(function (q) { return '<button class="chip" data-accion="coach:' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + "</div>";
-    $("#etapa").innerHTML = h;
+    if (CHIPS[etapa]) lateral += '<h3 class="sub">Pregúntenle al coach</h3><div class="chips">' + CHIPS[etapa].map(function (q) { return '<button class="chip" data-accion="coach:' + esc(q) + '">' + esc(q) + "</button>"; }).join("") + "</div>";
+    if (sig) principal += '<div class="etapa-sig"><span>Cuando terminen</span><button class="btn" type="button" onclick="var c=document.querySelector(\'.dia [data-etapa=&quot;' + sig.id + '&quot;]\');if(c){c.click();document.querySelector(\'.dia\').scrollIntoView({block:\'start\'});}">Seguir a ' + sig.h + " · " + sig.n + "</button></div>";
+    var cab = '<header class="etapa-cab"><div class="etapa-id"><span class="etapa-num">Etapa ' + (idx + 1) + " de " + ETAPAS.length + " · " + E.h + "</span><h2>" + E.n + "</h2>" + dmaic(idx) + "</div>" +
+      '<div class="etapa-ahora"><p class="ahora"><b>Ahora</b>' + (g.ahora || "") + "</p>" + (g.entrega ? '<p class="entrega"><b>Entregable</b>' + g.entrega + "</p>" : "") + "</div>" +
+      (g.paso ? '<button class="btn prim etapa-paso" data-accion="' + esc(etapa === "cierre" ? "final:" + rutaSugerida().final : g.paso) + '"><small>Siguiente paso</small>' + (etapa === "cierre" ? "Ver su final · V6" : g.pasoTxt) + "</button>" : "") + "</header>";
+    $("#etapa").innerHTML = cab + '<div class="etapa-cuerpo' + (lateral ? "" : " sin-lateral") + '"><div class="etapa-main">' + principal + "</div>" + (lateral ? '<aside class="etapa-lateral">' + lateral + "</aside>" : "") + "</div>";
   }
 
   /* ---------- Acciones ---------- */
@@ -101,6 +157,9 @@
     else if (k === "chat") abrirChat(v);
     else if (k === "coach") { abrirChat("coach"); setTimeout(function () { enviar(v); }, 350); }
     else if (k === "planta") window.DM_PLANTA.abrir({});
+    else if (k === "gemba") window.DM_GEMBA.abrir({});
+    else if (k === "adh") window.DM_ADH.abrir(v || undefined);
+    else if (k === "causa") window.DM_CAUSA.abrir({ vista: v || "tablero" });
     else if (k === "ej1") { window.DM_CINE.reproducir("V4", { soloEjercicio: true }); }
     else if (k === "ev") verEvidencia(v);
     else if (k === "dar") { registrarEv([v]); pintarEtapa(); }
@@ -112,17 +171,31 @@
   });
 
   /* ---------- Expediente ---------- */
+  /* Tablero de evidencias: una columna por momento del día en que se consiguen. */
+  var EXP_GRUPOS = [
+    { n: "Apertura y gemba", ids: null }, { n: "Define y Measure", ids: EVS.dm }, { n: "Analyze", ids: EVS.analyze },
+    { n: "Improve y Control", ids: EVS.ic }, { n: "Cierre", ids: EVS.cierre }
+  ];
   function pintarExpediente() {
-    var s = estado();
-    $("#exp-lista").innerHTML = Object.keys(C.evidencias).map(function (e) {
-      var tiene = s.expediente.indexOf(e) >= 0;
-      return '<button class="ev-card' + (tiene ? "" : " bloq") + '" data-accion="' + (tiene ? "ev:" + e : (fac ? "dar:" + e : "nada")) + '"><b>' + e + "</b><span>" + (tiene || fac ? C.evidencias[e].titulo : "Aún no la tienen") + "</span></button>";
+    var s = estado(), todas = Object.keys(C.evidencias), usadas = [];
+    EXP_GRUPOS.forEach(function (g) { if (g.ids) usadas = usadas.concat(g.ids); });
+    var n = s.expediente.length, total = todas.length;
+    var h = '<div class="exp-avance" style="--p:' + (n / total).toFixed(3) + '"><b>' + n + '<small> de ' + total + '</small></b><span>evidencias en el expediente</span><i aria-hidden="true"></i></div>';
+    h += EXP_GRUPOS.map(function (g) {
+      var ids = g.ids || todas.filter(function (e) { return usadas.indexOf(e) < 0; });
+      var tienen = ids.filter(function (e) { return s.expediente.indexOf(e) >= 0; }).length;
+      return '<section class="exp-grupo"><h3>' + g.n + "<small>" + tienen + " de " + ids.length + '</small></h3><div class="exp-cartas">' + ids.map(function (e) {
+        var tiene = s.expediente.indexOf(e) >= 0, E = C.evidencias[e];
+        return '<button class="ev-card' + (tiene ? "" : " bloq") + '" data-accion="' + (tiene ? "ev:" + e : (fac ? "dar:" + e : "nada")) + '"' + (!tiene && !fac ? ' aria-disabled="true"' : "") + "><b>" + e + "</b><span>" + (tiene || fac ? E.titulo : "Aún no la tienen") + "</span>" +
+          (tiene ? '<small class="ev-origen">' + E.origen + "</small>" : (fac ? '<em>Entregar</em>' : "")) + "</button>";
+      }).join("") + "</div></section>";
     }).join("");
+    $("#exp-lista").innerHTML = h;
   }
   function verEvidencia(e) {
-    var E = C.evidencias[e];
-    modal('<article class="tarjeta-ev"><header><b>' + e + "</b><span>" + E.titulo + "</span></header><p class='origen'>" + E.origen + "</p><p>" + E.texto + "</p>" +
-      (e === "E18" && !fac ? "" : "") + '</article><div class="acciones"><button class="btn prim" data-cerrar>Cerrar</button></div>');
+    var E = C.evidencias[e], k = Object.keys(C.evidencias).indexOf(e) + 1;
+    modal('<article class="tarjeta-ev"><header><b>' + e + "</b><span>" + E.titulo + '</span><small>Evidencia ' + k + " de " + Object.keys(C.evidencias).length + "</small></header><p class='origen'><b>Origen</b>" + E.origen + '</p><div class="ev-cuerpo"><p>' + E.texto + "</p></div>" +
+      '</article><div class="acciones"><button class="btn prim" data-cerrar>Cerrar</button></div>');
   }
 
   /* ---------- Modal ---------- */
@@ -140,14 +213,15 @@
     var P = C.personajes[pid]; if (!P) return;
     chatPid = pid;
     var s = estado(); s.chats[pid] = s.chats[pid] || [];
-    $("#chat-cab").innerHTML = '<svg viewBox="20 20 160 180" class="chat-avatar" aria-hidden="true">' + A.personaje(pid, { gafete: false }) + '</svg><div><b>' + P.nombre + "</b><span>" + P.rol + "</span>" +
-      (pid !== "coach" ? '<i class="conf" id="chat-conf"></i>' : "") + '</div><button class="cerrar-x" data-cerrar-chat aria-label="Cerrar">×</button>';
+    var ch = $("#chat"); ch.style.setProperty("--pj", P.look.camisa); ch.style.setProperty("--pj-nombre", JSON.stringify(P.nombre)); ch.classList.toggle("es-coach", pid === "coach");
+    $("#chat-cab").innerHTML = '<span class="chat-retrato"><svg viewBox="20 20 160 180" class="chat-avatar" aria-hidden="true">' + A.personaje(pid, { gafete: false, expr: animo(pid) }) + '</svg></span><div class="chat-quien"><span class="chat-etq">' + (pid === "coach" ? "Coach" : "Entrevista 1x1") + "</span><b>" + P.nombre + "</b><span>" + P.rol + "</span>" +
+      (pid !== "coach" ? '<i class="conf" id="chat-conf"></i>' : "") + '</div><button class="cerrar-x" data-cerrar-chat aria-label="Cerrar la entrevista">×</button>';
     $("#chat-cab [data-cerrar-chat]").onclick = cerrarChat;
     var log = $("#chat-log"); log.innerHTML = "";
     if (!s.chats[pid].length) {
       var pista = pid === "coach" ? "Pregúntenme de herramientas o del caso. Les voy a guiar, no a dar la respuesta." :
         "Escriban su pregunta como se la harían en planta. " + P.nombre + " responde según lo que sabe… y según cómo le pregunten.";
-      log.innerHTML = '<p class="chat-intro">' + pista + "</p>";
+      log.innerHTML = '<div class="chat-intro"><b>' + (pid === "coach" ? "Su coach está lista" : "Empiecen la entrevista") + "</b><p>" + pista + "</p>" + (pid === "coach" ? "" : '<p class="chat-tip">Pregunten abierto, sin culpar: «¿Qué ve usted en su estación?» funciona mejor que «¿Fue el operador?».</p>') + "</div>";
     } else s.chats[pid].forEach(function (m) { burbujaChat(m.de, m.t, m.extra, true); });
     pintarConf();
     $("#chat").classList.add("ver"); document.body.classList.add("con-chat");
@@ -156,14 +230,22 @@
     $$("#chat-sug [data-sug]").forEach(function (b) { b.onclick = function () { enviar(b.dataset.sug); }; });
   }
   function cerrarChat() { V.detener(); $("#chat").classList.remove("ver"); document.body.classList.remove("con-chat"); chatPid = null; pintarEtapa(); }
+  /* Estado de ánimo visible en el retrato: la confianza se nota en la cara, no en un número. */
+  function animo(pid) {
+    if (pid === "coach" || !D.personajes[pid]) return "neutral";
+    var s = estado(), n = s.confianza[pid] != null ? s.confianza[pid] : D.personajes[pid].confianza;
+    return n >= 3 ? "neutral" : n === 2 ? "serio" : "preocupado";
+  }
   function pintarConf() {
     var c = $("#chat-conf"); if (!c || !chatPid) return;
     var s = estado(), n = s.confianza[chatPid] != null ? s.confianza[chatPid] : D.personajes[chatPid].confianza;
+    var av = $(".chat-avatar"); if (av && !av.classList.contains("habla")) { var ex = animo(chatPid); if (av.getAttribute("data-expr") !== ex) { av.innerHTML = A.personaje(chatPid, { gafete: false, expr: ex }); av.setAttribute("data-expr", ex); } }
     c.innerHTML = fac ? "Confianza " + "●".repeat(n) + "○".repeat(Math.max(0, 4 - n)) : "";
   }
   function burbujaChat(de, t, extra, silencio) {
     var log = $("#chat-log"), intro = log.querySelector(".chat-intro"); if (intro) intro.remove();
     var d = document.createElement("div"); d.className = "msg " + (de === "yo" ? "yo" : "pj");
+    if (de !== "yo" && C.personajes[de]) d.setAttribute("data-nombre", C.personajes[de].nombre);
     d.innerHTML = '<p>' + esc(t) + "</p>" + (extra || "");
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     return d;
@@ -229,6 +311,7 @@
     var s = estado();
     $("#equipo-nombre").textContent = datos.actual;
     $("#equipo-ev").textContent = s.expediente.length + " de 18";
+    var be = $("#btn-exp"); if (be) be.style.setProperty("--ev", (s.expediente.length / 18).toFixed(3));
     var aud = V.totalAudios();
     $("#voz-estado").textContent = aud ? "Voces de ElevenLabs (" + aud + " audios)" : V.describir();
     pintarExpediente();
@@ -315,9 +398,9 @@
     estado: estado, guardar: guardar, registrarEv: registrarEv, abrirChat: abrirChat, rutaSugerida: rutaSugerida,
     facilitador: function () { return fac; },
     nombre: function () { return datos.actual; },
-    alCerrarCine: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
+    alCerrarCine: function () { pintarEtapa(); }, alCerrarCausa: function () { pintarEtapa(); }, alCerrarAdhesivo: function () { pintarEtapa(); }, alCerrarGemba: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
   };
-  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API); window.DM_DOE.conectar(API); window.DM_TF.conectar(API); window.DM_HIS.conectar(API); window.DM_PIC.conectar(API); window.DM_DES.conectar(API); window.DM_AK.conectar(API);
+  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API); window.DM_DOE.conectar(API); window.DM_TF.conectar(API); window.DM_HIS.conectar(API); window.DM_PIC.conectar(API); window.DM_DES.conectar(API); window.DM_AK.conectar(API); window.DM_GEMBA.conectar(API); window.DM_ADH.conectar(API); window.DM_CAUSA.conectar(API);
   /* Sincronización en vivo con el facilitador (solo si abrieron un enlace de sesión) */
   function pintarSync(st) {
     var p = document.getElementById("sync-pill"); if (!p) return;
