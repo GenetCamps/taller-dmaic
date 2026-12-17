@@ -48,6 +48,7 @@
       }
     }
     $(".v-cuerpo").innerHTML = h;
+    if (F.length) { if (el.dataset.ya) el.classList.add("pintado"); el.dataset.ya = "1"; } /* diseño: las barras crecen solo en el primer pintado */
     $$(".v-cuerpo [data-arch]").forEach(function (n) { n.onclick = function () { seleccion = n.dataset.arch; detalle(); pintar(); }; });
     if (seleccion && !proyectar) detalle(); else $(".v-detalle").classList.remove("ver");
   }

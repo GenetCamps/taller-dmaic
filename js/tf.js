@@ -204,10 +204,13 @@
   function hub() {
     construir(); el.classList.add("abierto"); document.body.classList.add("con-doe"); $(".doe-tabs").innerHTML = ""; $(".doe-modo").textContent = "Menú";
     $(".doe-cuerpo").innerHTML = '<div class="doe-elegir"><h2>La visera que suena</h2><p>Caso de termoformado con datos internos de Daimay. Recorre las herramientas en el orden del método.</p>' +
-      '<button class="doe-card" data-h="par"><b>Pareto y mapa térmico</b><span>Define y Measure: dónde se pierde el dinero, dónde está frío o caliente el herramental y qué asociación existe.</span></button>' +
+      '<button class="doe-card" data-h="par"><b>Pareto y mapa térmico</b><span>Define y Measure: dónde se pierde el dinero, dónde está frío o caliente el herramental, la asociación y la capacidad.</span></button>' +
+      '<button class="doe-card" data-h="pic"><b>Pictograma de defectos</b><span>Predigan dónde fallan las viseras y compárenlo con la realidad por cuadrante.</span></button>' +
       '<button class="doe-card" data-h="doe"><b>Laboratorio de DOE</b><span>Analyze e Improve: analiza el experimento (Green Belt) o diséñalo y córrelo (Black Belt).</span></button>' +
-      '<p class="ayuda">Próximamente: pictograma de defectos por zona, capacidad con carta I-MR y simulador de desgaste.</p></div>';
-    el.querySelectorAll("[data-h]").forEach(function (b) { b.onclick = function () { if (b.dataset.h === "doe") { cerrar(); window.DM_DOE.abrir(); } else abrirPantallas("par"); }; });
+      '<button class="doe-card" data-h="des"><b>Simulador de desgaste</b><span>Modelo de Archard: ¿cuándo toca mantenimiento y qué pasa con la temperatura y el defecto?</span></button>' +
+      '<button class="doe-card" data-h="his"><b>La historia: decisiones con consecuencia</b><span>Ocho decisiones de planta que llevan a nueve finales. Registren hipótesis, evidencia y porqué. Conviene hacerla después de los laboratorios.</span></button>' +
+      '</div>';
+    el.querySelectorAll("[data-h]").forEach(function (b) { b.onclick = function () { var h = b.dataset.h, M = { doe: "DM_DOE", pic: "DM_PIC", des: "DM_DES", his: "DM_HIS" }; if (M[h]) { cerrar(); window[M[h]].abrir(); } else abrirPantallas("par"); }; });
   }
   function cerrar() { if (el) { el.classList.remove("abierto"); document.body.classList.remove("con-doe"); } }
 

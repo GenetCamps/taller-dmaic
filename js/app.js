@@ -317,7 +317,7 @@
     nombre: function () { return datos.actual; },
     alCerrarCine: function () { pintarEtapa(); }, alCerrarPlanta: function () { pintarEtapa(); }
   };
-  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API); window.DM_DOE.conectar(API); window.DM_TF.conectar(API);
+  window.DM_CINE.conectar(API); window.DM_PLANTA.conectar(API); window.DM_DOE.conectar(API); window.DM_TF.conectar(API); window.DM_HIS.conectar(API); window.DM_PIC.conectar(API); window.DM_DES.conectar(API);
   /* Sincronización en vivo con el facilitador (solo si abrieron un enlace de sesión) */
   function pintarSync(st) {
     var p = document.getElementById("sync-pill"); if (!p) return;

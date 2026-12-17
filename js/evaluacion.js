@@ -55,6 +55,31 @@
       it("Datos", "Interpretó bien la asociación scrap-temperatura (no prueba causa)", tf.m3);
       it("Datos", "Entendió que el jalón de núcleo no mide el sellado", tf.i2);
     }
+    var hs = s.his || {}, hc = hs.cal || {};
+    if (hs.final || Object.keys(hc).length) {
+      it("HIS", "Descartó la presión antes de gastar (D1)", hc.D1 === "buena");
+      it("HIS", "Midió bien antes de analizar: MSA (D2)", hc.D2 === "buena");
+      it("HIS", "Corrió el DOE con la temperatura estabilizada (D3)", hc.D3 === "buena");
+      it("HIS", "Confirmó el óptimo antes de declararlo (D4)", hc.D4 === "buena");
+      it("HIS", "Replicó de forma escalonada (D5)", hc.D5 === "buena");
+      it("HIS", "Condicionó el gasto a evidencia (D6)", hc.D6 === "buena");
+      it("HIS", "Optimizó varias respuestas, no solo la resistencia (D7)", hc.D7 === "buena");
+      it("HIS", "Cerró con SPC, plan de reacción y control del desgaste (D8)", hc.D8 === "buena");
+      it("HIS", "Llegó al final F9 (Aurora cierra el 8D)", hs.final === "F9");
+      it("HIS", "Documentó hipótesis y evidencia en cada decisión", Object.keys(hs.dec || {}).length > 0 && Object.keys(hs.dec).every(function (k) { return (hs.dec[k].hip || "").length >= 5 && (hs.dec[k].evi || "").length >= 5; }));
+    }
+    var pc = s.pic || {};
+    if (pc.hecho) {
+      it("Pictograma", "Predijo T3 y T6 como las zonas críticas", pc.top2);
+      it("Pictograma", "Acertó la pregunta del Pareto de zonas", (pc.aciertos || {}).z1);
+      it("Pictograma", "Distinguió asociación de causa en el mapa térmico", (pc.aciertos || {}).z2);
+    }
+    var ds = s.des || {};
+    if (ds.hecho) {
+      it("Desgaste", "Propuso un intervalo de mantenimiento antes del punto crítico", ds.ok);
+      it("Desgaste", "Entendió Archard: la fuerza y el desgaste son proporcionales", (ds.aciertos || {}).d1);
+      it("Desgaste", "Vio que el TPM por calendario puede llegar tarde", (ds.aciertos || {}).d3);
+    }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
     var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;
