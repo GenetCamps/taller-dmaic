@@ -80,6 +80,25 @@
       it("Desgaste", "Entendió Archard: la fuerza y el desgaste son proporcionales", (ds.aciertos || {}).d1);
       it("Desgaste", "Vio que el TPM por calendario puede llegar tarde", (ds.aciertos || {}).d3);
     }
+    var ak = (s.ak && s.ak.aciertos) || {};
+    if (s.ak && s.ak.visto) {
+      it("AK", "Decidió pasar al paso 3 cuando las 11 condiciones básicas estaban OK", ak.gate);
+      it("AK", "Eligió 5 o más de los 6 factores geométricos del DOE", ak.pick);
+      it("AK", "Interpretó bien el estudio de medición (D alto, variación entre piezas)", ak.q2);
+      it("AK", "Identificó diseño 2^(6-2): 16 corridas, resolución IV", ak.q3);
+      it("AK", "Identificó el único factor significativo del Dicke (Go / No Go)", ak.q4);
+      it("AK", "Sabe qué hacer con la interacción confundida (AB = CE) antes de mover el molde", ak.q5);
+      it("AK", "Entendió el compromiso de deseabilidad compuesta (el Sandwich sacrificado)", ak.q6);
+      it("AK", "Interpretó el salto en la gráfica de rangos", ak.q7);
+      it("AK", "Eligió la opción ganadora de Pugh con los pesos originales", ak.q8);
+      it("AK", "Sabe qué falta para que la máquina comunique (5QF0D en 5)", ak.q9);
+      it("AK", "Calculó que el B/C con solo ahorro duro es cercano a 11", ak.q10);
+      it("AK", "Reconoce la evidencia de estandarización", ak.q11);
+      it("AK", "Explica por qué se usó un diseño fraccionado", ak.q12);
+      it("AK", "Encontró con los deslizadores un ajuste con D de 0.5 o más", ak.opt);
+      it("AK", "Estimó bien al menos 4 de 5 puntajes del 5QF0D inicial", ak.q5est);
+      it("AK", "Eligió bien los prerrequisitos antes de expandir", ak.expand);
+    }
     var f = s.flags || {};
     // El bono premia decidir bien sin tarjeta de consecuencia; no se da a quien todavía no ha decidido nada.
     var hanDecidido = con.length > 0 || e1.resp > 0 || (g.visitadas || []).length > 0;
