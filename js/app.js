@@ -71,7 +71,7 @@
   var GUIA = {
     apertura: { fase: "Antes de DMAIC", ahora: "Entiendan qué pide el cliente y qué todavía no saben.", entrega: "Lista de preguntas para el cliente", paso: "video:V1", pasoTxt: "Ver V1 · La llamada" },
     junta: { fase: "Antes de DMAIC", ahora: "Separen hechos de opiniones antes de buscar culpables.", entrega: "Ejercicio 1 resuelto", paso: "video:V4", pasoTxt: "Ver V4 · La junta caótica" },
-    gemba: { fase: "Ir al lugar", ahora: "Caminen las estaciones y hablen uno a uno con la gente. Observen antes de opinar.", entrega: "Bitácora del gemba con observaciones", paso: "gemba", pasoTxt: "Gemba con lupa: observen" },
+    gemba: { fase: "Ir al lugar", ahora: "Caminen las estaciones y hablen uno a uno con la gente. Observen antes de opinar.", entrega: "Bitácora del gemba con observaciones", paso: "planta", pasoTxt: "Entrar a la planta" },
     dm: { fase: "Define · Measure", ahora: "Definan el problema con datos y comprueben que el sistema de medición sirve.", entrega: "Pareto de 3 niveles, meta SMART y kappa", paso: "adh:par", pasoTxt: "Laboratorio del adhesivo", _p: "Preguntar al coach por el Pareto" },
     analyze: { fase: "Analyze", ahora: "Prueben cada causa con datos y descarten la que no se sostenga.", entrega: "Ishikawa, 5 porqués y prueba estadística", paso: "causa:tablero", pasoTxt: "Tablero de causa raíz" },
     ic: { fase: "Improve · Control", ahora: "Escriban el criterio del piloto antes de verlo y blinden el proceso.", entrega: "Criterio del piloto y plan de control", paso: "video:V5", pasoTxt: "Ver V5 · El piloto" },
@@ -109,8 +109,7 @@
     } else if (etapa === "junta") {
       principal += '<ul class="filas">' + video("V4") + fila("lista", "Ejercicio 1 · hechos contra opiniones", "Clasifiquen las 12 frases de la junta. Se abre al terminar el video o desde aquí.", (s.ej1 ? "en curso" : ""), "ej1") + "</ul>";
     } else if (etapa === "gemba") {
-      var gv = ((s.gemba.vistos || []).length);
-      principal += '<ul class="filas">' + fila("planta", "Gemba con lupa", "Observen antes de preguntar: 11 puntos de la línea, algunos son pistas falsas. Clasifiquen cada hallazgo.", gv + " de 11", "gemba", "destacada") + fila("planta", "Entrar a la planta", "Caminen las estaciones 30, 40, 50, 70 y la bodega. Toquen, midan y pregunten.", (s.gemba.visitadas.length) + " de 5 estaciones", "planta") +
+      principal += '<ul class="filas">' + fila("planta", "Entrar a la planta", "Caminen las estaciones 30, 40, 50, 70 y la bodega. Toquen, midan y pregunten.", (s.gemba.visitadas.length) + " de 5 estaciones", "planta", "destacada") +
         video("V2") + video("V3") + "</ul>";
       principal += '<h3 class="sub">Personajes del caso <small>Toquen a alguien para entrevistarlo</small></h3><div class="elenco">' + ["rosa", "marcos", "lupita", "donchuy", "paty", "beto", "ana", "salazar"].map(function (p) {
         var P = C.personajes[p], conf = s.confianza[p] != null ? s.confianza[p] : D.personajes[p].confianza, hablaron = (s.chats[p] || []).length > 0;
