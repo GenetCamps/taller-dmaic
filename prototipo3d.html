@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gemba 3D · Estación 50 · Prototipo · Caso DP-220</title>
+<meta name="description" content="Prototipo 3D del Gemba de la línea L2, estación 50 (laminado), del caso DP-220 del Taller DMAIC.">
+<link rel="stylesheet" href="css/p3d.css?v=1">
+<script type="importmap">
+{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+</script>
+</head>
+<body data-turno="2">
+<a class="p3d-saltar-a" href="#p3d-barra">Saltar a los controles</a>
+
+<canvas id="p3d-lienzo" aria-label="Escena 3D de la estación 50 de la línea L2. Usa la lista de hallazgos para navegar con teclado." role="img"></canvas>
+
+<!-- Hotspots: botones reales (accesibles) que siguen a los anillos 3D -->
+<div id="p3d-hot" aria-label="Hallazgos en la escena"></div>
+
+<!-- Etiqueta del cronómetro sobre el carrito (instrumento del observador, no existe en la planta) -->
+<div id="p3d-tag-carro" class="p3d-tag fuera" aria-hidden="true"><i>⏱ tu cronómetro</i><b>0:00</b><span>6 paneles</span></div>
+
+<header id="p3d-barra" class="p3d-barra">
+  <div class="p3d-marca">
+    <img src="img/daimay_blanco.png" alt="DAIMAY" class="p3d-logo">
+    <div><b>Gemba 3D · L2 · Estación 50</b><span>Caso DP-220 · prototipo</span></div>
+  </div>
+  <div class="p3d-turno" role="group" aria-label="Turno">
+    <button type="button" class="p3d-seg" data-turno="1" aria-pressed="false">1.er turno <small>10 a.m.</small></button>
+    <button type="button" class="p3d-seg" data-turno="2" aria-pressed="true">2.º turno <small>4 p.m.</small></button>
+  </div>
+  <div class="p3d-datos">
+    <div class="p3d-dato"><small>Hora</small><b id="p3d-hora">4:08 p.m.</b></div>
+    <div class="p3d-dato" id="p3d-crono-box" data-estado="ok" title="Tu cronómetro: cuánto lleva esperando el carrito desde que salió de la 30">
+      <small>Espera del carrito <em id="p3d-escala">×30</em></small><b id="p3d-crono">0:00</b><span id="p3d-ventana">ventana</span>
+    </div>
+    <div class="p3d-dato p3d-reg"><small>Esperas medidas</small><ul id="p3d-registro" aria-label="Esperas medidas"></ul></div>
+    <div class="p3d-dato"><small>Hallazgos</small><b id="p3d-cuenta">0/11</b></div>
+  </div>
+  <div class="p3d-acc">
+    <button type="button" class="p3d-b prim" id="p3d-btn-cine" title="Tecla V">▶ Ver escena</button>
+    <button type="button" class="p3d-b" id="p3d-btn-vista" title="Volver a la vista de la estación 50">Vista 50</button>
+    <a class="p3d-b" href="index.html" id="p3d-salir">Salir</a>
+  </div>
+</header>
+
+<aside id="p3d-tarjeta" class="p3d-tarjeta" hidden aria-labelledby="p3d-tj-tit" role="dialog" aria-modal="false"></aside>
+
+<p class="p3d-ayuda" id="p3d-ayuda"><span>Arrastra para girar · rueda/pellizco para acercar · clic en el piso para caminar</span> <span><kbd>T</kbd> turno · <kbd>V</kbd> escena · <kbd>Tab</kbd> hallazgos · <kbd>Esc</kbd> volver</span></p>
+<p class="p3d-cred">Modelos: Kenney (CC0) · Three.js (MIT)</p>
+
+<!-- Intro -->
+<div id="p3d-intro" class="p3d-intro" hidden>
+  <div class="p3d-intro-tit"><span>Gemba · Línea L2</span><b>Estación 50 · Laminado</b><em>2.º turno · 4:08 p.m.</em></div>
+  <button type="button" class="p3d-b" id="p3d-saltar">Saltar intro <kbd>Esc</kbd></button>
+</div>
+
+<!-- Cinemática -->
+<div class="p3d-cine" aria-hidden="true"><div class="p3d-cine-a"></div><div class="p3d-cine-b"></div></div>
+<p id="p3d-rotulo" class="p3d-rotulo" hidden></p>
+<p id="p3d-subs" class="p3d-subs" hidden aria-live="polite"></p>
+<button type="button" class="p3d-b p3d-saltar-cine" id="p3d-saltar-cine">Saltar escena <kbd>Esc</kbd></button>
+<div id="p3d-decision" class="p3d-decision" hidden role="dialog" aria-labelledby="p3d-dec-t">
+  <p class="p3d-dec-pre">Escena en pausa · tu decisión</p>
+  <h2 id="p3d-dec-t">Llegas a la estación 50. ¿Qué mides primero?</h2>
+  <div class="p3d-dec-ops">
+    <button type="button" class="p3d-op" data-op="A"><b>A</b> Cuánto espera el carrito <small>cronómetro de la 30 a la 50</small></button>
+    <button type="button" class="p3d-op" data-op="B"><b>B</b> La temperatura por turno <small>termómetro y bitácora</small></button>
+    <button type="button" class="p3d-op" data-op="C"><b>C</b> El desgaste del rodillo <small>inspección del hule</small></button>
+  </div>
+</div>
+
+<!-- Carga y errores -->
+<div id="p3d-carga" class="p3d-carga">
+  <div><img src="img/daimay_blanco.png" alt="" class="p3d-logo"><p>Preparando la nave…</p><div class="p3d-carga-pista"><i id="p3d-carga-barra"></i></div></div>
+</div>
+<div id="p3d-sin-webgl" class="p3d-carga p3d-error" hidden>
+  <div><h1>Gemba 3D</h1><p>Este navegador o equipo no puede mostrar gráficos 3D (WebGL 2).</p>
+  <a class="p3d-b prim" href="index.html">Ir a la versión anterior del Gemba</a></div>
+</div>
+<p id="p3d-aviso" class="p3d-sr" aria-live="polite"></p>
+
+<script>
+  (function () {
+    var ok = false;
+    try { var c = document.createElement('canvas'); ok = !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) {}
+    if (!ok) {
+      document.getElementById('p3d-sin-webgl').hidden = false;
+      document.getElementById('p3d-carga').hidden = true;
+      window.__P3D_NO = true;
+    }
+  })();
+</script>
+<script src="datos/caso.js"></script>
+<script src="datos/hallazgos.js"></script>
+<script type="module">
+  if (!window.__P3D_NO) import('./js/p3d/estacion50.js').catch(function (e) {
+    console.error(e);
+    document.getElementById('p3d-sin-webgl').hidden = false;
+    document.getElementById('p3d-carga').hidden = true;
+  });
+</script>
+</body>
+</html>
