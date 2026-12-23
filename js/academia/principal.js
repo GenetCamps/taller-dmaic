@@ -7,7 +7,7 @@
    También cuenta como «caso» la nota de bitácora con clave 'herr:<id>' que escribe hud.sombras().colgar(). */
 
 import { NIVELES, HERRAMIENTAS, SELLOS, SELLO_CORTO, SELLO_NOMBRE, ESTADO_TXT, ACCESOS } from './datos.js?v=3';
-import { crearFacilitador } from './facilitador.js?v=2';
+import { crearFacilitador } from './facilitador.js?v=3';
 import { abrirLaboratorio } from '../kit/laboratorio.js';
 
 const $ = (s, r = document) => r.querySelector(s);

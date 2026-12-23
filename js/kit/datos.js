@@ -4,12 +4,19 @@
    Este archivo no lleva cifras ni textos de ningún caso. Los datos reales viven en privado/ (fuera de git)
    y se leen cuando la página ya está abierta. */
 
+/* Con una sesión en vivo, registro.js trae sync.js por su cuenta y tarda un momento: se le espera antes de leer. */
+const haySesion = () => { try { return /^#s=/.test(location.hash) || !!sessionStorage.getItem('dm_sesion_v1'); } catch (e) { return false; } };
+async function esperarSesion() {
+  for (let i = 0; i < 80 && haySesion() && !globalThis.DM_SYNC?.sesion?.(); i++) await new Promise((r) => setTimeout(r, 100));
+}
+
 /**
  * Lee un archivo privado del caso. Devuelve su texto, o null si no se pudo leer.
  * nombre: archivo dentro de privado/ (por ejemplo 'green_historia.json').
  * rutaRepo: ruta del mismo archivo en el repositorio de datos de la sesión; si existe DM_SYNC.leerCaso se intenta primero por ahí.
  */
 export async function leerPrivado(nombre, rutaRepo) {
+  if (rutaRepo) await esperarSesion();
   try {
     const leer = globalThis.DM_SYNC?.leerCaso;
     if (rutaRepo && typeof leer === 'function') {

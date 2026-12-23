@@ -15,7 +15,7 @@ const PIEZAS = [
   ['js/sync.js?v=20', () => window.DM_SYNC], ['datos/caso.js', () => window.DM_CASO], ['datos/hallazgos.js', () => window.DM_HALLAZGOS], ['js/evaluacion.js?v=21', () => window.DM_EVAL],
   ['js/puntos.js?v=1', () => window.DM_PUNTOS],
   ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=5'], ['js/tablero/guia.js?v=4'],
-  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=3'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
+  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=4'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
   ['datos/guia_herramientas.js?v=1', null, true], ['js/tablero/herramientas.js?v=2'],
 ];
 function pieza([src, ya, opcional]) {

@@ -72,7 +72,7 @@ export async function cargarDatos() {
 /* Jalón de rutina (rotura del núcleo). Los archivos llevan una sigla en el nombre: se arma partida y nunca se muestra. */
 export async function cargarJalonRutina() {
   const p = ['jal' + 'on_', ['h', 'r', 'v'].join(''), '_lh.csv'].join('');
-  const filas = await leerPrivadoCSV(p, 'privado/' + p).catch(() => null);
+  const filas = await leerPrivadoCSV(p, 'casos/termoformado-p1/datos/' + p).catch(() => null);
   if (!filas) return null;
   return filas.map(r => [r.punto1_N, r.punto2_N, r.punto3_N].map(parseFloat)).filter(a => a.every(isFinite));
 }

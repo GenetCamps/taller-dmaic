@@ -1,5 +1,5 @@
 /* Yellow, «La burbuja del DP-220»: la planta 3D donde se vive el caso.
-   El estado se comparte con el cuaderno (cuaderno.html) en localStorage «dm_estudio_caso_v1» y con el registro (DM_REG).
+   El estado se comparte en localStorage «dm_estudio_caso_v1» y con el registro (DM_REG).
    Parámetros: ?hora=16:10  ?reloj=pausa|<escala>  ?fac (controles del facilitador)  ?calidad=  ?vista=  ?etapa=  ?limpio  ?reducido
    Teclas del facilitador: Alt + Mayús + P pausa, Alt + Mayús + . y , aceleran y frenan, Alt + Mayús + T salta al siguiente turno. */
 import { crearMundo, hayWebGL2 } from '../kit/motor.js';

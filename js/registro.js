@@ -393,7 +393,7 @@
   }
 
   /* ---------- Sincronización ---------- */
-  /* En las páginas nuevas el registro se conecta solo a la sesión en vivo. En cuaderno.html la conexión la hace app.js (conectar: false). */
+  /* En las páginas nuevas el registro se conecta solo a la sesión en vivo. Con conectar: false no se conecta. */
   var trayendo = false;
   function conectarSync() {
     if (conectado || cfg.conectar === false) return;

@@ -21,10 +21,12 @@
       return fetch("privado/" + nombre, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
     });
   }
+  /* La configuración con los modelos sin nombre real está en privado/, igual que la que usa la planta de Green. */
+  function leerConfig() { return SY.leerCaso("privado/tf_config.json").then(function (t) { return t || leer("tf_config.json"); }); }
   function filas(txt) { var L = txt.trim().split(/\r?\n/), h = L[0].split(","); return L.slice(1).map(function (l) { var c = l.split(","), o = {}; h.forEach(function (k, i) { o[k] = c[i]; }); return o; }); }
   function cargar() {
     if (CFG && SC && TZ) return Promise.resolve(true);
-    return Promise.all([leer("tf_config.json"), leer("scrap_maquinas.csv", "datos/"), leer("termicos_zonas.csv", "datos/")]).then(function (r) {
+    return Promise.all([leerConfig(), leer("scrap_maquinas.csv", "datos/"), leer("termicos_zonas.csv", "datos/")]).then(function (r) {
       if (!r[0] || !r[1] || !r[2]) { msg = "Los datos del caso no están disponibles. Abre el enlace de la sesión que te mandó el facilitador (los datos reales viven en un repositorio privado)."; return false; }
       try {
         CFG = JSON.parse(r[0]);

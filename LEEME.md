@@ -18,7 +18,6 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 | Laboratorio de datos | `laboratorio.html` | Análisis completos de Green (Pareto, mapa térmico, pictograma, desgaste, experimento, decisiones) y Black (diseño de experimentos y los siete pasos). Dentro de una planta cada herramienta se abre al llegar a su etapa; desde Accesos y desde el modo facilitador están todas abiertas |
 | Modo facilitador | botón de la barra, o `academia.html?fac` | Corroborar sellos, guía con tiempos, ranking, evidencias, pruebas, casos, descargas y sesión |
 | Caja de mesa | `materiales/index.html` | Lo poco que va en papel |
-| Cuaderno anterior | `cuaderno.html` | Respaldo para una laptop que no pueda abrir la planta en 3D. Solo se llega desde el modo facilitador, en Casos |
 
 ## Entrada, caminos y certificación
 
@@ -135,7 +134,6 @@ Estudio_del_Caso/
   academia.html       portal y modo facilitador (index.html y tablero.html llevan aquí)
   yellow.html, green.html, black.html   los tres casos
   laboratorio.html    análisis completos de Green y Black
-  cuaderno.html       versión anterior, de respaldo
   css/, js/           js/academia, js/tablero, js/kit, js/yellow, js/green, js/black
   datos/              caso, guiones y diálogos (editables)
   audio/              MP3 de ElevenLabs + manifest.js
