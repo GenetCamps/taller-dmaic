@@ -61,6 +61,7 @@ body.ac { --barra: 3.4rem; margin: 0; background: var(--concreto); color: var(--
 .ac-chip b { color: var(--tinta); font: 600 var(--t0)/1 var(--disp); } .ac-chip span { overflow: hidden; text-overflow: ellipsis; }
 .ac-chip[data-vacia="1"] span { color: var(--rojo-o); font-weight: 600; }
 .ac-fac { flex: none; padding: 0 clamp(16px, 2.2vw, 44px); border: 0; border-left: 1px solid var(--concreto-o); background: none; color: var(--tinta); font: 600 var(--t0)/1 var(--disp); cursor: pointer; } .ac-fac:hover { background: var(--concreto); }
+.ac-son { flex: none; justify-content: center; width: 60px; padding: 0; border: 0; border-left: 1px solid var(--concreto-o); background: none; color: var(--tinta); cursor: pointer; } .ac-son:hover { background: var(--concreto); } .ac-son[aria-pressed="false"] { color: var(--tinta-s); }
 .ac-barra :focus-visible { outline-offset: -4px; box-shadow: none; }
 
 /* ── Intro ── */

@@ -14,7 +14,7 @@ const pedido = () => location.hash === '#facilitador' || new URLSearchParams(loc
 const PIEZAS = [
   ['js/sync.js?v=20', () => window.DM_SYNC], ['datos/caso.js', () => window.DM_CASO], ['datos/hallazgos.js', () => window.DM_HALLAZGOS], ['js/evaluacion.js?v=21', () => window.DM_EVAL],
   ['js/puntos.js?v=1', () => window.DM_PUNTOS],
-  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=5'], ['js/tablero/guia.js?v=4'],
+  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=6'], ['js/tablero/guia.js?v=5'],
   ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=4'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
   ['datos/guia_herramientas.js?v=1', null, true], ['js/tablero/herramientas.js?v=2'],
 ];
@@ -52,6 +52,7 @@ const MARCO = `
       ${BOTON('herramientas', 'Herramientas', ' data-secreto title="Cómo explicar, usar y leer cada herramienta. No se ve al proyectar."')}
       <div class="tb-grupo">${BOTON('descargas', 'Descargas', ' aria-haspopup="true" aria-expanded="false"')}</div>
       ${BOTON('sesion', 'Sesión')}
+      <button type="button" class="bt chico marco son" data-son aria-label="Sonido"></button>
       <button type="button" class="bt chico marco" data-a="proyectar" aria-pressed="false" title="Oculta las revisiones, las alertas y la respuesta para proyectar el tablero">Proyectar</button>
       <button type="button" class="bt chico marco" data-a="salir-fac">Salir</button>
     </div>
@@ -81,7 +82,7 @@ export function crearFacilitador({ pausar, alSalir }) {
   let nodos = null, css = null, dentro = false, montando = null, antes = null;
 
   async function montar() {
-    css = await hojaDeEstilos('css/tablero.css?v=4'); css.disabled = true;
+    css = await hojaDeEstilos('css/tablero.css?v=5'); css.disabled = true;
     await hojaDeEstilos('css/herramientas.css?v=2');
     for (const p of PIEZAS) await pieza(p);
     const caja = document.createElement('div'); caja.innerHTML = MARCO; nodos = [...caja.children];
@@ -102,7 +103,7 @@ export function crearFacilitador({ pausar, alSalir }) {
     vigia.observe(document.head, { childList: true });
     css.disabled = false; antes.estilos.forEach((h) => { h.disabled = true; });
     document.querySelectorAll('dialog[open]').forEach((d) => { if (d !== dlg) d.close(); });
-    document.body.className = 'fac'; document.body.append(...nodos); $('#tb').hidden = false; scrollTo(0, 0);
+    document.body.className = 'fac'; document.body.append(...nodos); $('#tb').hidden = false; scrollTo(0, 0); window.DM_SON?.pinta(); window.DM_SON?.toca('crece');
     if (location.hash !== '#facilitador' && !/^#s=/.test(location.hash)) history.replaceState(null, '', '#facilitador');
     if (nuevo) window.DM_TAB.iniciar(); else window.DM_TAB.pintar();
     if (!location.hash) history.replaceState(null, '', location.pathname + '#facilitador');
@@ -132,7 +133,7 @@ export function crearFacilitador({ pausar, alSalir }) {
   $('#ac-clave-f').addEventListener('submit', async (ev) => {
     ev.preventDefault(); const b = $('#ac-clave-ok'), pin = $('#ac-pin');
     try { if (!window.DM_CASO) await pieza(['datos/caso.js']); } catch (e) { error('No se pudo leer el caso. Revisa que el servidor siga encendido.'); return; }
-    if (pin.value.trim() !== String(window.DM_CASO.meta.pin_facilitador)) { error('Esa clave no es. Vuelve a escribirla.'); pin.select(); return; }
+    if (pin.value.trim() !== String(window.DM_CASO.meta.pin_facilitador)) { error('Esa clave no es. Vuelve a escribirla.'); window.DM_SON?.toca('mal', { vol: .6 }); pin.select(); return; }
     recordar(true); error(''); b.disabled = true; b.textContent = 'Abriendo';
     try { await entrar(); dlg.close(); } catch (e) { error('No se pudo abrir el modo facilitador. Revisa que el servidor siga encendido y vuelve a intentar.'); }
     b.disabled = false; b.textContent = 'Entrar';

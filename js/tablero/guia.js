@@ -35,10 +35,17 @@
     if (!e || !t || !t.inicio) return { corre: false, ms: 0, min: (e || L[0] || {}).min || 0 };
     return { corre: !t.fin, ms: (t.fin || Date.now()) - t.inicio, min: e.min || 0 };
   }
+  /* Suena al entrar a los últimos minutos y al acabarse, una vez por etapa. Si la etapa ya venía así al abrir, no suena. */
+  var antes = { id: "", n: 0 };
+  function oirTiempo(n) {
+    var id = etapaActual() + "|" + ((F().etapas[etapaActual()] || {}).inicio || 0);
+    if (antes.id === id && n > antes.n && window.DM_SON && !$("#tb").hidden) DM_SON.toca(n === 2 ? "campana" : "aviso", { vol: n === 2 ? 1 : .8 });
+    antes = { id: id, n: n };
+  }
   function tic() {
     var caja = $("#gv-reloj"); if (!caja) return;
     var r = reloj(), lim = r.min * 60000, pasa = lim && r.ms > lim, cerca = lim && !pasa && (lim - r.ms <= Math.min(5 * 60000, lim * 0.2));
-    $("#gv-cifra").textContent = mmss(r.ms);
+    if (r.corre) oirTiempo(pasa ? 2 : cerca ? 1 : 0); $("#gv-cifra").textContent = mmss(r.ms);
     caja.classList.toggle("pasado", !!pasa); caja.classList.toggle("cerca", !!cerca); caja.classList.toggle("parado", !r.corre);
     $("#gv-barra").style.setProperty("--p", lim ? Math.min(1, r.ms / lim).toFixed(3) : 0);
     var falta = Math.ceil((lim - r.ms) / 60000), sobra = Math.floor((r.ms - lim) / 60000), txt;
@@ -93,7 +100,7 @@
     if (f.etapa === id && act && act.inicio) { D.pintar(); return; }
     if (act && act.inicio && !act.fin) act.fin = ahora;
     f.etapa = id; f.etapas[id] = f.etapas[id] || {}; if (!f.etapas[id].inicio) f.etapas[id].inicio = ahora; delete f.etapas[id].fin;
-    D.guardarFac(); D.pintar();
+    D.guardarFac(); D.pintar(); if (window.DM_SON) DM_SON.toca("escalon", { paso: Math.min(4, Math.max(0, etapas(D.casoActual()).map(function (e) { return e.id; }).indexOf(id) % 5)) });
   }
   D.accion("etapa-ir", function (b) { ir(b.getAttribute("data-etapa")); });
   D.accion("etapa-pide", function (b) { pedir("ir", b.getAttribute("data-etapa")); });

@@ -6,6 +6,7 @@ import { crearMundo, hayWebGL2 } from '../kit/motor.js';
 import { crearNave } from '../kit/nave.js';
 import { crearCine } from '../kit/cine.js';
 import { crearSonido } from '../kit/sonido.js';
+import { silencio as calla, silenciar } from '../kit/efectos.js';
 import { crearVoz } from '../kit/voz.js';
 import { crearHud, h, pulir, boton } from '../kit/hud.js';
 import { crearInstrumento } from '../kit/instrumentos.js';
@@ -76,7 +77,7 @@ const nave = crearNave(mundo, {
     { num: '50', nombre: 'Laminado', sub: 'Vinil con rodillo', x: 2.2, z: -.6, y: 4.2, activo: true }, { num: '70', nombre: 'Inspección', sub: 'Revisión final', x: 8.9, z: -.6, y: 4.2 }
   ]
 });
-const sonido = crearSonido({ volumen: .5, ambiente: { nave: .6, extractor: .4, banda: .35 } });
+const sonido = crearSonido({ volumen: .5, silencio: calla(), ambiente: { nave: .6, extractor: .4, banda: .35 } });
 const voz = crearVoz({ personajes: Object.fromEntries(Object.entries(C.personajes).map(([id, p]) => [id, { genero: p.genero, tono: p.voz?.pitch, ritmo: p.voz?.rate }])) });
 carga.avance(.35, 'Armando la línea');
 const planta = await crearPlanta(mundo, nave, { reloj, sonido });
@@ -125,7 +126,7 @@ const exp = hud.expediente({ evidencias: C.evidencias, ganadas: S().expediente.s
 const lib = hud.libreta({ notas: avance.notas || [], alIr: p => { if (PUNTOS.some(x => x.id === p?.id)) av.visitar(p.id); }, alCambiar: notas => guardarAvance({ notas: notas.slice(-80) }) });
 const som = hud.sombras({ dominadas: avance.dominadas || [] });
 hud.pausa.config({ alPausar: on => { mundo.velocidad = on ? 0 : 1; relojPausaHud(on); }, salirA: 'academia.html', caso: 'Yellow, la burbuja del DP-220',
-  sonido: { valor: true, al: on => { sonido.silencio = !on; } }, voz: { valor: true, al: on => { voz.activa = on; if (!on) voz.cancelar(); } } });
+  sonido: { valor: !sonido.silencio, al: on => { sonido.silencio = !on; silenciar(!on); } }, voz: { valor: true, al: on => { voz.activa = on; if (!on) voz.cancelar(); } } });
 hud.sellos.config({ alPausar: on => { mundo.velocidad = on ? 0 : 1; relojPausaHud(on); } });
 let pausaFac = reloj.pausa, pausaMesa = false; function relojPausaHud(on) { reloj.pausar(on || pausaFac || pausaMesa); }
 

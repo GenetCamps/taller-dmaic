@@ -7,7 +7,7 @@
    También cuenta como «caso» la nota de bitácora con clave 'herr:<id>' que escribe hud.sombras().colgar(). */
 
 import { NIVELES, HERRAMIENTAS, SELLOS, SELLO_CORTO, SELLO_NOMBRE, ESTADO_TXT, ACCESOS } from './datos.js?v=3';
-import { crearFacilitador } from './facilitador.js?v=3';
+import { crearFacilitador } from './facilitador.js?v=4';
 import { abrirLaboratorio } from '../kit/laboratorio.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -189,7 +189,7 @@ function ponerAlDia() {
       if (yaPintado(n.id)) { if (camino && camino.valor(i) < 1) await camino.pintar(i, 0); continue; }
       if (fac.dentro || sec.dataset.lista == null || document.querySelector('dialog[open]')) continue; /* se verá cuando el portal esté a la vista */
       scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); enfocar(i); await espera(quieto() ? 0 : 900); apuntaPintado(n.id);
-      avisar(n.nombre + ' está abierto. Su maqueta ya tiene color.'); if (camino) await camino.pintar(i, 2.8); else { campos[i].img.src = 'img/maquetas/' + n.id + '.webp'; }
+      avisar(n.nombre + ' está abierto. Su maqueta ya tiene color.'); suena('pinta', { dur: 2.4 }); if (camino) await camino.pintar(i, 2.8); else { campos[i].img.src = 'img/maquetas/' + n.id + '.webp'; }
     }
   }).catch((e) => console.warn('La maqueta no se pudo pintar.', e));
   return cola;
@@ -225,8 +225,12 @@ async function llegar() {
 
 /* ───────────── Intro ───────────── */
 
+/* Los sonidos viven en js/kit/efectos.js, que carga la cortina. */
+function suena(nombre, op) { import('../kit/efectos.js').then((k) => k.toca(nombre, op)).catch(() => {}); }
+
 const intro = new Promise((ok) => {
   const el = $('#ac-intro'), html = document.documentElement; if (!('intro' in html.dataset)) { el.remove(); ok(); return; }
+  if (!quieto()) for (let i = 0; i < 5; i++) suena('escalon', { paso: i, en: .05 + i * .19, intenta: true });
   const paneles = h('div', { class: 'ac-intro__pan' }, Array.from({ length: 5 }, (_, i) => h('i', { style: '--i:' + i }))); el.prepend(paneles); let ya = false;
   const fin = () => { if (ya) return; ya = true; clearTimeout(t); removeEventListener('keydown', salta, true); removeEventListener('pointerdown', salta, true); html.dataset.intro = 'sale'; ok(); setTimeout(() => { el.remove(); delete html.dataset.intro; }, quieto() ? 260 : 950); };
   const salta = (e) => { if (e.type === 'keydown') { if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; if (e.key !== 'Tab') e.preventDefault(); } fin(); };
@@ -350,7 +354,7 @@ function guardarMesa(f) {
   if (!personas.length) { err.textContent = 'Escriban al menos el nombre de una persona.'; err.hidden = false; f.querySelector('[name=nombre]').focus(); return; }
   /* La misma mesa en los tres casos: la carrera es una sola. */
   for (const n of NIVELES) enCaso(n.id, (R) => R.definirMesa({ nombre, personas }));
-  editando = false; refrescar();
+  editando = false; refrescar(); suena('bien', { vol: .7 });
   avisar('Mesa guardada: ' + personas.length + (personas.length === 1 ? ' persona' : ' personas') + '.');
   const b = $('#ac-editar'); if (b) b.focus();
 }
@@ -386,6 +390,7 @@ document.addEventListener('click', async (ev) => {
 
 let tAviso = 0;
 function avisar(txt, mal) {
+  if (mal) suena('mal', { vol: .6 });
   const el = $('#ac-aviso'); el.textContent = txt; el.dataset.mal = mal ? '1' : ''; el.dataset.ve = '1';
   clearTimeout(tAviso); tAviso = setTimeout(() => { el.dataset.ve = ''; }, 5200);
 }
@@ -398,7 +403,7 @@ function refrescar({ cuelga = null } = {}) {
   pintarNiveles(); pintarTablero(cuelga); pintarFicha(); pintarAccesos();
   if (!editando || !elGente.querySelector('form')) pintarMesa();
   if (sec.dataset.lista != null) ponerAlDia();
-  if (cuelga) { const t = herr(cuelga); avisar((estadoHerr(cuelga) === 2 ? 'Etiqueta colgada: ' : 'Herramienta colgada: ') + t.nombre + '.'); elPeg.querySelector(`[data-id="${cuelga}"]`)?.focus(); }
+  if (cuelga) { suena('gancho', { vol: 1.2 }); const t = herr(cuelga); avisar((estadoHerr(cuelga) === 2 ? 'Etiqueta colgada: ' : 'Herramienta colgada: ') + t.nombre + '.'); elPeg.querySelector(`[data-id="${cuelga}"]`)?.focus(); }
 }
 
 let pendiente = 0;

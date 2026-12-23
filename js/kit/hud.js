@@ -1741,7 +1741,7 @@ export function crearHud(mundo, op = {}) {
         (pausaCfg.extras || []).map((x) => it(x.texto, x.icono || 'punto', () => { pausa.cerrar(); x.al?.(); })),
         it('Salir al portal', 'salir', () => { pausa.cerrar(); if (pausaCfg.alSalir) pausaCfg.alSalir(); else location.href = pausaCfg.salirA || 'academia.html'; }));
       const ajustes = h('div', { class: 'k-pausa__ajustes' },
-        pausaCfg.sonido && interruptor({ etiqueta: 'Sonido de la planta', valor: pausaCfg.sonido.valor, al: (v) => { pausaCfg.sonido.valor = v; pausaCfg.sonido.al?.(v); } }).el,
+        pausaCfg.sonido && interruptor({ etiqueta: 'Sonido', sub: 'Planta, cortinas y sellos.', valor: pausaCfg.sonido.valor, al: (v) => { pausaCfg.sonido.valor = v; pausaCfg.sonido.al?.(v); } }).el,
         pausaCfg.voz && interruptor({ etiqueta: 'Voz de los personajes', valor: pausaCfg.voz.valor, al: (v) => { pausaCfg.voz.valor = v; pausaCfg.voz.al?.(v); } }).el,
         interruptor({ etiqueta: 'Reducir movimiento', sub: 'Quita recorridos, pulsos y rebotes.', valor: document.documentElement.classList.contains('k-quieto'), al: (v) => { document.documentElement.classList.toggle('k-quieto', v); try { localStorage.setItem('dm_kit_quieto', v ? '1' : '0'); } catch (e) { /* sin almacenamiento */ } pausaCfg.alMovimiento?.(v); } }).el);
       const atajos = h('dl', { class: 'k-pausa__atajos' }, [{ tecla: 'Esc', texto: 'Pausa o cerrar lo que esté abierto' }, { tecla: 'Tab', texto: 'Recorrer los puntos de la planta' }, { tecla: 'A B C D', texto: 'Elegir una opción en una decisión' }, ...(pausaCfg.atajos || [])].map((a) => [h('dt', null, h('kbd', { text: a.tecla })), h('dd', { text: a.texto })]));

@@ -32,7 +32,7 @@ const marcar = (d) => { try { localStorage.setItem(VISTA, JSON.stringify({ ...vi
 
 /* ───────── Sonido: el sintetizador del kit, con dos efectos propios ───────── */
 let S = null;
-const callado = () => { try { if (sessionStorage.getItem('dm_silencio') === '1') return true; } catch (e) { /* nada */ } if (new URLSearchParams(location.search).has('mudo')) return true; const p = window.__green?.sonido || window.__black?.sonido; return !!p?.silencio; };
+const callado = () => { try { if (localStorage.getItem('dm_silencio') === '1') return true; } catch (e) { /* nada */ } if (new URLSearchParams(location.search).has('mudo')) return true; const p = window.__green?.sonido || window.__black?.sonido; return !!p?.silencio; };
 async function sonido() {
   if (S) return S;
   const k = await import('./sonido.js');
@@ -68,7 +68,7 @@ function mostrar(d, { prueba = false, proyecta = false } = {}) {
   if (abierta) return abierta; const N = de(d.nivel), S2 = sig(d.nivel), q = quieto(), uno = d.personas.length === 1, belt = N.nombre + ' Belt', antes = document.activeElement, tr = [];
   const luego = (f, ms) => tr.push(setTimeout(f, ms)); let F = null;
   const nombres = h('ul', { class: 'ce-nombres', 'data-n': d.personas.length }, d.personas.map((p, i) => h('li', { style: '--i:' + i, text: p })));
-  const mudo = h('button', { type: 'button', class: 'ce-mudo', 'aria-pressed': 'false', text: 'Silenciar', onclick: () => { const on = mudo.getAttribute('aria-pressed') !== 'true'; ponMudo(on); if (S) S.silencio = on; else if (!on) sonido().catch(() => {}); } });
+  const mudo = h('button', { type: 'button', class: 'ce-mudo', 'aria-pressed': 'false', text: 'Silenciar', onclick: () => { const on = mudo.getAttribute('aria-pressed') !== 'true'; ponMudo(on); window.DM_SON?.silenciar(on); if (S) S.silencio = on; else if (!on) sonido().catch(() => {}); } });
   const ponMudo = (on) => { mudo.setAttribute('aria-pressed', on); mudo.textContent = on ? 'Activar el sonido' : 'Silenciar'; };
   const lienzo = h('canvas', { class: 'ce-cielo', 'aria-hidden': 'true' });
   const dlg = h('dialog', { class: 'ce', 'data-nivel': N.id, 'data-quieto': q, 'aria-labelledby': 'ce-tit' },

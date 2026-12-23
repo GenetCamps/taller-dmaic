@@ -67,7 +67,15 @@
     var pid = (llega && r.explica) || s.explica || "", p = m.personas.filter(function (x) { return x.id === pid; })[0];
     return { id: id, estado: estado, llega: llega, intento: s.intento || 0, pedido: s.pedido || 0, resp: resp, rev: s.rev || [], hist: s.hist || [], explica: pid, explicaNombre: p ? p.nombre : (s.explicaNombre || ""), explicaPlanta: p ? p.planta : "" };
   }
-  function derivar() {
+  /* Suena una vez cuando una mesa pide un sello. La primera lectura solo cuenta lo que ya estaba esperando. */
+  function suena(nombre, op) { if (window.DM_SON) window.DM_SON.toca(nombre, op); }
+  var oidos = null;
+  function oirCola() {
+    var v = {}, nuevo = false; cola().forEach(function (c) { var k = c.m.arch + "|" + c.m.caso + "|" + c.s.id + "|" + c.s.pedido; v[k] = 1; if (oidos && !oidos[k]) nuevo = true; });
+    if (T.mesas.length || oidos) oidos = v; if (nuevo && !fuera()) suena("pide", { vol: T.proyecta ? .5 : 1 });
+  }
+  function derivar() { leerMesas(); oirCola(); }
+  function leerMesas() {
     var ahora = Date.now();
     T.mesas = Object.keys(T.cache).map(function (k) {
       var f = T.cache[k].datos || {}, reg = f.registro || null, arch = k.replace(/\.json$/, "");
@@ -194,13 +202,13 @@
     var arch = x.m.arch, id = x.s.id, k = x.m.caso + "." + id, antes = (T.resp[arch] || {})[k], r = { caso: x.m.caso, accion: accion, nota: nota, por: T.nombre, t: Date.now(), n: x.s.intento || 0, explica: explica };
     T.resp[arch] = T.resp[arch] || {}; T.resp[arch][k] = r; T.recien[arch + "|" + id] = Date.now();
     var seCertifica = accion === "sellar" && !!D().cert && D().cert.completa(x.m, id);
-    elegir(null); derivar(); pintar(); setTimeout(pintar, 1700); if (!$("#tb-lado").contains(document.activeElement)) { var fo = $("#tb-lado button") || $("#tb-principal"); if (fo) fo.focus({ preventScroll: true }); }
+    suena(accion === "sellar" ? "sello" : "devuelve"); elegir(null); derivar(); pintar(); setTimeout(pintar, 1700); if (!$("#tb-lado").contains(document.activeElement)) { var fo = $("#tb-lado button") || $("#tb-principal"); if (fo) fo.focus({ preventScroll: true }); }
     var S = SY.sesion();
     SY.editarArchivo("sesion.json", function (o) {
       o = o || { esquema: 1, organizacion: S.o, curso: S.c, sesion: S.s, creada: Date.now(), entregas: {} };
       o.respuestas = o.respuestas || {}; o.respuestas[arch] = o.respuestas[arch] || {}; o.respuestas[arch][k] = r; return o;
-    }).then(function () { if (seCertifica) { D().cert.celebrar(mesaDe(arch) || x.m); return; } aviso(accion === "sellar" ? "Sellaste " + de(id) + " de " + x.m.nombre : "Devolviste " + de(id) + " a " + x.m.nombre + " con tu nota"); })
-      .catch(function () { if (antes) T.resp[arch][k] = antes; else delete T.resp[arch][k]; derivar(); pintar(); aviso("No se pudo enviar. Revisa la conexión y vuelve a intentar.", "mal"); });
+    }).then(function () { if (seCertifica) { suena("campana"); D().cert.celebrar(mesaDe(arch) || x.m); return; } aviso(accion === "sellar" ? "Sellaste " + de(id) + " de " + x.m.nombre : "Devolviste " + de(id) + " a " + x.m.nombre + " con tu nota"); })
+      .catch(function () { if (antes) T.resp[arch][k] = antes; else delete T.resp[arch][k]; derivar(); pintar(); suena("mal"); aviso("No se pudo enviar. Revisa la conexión y vuelve a intentar.", "mal"); });
   }
 
   /* ---------- Hojas: paneles de papel sobre el tablero ---------- */
@@ -409,7 +417,7 @@
   var PRIVADO = /^(sesion|sin-respuesta|exp-(mesa|mesas|persona|personas|1x1)|sg-(celda|personas))$/;
   accion("grupo", function (b) { var ab = b.getAttribute("aria-expanded") === "true"; cerrarMenu(); if (ab) return; var d = $('.tb-menu[data-grupo="' + b.getAttribute("data-de") + '"]'); d.hidden = false; mostrar(d, b); });
   accion("vista", function (b) { T.vista = b.getAttribute("data-vista"); pintar(); });
-  accion("proyectar", function () { T.proyecta = !T.proyecta; if (T.proyecta) { cerrarHoja(true); elegir(null); if (window.DM_TAB.desc) window.DM_TAB.desc.cerrar(); $('[data-a="proyectar"]').focus(); } pintar(); });
+  accion("proyectar", function () { T.proyecta = !T.proyecta; suena("crece", { vol: .8 }); if (T.proyecta) { cerrarHoja(true); elegir(null); if (window.DM_TAB.desc) window.DM_TAB.desc.cerrar(); $('[data-a="proyectar"]').focus(); } pintar(); });
   accion("evidencias", function () { dialogoEvidencias(); });
   accion("pruebas", dialogoPruebas);
   accion("sesion", dialogoSesion);

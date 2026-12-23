@@ -10,7 +10,7 @@
   "use strict";
   var NIVEL = { yellow: ["Yellow Belt", "La burbuja del DP-220"], green: ["Green Belt", "La visera que suena"], black: ["Black Belt", "El gasket que se mueve"] };
   var yo = document.currentScript, mio = yo && yo.dataset.nivel, portal = !!(yo && "portal" in yo.dataset), base = yo ? yo.src.replace(/js\/kit\/umbral\.js.*$/, "") : "";
-  var q = new URLSearchParams(location.search), raiz = document.documentElement, el = null, estado = "", relojes = [], sonido = null;
+  var q = new URLSearchParams(location.search), raiz = document.documentElement, el = null, estado = "", relojes = [];
   var leer = function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } };
   var poner = function (k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
   var quieto = function () { try { if (localStorage.getItem("dm_kit_quieto") === "1") return true; } catch (e) { /* nada */ } return matchMedia("(prefers-reduced-motion: reduce)").matches || q.has("quieto") || q.has("reducido"); };
@@ -29,24 +29,23 @@
   }
   function quitar() { soltarRelojes(); if (el) el.remove(); el = null; estado = ""; delete raiz.dataset.umbral; }
 
-  /* Sonido: el del kit, solo si ya hubo un gesto en esta página y nadie lo silenció. */
-  function sonar(f) {
-    try { if (q.has("mudo") || sessionStorage.getItem("dm_silencio") === "1" || !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return; } catch (e) { return; }
-    (sonido ? Promise.resolve(sonido) : import(base + "js/kit/sonido.js").then(function (m) { sonido = m.crearSonido({ ambiente: false, auto: false, volumen: .62 }); sonido.activar(); return sonido; })).then(function (s) { f(s); }).catch(function () { /* sin sonido */ });
-  }
+  /* Los sonidos viven en efectos.js; se pide desde ahora para que la cortina suene a tiempo. */
+  var efectos = import(base + "js/kit/efectos.js").catch(function () { return null; });
+  function alistar() { efectos.then(function (k) { if (k) k.prepara(); }).catch(function () { /* sin sonido */ }); }
+  function sonar(nombre, dur) { efectos.then(function (k) { if (k && el) k.toca(nombre, { dur: dur, intenta: true }); }).catch(function () { /* sin sonido */ }); }
 
   /* Baja la cortina. La promesa se cumple cuando tocó el piso. */
   function cerrar(nivel, o) {
     o = o || {}; var dur = quieto() ? 160 : o.rapido ? 620 : 1050;
     armar(nivel, "baja"); el.style.setProperty("--um-t", dur + "ms"); el.getBoundingClientRect(); el.dataset.va = "";
-    if (!quieto()) sonar(function (s) { s.tocar("motor", { dur: dur / 1000 * .8, f: 74, vol: .12 }); s.tocar("golpe", { en: dur / 1000 * .8, vol: .85 }); s.tocar("neumatico", { en: dur / 1000 * .86, vol: .07, dur: .3 }); });
+    sonar("cortinaBaja", quieto() ? .1 : dur / 1000 * .8);
     return new Promise(function (ok) { luego(function () { if (el) { el.dataset.k = estado = raiz.dataset.umbral = "cerrada"; delete el.dataset.va; } ok(); }, dur); });
   }
   /* La sube. Se quita sola al terminar. */
   function abrir(o) {
     if (!el || estado === "sube") return Promise.resolve(); o = o || {}; soltarRelojes();
     var dur = quieto() ? 200 : o.rapido ? 760 : 1320; el.style.setProperty("--um-t", dur + "ms"); el.dataset.k = estado = raiz.dataset.umbral = "sube";
-    if (!quieto()) sonar(function (s) { s.tocar("neumatico", { vol: .12, dur: .3 }); s.tocar("motor", { en: .08, dur: dur / 1000 * .85, f: 82, vol: .09 }); });
+    sonar("cortinaSube", quieto() ? .3 : dur / 1000 * .92);
     return new Promise(function (ok) { setTimeout(function () { quitar(); ok(); }, dur + 30); });
   }
   window.DM_UMBRAL = { cerrar: cerrar, abrir: abrir, quitar: quitar, pasa: function (nivel) { poner("dm_umbral", { nivel: nivel, t: Date.now() }); }, get cerrada() { return estado === "cerrada" || estado === "baja"; } };
@@ -57,7 +56,7 @@
   /* ── Portal: si vienen saliendo de una planta, la cortina ya está abajo y se abre en cuanto el portal dibuja ── */
   if (portal) {
     var sale = leer("dm_umbral_sale"); poner("dm_umbral_sale", null);
-    if (sale && NIVEL[sale.nivel] && Date.now() - sale.t < 15000) { armar(sale.nivel, "cerrada"); window.DM_UMBRAL.viene = sale.nivel; luego(function () { window.DM_UMBRAL.viene = null; dispatchEvent(new Event("dm-umbral-sola")); abrir({ rapido: true }); }, 7000); }
+    if (sale && NIVEL[sale.nivel] && Date.now() - sale.t < 15000) { armar(sale.nivel, "cerrada"); alistar(); window.DM_UMBRAL.viene = sale.nivel; luego(function () { window.DM_UMBRAL.viene = null; dispatchEvent(new Event("dm-umbral-sola")); abrir({ rapido: true }); }, 7000); }
     return;
   }
   if (!mio) return;
@@ -66,7 +65,7 @@
   var cruza = leer("dm_umbral"), vistos = leer("dm_umbral_visto") || {}; poner("dm_umbral", null);
   var fresca = cruza && cruza.nivel === mio && Date.now() - cruza.t < 40000;
   if ((fresca || !vistos[mio]) && !q.has("limpio") && !q.has("sinpuerta")) {
-    vistos[mio] = 1; poner("dm_umbral_visto", vistos); armar(mio, "cerrada");
+    vistos[mio] = 1; poner("dm_umbral_visto", vistos); armar(mio, "cerrada"); alistar();
     var av = el.querySelector(".um__avance"), ultimo = "", vigia = 0, visto = false, listo = false, inicio = Date.now(), mira = null;
     var suelta = function (ms) { if (listo) return; listo = true; if (mira) mira.disconnect(); clearInterval(vigia); luego(function () { abrir(); if (!visto) falla(); }, ms || 0); };
     /* Detrás no hay nada que mostrar: se dice y se da salida. Si solo iba lenta, el aviso se quita en cuanto aparece la carga. */

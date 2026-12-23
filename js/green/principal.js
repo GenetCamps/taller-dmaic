@@ -9,6 +9,7 @@ import * as P from '../kit/piezas.js';
 import { plastico, mat } from '../kit/materiales.js';
 import { crearActor } from '../kit/personajes.js';
 import { crearSonido } from '../kit/sonido.js';
+import { silencio as calla, silenciar } from '../kit/efectos.js';
 import { crearVoz } from '../kit/voz.js';
 import { crearHud, h, pulir, quieto, boton } from '../kit/hud.js';
 import { termoformadora, viseraCerrada } from './maquina.js';
@@ -128,14 +129,14 @@ async function arrancar() {
   }));
 
   /* ───────────── sonido, voz y HUD ───────────── */
-  C.sonido = crearSonido({ volumen: .5, ambiente: { nave: .6, extractor: .3 } });
+  C.sonido = crearSonido({ volumen: .5, silencio: calla(), ambiente: { nave: .6, extractor: .3 } });
   C.voz = crearVoz({ personajes: { beto: { genero: 'm', tono: 1.1 }, meche: { genero: 'f' }, chuy: { genero: 'm', tono: .85 }, paty: { genero: 'f' }, salazar: { genero: 'm', tono: .9 } } });
   if (q.has('mudo')) { C.sonido.silencio = true; C.voz.activa = false; }
   C.estado = leerEstado();
   C.barra = hud.barra({ caso: TITULO, lugar: 'Termoformado de viseras', expediente: false, mision: { sobre: '', texto: '' }, salirA: 'academia.html' });
   C.libreta = hud.libreta({ notas: C.estado.notas || [], alIr: p => { if (C.maqs[p?.id]) av.visitar('maq:' + p.id); }, alCambiar: n => { C.estado.notas = n.slice(-80); guardar(); C.vistas?.pintarLado(); } });
   C.sombras = hud.sombras({ dominadas: Object.keys(HERR).filter(id => C.estado.dec[id]).map(id => HERR[id]) });
-  hud.pausa.config({ alPausar: on => mundo.pausar(on), salirA: 'academia.html', caso: 'Green, ' + TITULO.toLowerCase(), sonido: { valor: !C.sonido.silencio, al: on => { C.sonido.silencio = !on; } }, voz: { valor: C.voz.activa !== false, al: on => { C.voz.activa = on; } } });
+  hud.pausa.config({ alPausar: on => mundo.pausar(on), salirA: 'academia.html', caso: 'Green, ' + TITULO.toLowerCase(), sonido: { valor: !C.sonido.silencio, al: on => { C.sonido.silencio = !on; silenciar(!on); } }, voz: { valor: C.voz.activa !== false, al: on => { C.voz.activa = on; } } });
   hud.sellos.config({ alPausar: on => mundo.pausar(on) });
   declararRegistro(D);
   hud.muelle.poner({ id: 'maquinas', icono: 'ubicacion', texto: 'Máquinas', al: abrirMaquinas });

@@ -61,6 +61,7 @@ a.bt { text-decoration: none; display: inline-block; }
 .tb-utiles .bt.oscuro:hover, .tb-utiles .bt[aria-expanded="true"] { background: var(--pizarra); color: var(--vidrio-txt); }
 .tb-utiles [aria-haspopup]::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 7px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .bt.marco { background: none; border-color: var(--pizarra-c); color: var(--vidrio-txt); margin-left: var(--e2); }
+.bt.son { display: inline-flex; align-items: center; justify-content: center; padding: .26em .6em; } .bt.son[aria-pressed="true"] { background: none; border-color: var(--pizarra-c); color: var(--vidrio-txt); } .bt.son[aria-pressed="false"] { color: var(--vidrio-txt-s); }
 .bt.marco:hover { background: var(--pizarra); }
 .bt.marco[aria-pressed="true"] { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
 .tb-grupo { position: relative; }

@@ -9,6 +9,7 @@ import * as P from '../kit/piezas.js';
 import { mat, pintado, DISP } from '../kit/materiales.js';
 import { crearActor } from '../kit/personajes.js';
 import { crearSonido } from '../kit/sonido.js';
+import { silencio as calla, silenciar } from '../kit/efectos.js';
 import { crearVoz } from '../kit/voz.js';
 import { crearHud, h, boton, quieto, pulir } from '../kit/hud.js';
 import { leerPrivadoJSON, leerPrivadoCSV, azar } from '../kit/datos.js';
@@ -73,7 +74,7 @@ const nave = crearNave(mundo, {
   ],
   relleno: { racks: true, linea: false, tarimas: false, conos: false }
 });
-const sonido = crearSonido({ volumen: .5, ambiente: { nave: .6, extractor: .3 } });
+const sonido = crearSonido({ volumen: .5, silencio: calla(), ambiente: { nave: .6, extractor: .3 } });
 const voz = crearVoz({ personajes: { beto: { genero: 'm', tono: 1.08 }, rosa: { genero: 'f', tono: .95 }, tomas: { genero: 'm', tono: .9 } } });
 if (q.has('mudo')) { sonido.silencio = true; voz.activa = false; }
 
@@ -190,7 +191,7 @@ declararRegistro(ctx);
 if (REG && !REG.etapa?.()) REG.etapa?.(S.sello);   // la primera etapa queda en curso desde que entran
 const barra = ctx.barra = hud.barra({ caso: 'El gasket que se mueve', lugar: 'Espumado de puertas', expediente: false, salirA: 'academia.html', mision: { sobre: '', texto: '' } });
 hud.pausa.config({ alPausar: on => mundo.pausar(on), salirA: 'academia.html', caso: 'Black, el gasket que se mueve',
-  sonido: { valor: !sonido.silencio, al: on => { sonido.silencio = !on; } }, voz: { valor: voz.activa !== false, al: on => { voz.activa = on; } } });
+  sonido: { valor: !sonido.silencio, al: on => { sonido.silencio = !on; silenciar(!on); } }, voz: { valor: voz.activa !== false, al: on => { voz.activa = on; } } });
 hud.sellos.config({ alPausar: on => mundo.pausar(on) });
 ctx.libreta = hud.libreta({ notas: local.notas || [], alCambiar: n => { local.notas = n.slice(-80); guardarLocal(); ctx.vistas?.pintarLado(); } });
 hud.muelle.poner({ id: 'equipo', icono: 'gente', texto: 'Equipo', al: abrirEquipo });

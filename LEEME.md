@@ -25,6 +25,7 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 - **Caminos:** Yellow tiene 8 finales. Green y Black tienen 11 desvíos cada uno, más el final del equipo real. El último desvío sin corregir define el final. Los textos son supuestos del curso y están en `js/kit/finales.js`.
 - **Corregir el rumbo:** la mesa escribe qué haría distinto (20 letras o más) y su final cambia. La primera decisión queda registrada y sus puntos no cambian.
 - **Certificación:** sale en la pantalla de la mesa cuando el facilitador pone el séptimo sello, una vez por nivel. Queda junto a la maqueta para verla de nuevo. Para proyectarla: `academia.html?certificar=yellow&mesa=Mesa%202`, o el botón del modo facilitador.
+- **Sonido:** la cortina, la portada y los sellos suenan en la laptop de cada mesa: su petición salió, su sello llegó o regresó con una nota. En el modo facilitador suena cuando una mesa pide un sello, al sellar o devolver, al cambiar de etapa y cuando se acerca o se acaba el tiempo. El botón de la bocina lo quita y se queda así en esa laptop; en la planta está en Pausa. Para abrir sin sonido: `?mudo`. El navegador no deja sonar nada antes del primer clic, así que el logotipo de entrada casi siempre sale callado. Los sonidos se generan en `js/kit/sonido.js`, sin archivos de audio.
 - **Sin nombre de empresa:** el taller no muestra empresa ni logotipo. La marca está en `img/taller.svg`.
 
 ## Modo facilitador

@@ -66,6 +66,41 @@ export const EFECTOS = {
     tono(ctx, d, t, { f: 742, dur: .42, vol: vol * .035, ataque: .002 }); tono(ctx, d, t, { f: 1138, dur: .3, vol: vol * .022, ataque: .002 });
     return .45;
   },
+  /* ── Interfaz ── */
+  /* Una lama de acero que entra o sale del riel */
+  lama(ctx, d, t, { vol = 1, f = 1 } = {}) { soplo(ctx, d, t, { filtroTipo: 'bandpass', f: 1750 * f, q: 2.4, dur: .05, vol: .5 * vol, ataque: .002 }); tono(ctx, d, t, { tipo: 'triangle', f: 410 * f, f1: 330 * f, dur: .06, vol: .12 * vol, ataque: .002 }); return .06; },
+  /* Cortina de acero que baja: motor, lamas y golpe contra el piso. dur: segundos hasta tocar el piso */
+  cortinaBaja(ctx, d, t, { dur = .84 } = {}) {
+    const n = Math.max(6, Math.round(dur * 17));
+    for (let i = 0; i < n; i++) EFECTOS.lama(ctx, d, t + dur * .96 * Math.pow(i / n, .82), { vol: .5 + .5 * i / n, f: .86 + ((i * 7) % 5) * .07 });
+    tono(ctx, d, t, { tipo: 'sawtooth', f: 118, f1: 150, dur, vol: .13, ataque: .05, fl: 900 }); soplo(ctx, d, t, { tipo: 'rosa', f: 520, q: .7, dur, vol: .28, ataque: .08 });
+    EFECTOS.golpe(ctx, d, t + dur, { vol: .8 }); [523, 811, 1246].forEach((f, i) => tono(ctx, d, t + dur, { tipo: 'triangle', f, dur: .34 - i * .07, vol: .07 - i * .015, ataque: .002 }));
+    for (let i = 0; i < 5; i++) EFECTOS.lama(ctx, d, t + dur + .05 + i * .045, { vol: .55 - i * .1, f: .8 + i * .04 });
+    return dur + .5;
+  },
+  /* Y que sube: se suelta el seguro, corre y topa arriba */
+  cortinaSube(ctx, d, t, { dur = 1.2 } = {}) {
+    EFECTOS.lama(ctx, d, t, { vol: 1, f: .7 }); tono(ctx, d, t, { f: 170, f1: 80, dur: .12, vol: .4, ataque: .003 }); EFECTOS.neumatico(ctx, d, t + .02, { dur: .26, vol: .13 });
+    const n = Math.max(7, Math.round(dur * 15)); for (let i = 1; i < n; i++) EFECTOS.lama(ctx, d, t + .1 + (dur - .1) * Math.pow(i / n, 1.12), { vol: .9 - .55 * i / n, f: .9 + ((i * 7) % 5) * .07 });
+    tono(ctx, d, t + .08, { tipo: 'sawtooth', f: 132, f1: 176, dur: dur * .95, vol: .12, ataque: .08, fl: 950 }); soplo(ctx, d, t + .06, { tipo: 'rosa', f: 480, f1: 900, q: .7, dur: dur * .95, vol: .22, ataque: .1 });
+    EFECTOS.lama(ctx, d, t + dur, { vol: .7, f: .6 }); return dur + .1;
+  },
+  /* Un escalón del logotipo. paso: 0 a 4 */
+  escalon(ctx, d, t, { paso = 0 } = {}) { const f = [196, 246.94, 293.66, 369.99, 440][paso] || 196, u = paso === 4; tono(ctx, d, t, { tipo: 'triangle', f, dur: u ? 1.2 : .38, vol: u ? .3 : .22, ataque: .006 }); tono(ctx, d, t, { f: f * 2, dur: u ? .9 : .24, vol: .08, ataque: .006 }); soplo(ctx, d, t, { tipo: 'cafe', filtroTipo: 'lowpass', f: 480, dur: .06, vol: .3, ataque: .002 }); return u ? 1.2 : .4; },
+  /* Un campo que crece o una vista que cambia */
+  crece(ctx, d, t) { soplo(ctx, d, t, { tipo: 'rosa', f: 360, f1: 1500, q: .9, dur: .42, vol: .38, ataque: .16 }); tono(ctx, d, t, { f: 220, f1: 330, dur: .34, vol: .12, ataque: .06 }); return .45; },
+  /* El color que recorre la maqueta */
+  pinta(ctx, d, t, { dur = 2.4 } = {}) { soplo(ctx, d, t, { tipo: 'rosa', f: 420, f1: 2600, q: 1.1, dur, vol: .26, ataque: dur * .45 }); [293.66, 369.99, 440, 587.33].forEach((f, i) => tono(ctx, d, t + dur * (.2 + i * .22), { tipo: 'triangle', f, dur: .7, vol: .15, ataque: .02 })); return dur + .5; },
+  /* Herramienta en su gancho */
+  gancho(ctx, d, t) { tono(ctx, d, t, { tipo: 'triangle', f: 1240, f1: 1180, dur: .16, vol: .13, ataque: .002 }); tono(ctx, d, t + .03, { f: 2090, dur: .1, vol: .05, ataque: .002 }); soplo(ctx, d, t, { f: 2600, q: 2, dur: .025, vol: .18, ataque: .001 }); return .2; },
+  /* Una hoja de papel sobre la mesa */
+  hoja(ctx, d, t) { soplo(ctx, d, t, { f: 2100, f1: 3800, q: .8, dur: .15, vol: .2, ataque: .03 }); soplo(ctx, d, t + .1, { tipo: 'cafe', filtroTipo: 'lowpass', f: 600, dur: .06, vol: .28, ataque: .003 }); return .2; },
+  /* Alguien pide sello: dos notas de timbre, claras y sin prisa */
+  pide(ctx, d, t) { [[659.25, 0], [880, .17]].forEach(([f, r]) => { tono(ctx, d, t + r, { f, dur: .55, vol: .24, ataque: .004 }); tono(ctx, d, t + r, { f: f * 2.76, dur: .16, vol: .05, ataque: .002 }); }); return .75; },
+  /* El sello de goma cae sobre el papel y se confirma */
+  sello(ctx, d, t) { tono(ctx, d, t, { f: 190, f1: 68, dur: .16, vol: .7, ataque: .002 }); soplo(ctx, d, t, { tipo: 'cafe', filtroTipo: 'lowpass', f: 1100, dur: .07, vol: .8, ataque: .002 }); soplo(ctx, d, t + .13, { f: 1800, q: 1.2, dur: .05, vol: .12, ataque: .004 }); [587.33, 880].forEach((f, i) => tono(ctx, d, t + .2 + i * .1, { tipo: 'triangle', f, dur: .36, vol: .17 })); return .7; },
+  /* Regresa con una nota: baja, pero no regaña */
+  devuelve(ctx, d, t) { soplo(ctx, d, t, { f: 2600, f1: 1200, q: .8, dur: .16, vol: .16, ataque: .02 }); tono(ctx, d, t + .06, { tipo: 'triangle', f: 493.88, dur: .22, vol: .19 }); tono(ctx, d, t + .22, { tipo: 'triangle', f: 369.99, dur: .34, vol: .19 }); return .6; },
   /* Motor o servo corto (carrito, actuador) */
   motor(ctx, d, t, { dur = .5, f = 110, vol = .1 } = {}) { const o = osc(ctx, 'sawtooth', f), b = filtro(ctx, 'lowpass', 700), g = gan(ctx, 0); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.5, t + dur * .3); o.frequency.linearRampToValueAtTime(f * 1.4, t + dur); env(g.gain, t, [[0, 1e-4], [.05, vol], [dur * .85, vol], [dur, 1e-4]]); o.connect(b); b.connect(g); g.connect(d); o.start(t); o.stop(t + dur + .05); return dur; },
   /* Ciclo completo de prensa, sincronizado con prensa.userData.ciclo({ bajar, sostener, subir }) */
