@@ -112,10 +112,10 @@ export function trabajoTurnos(K) {
   const { S } = K;
   return {
     id: 'turnos', etapa: 'dm', titulo: 'Cuándo salen las burbujas', sobre: 'Medir', nota: 'La hoja de verificación de 10 días, partida de cuatro maneras',
-    estado: () => { const r = S().adh?.resp || {}, n = ['a3', 'c1'].filter(k => r[k] !== undefined).length; return { hecho: n === 2, texto: !K.exp.tiene('E08') ? 'Falta la hoja' : n ? `${n} de 2 preguntas` : 'Pendiente' }; },
+    estado: () => { const r = S().adh?.resp || {}, n = ['a3', 'c1'].filter(k => r[k] !== undefined).length; return { hecho: n === 2, texto: !K.exp.tiene('E08') ? 'Les falta evidencia' : n ? `${n} de 2 preguntas` : 'Pendiente' }; },
     montar(caja) {
       const cont = h('div', { class: 'y-trab' }); caja.append(cont); let g = null, vista = 'dia';
-      const f = falta(K, ['E08'], { para: 'Para saber cuándo salen, alguien tiene que haberlas contado.', quien: ['marcos', 'lupita'] }); if (f) { cont.append(f); return; }
+      const f = falta(K, ['E08'], { para: 'Para saber cuándo salen, alguien tiene que haberlas contado.' }); if (f) { cont.append(f); return; }
       const zona = h('div', { class: 'y-graf' }), lec = h('div', { class: 'y-lectura' }), D = ADH.DIAS, dias = ADH.NOM_DIA, tot = dias.map((_, i) => D[1].b[i] + D[2].b[i] + D[3].b[i]);
       const marcas = n => { const e = h('span', { class: 'y-palitos' }); for (let i = 0; i < n; i += 5) e.append(h('span', { data: { cinco: n - i >= 5 ? '' : null } }, Array.from({ length: Math.min(4, n - i) }, () => h('i')))); return e; };
       const barras = () => h('div', { class: 'y-pilas', role: 'img', 'aria-label': 'Burbujas de cada día, partidas por turno' }, dias.map((d, i) => h('div', null, h('b', { text: tot[i] }), h('div', { style: { height: tot[i] * 7 + 'px' } }, [3, 2, 1].map(t => h('i', { data: { t }, style: { flexGrow: D[t].b[i] }, title: `${TXT_T[t]}: ${D[t].b[i]}` }))), h('span', { text: d }))));
@@ -125,7 +125,7 @@ export function trabajoTurnos(K) {
         vista = v; g?.destruir(); g = null; zona.replaceChildren(); const a = adh(S); (a.estr ??= {})[v] = true; K.guardar();
         if (v === 'dia') g = crearGrafica('corrida', zona, { titulo: 'Burbujas por día', unidad: 'burbujas', decimales: 0, centro: 'media', alto: 240, datos: tot.map((y, i) => ({ y, etiqueta: 'Día ' + (i + 1) })), sinTabla: true });
         else if (v === 'turno') zona.append(barras()); else if (v === 'tot') zona.append(totales());
-        else { const no = falta(K, ['E07'], { para: 'Para cruzar burbujas con temperatura hace falta el registro del ambiente.', quien: ['lupita'] }); if (no) { zona.append(no); lec.replaceChildren(); pie(); return; }
+        else { const no = falta(K, ['E07'], { para: 'Para cruzar burbujas con temperatura hace falta el registro del ambiente.' }); if (no) { zona.append(no); lec.replaceChildren(); pie(); return; }
           g = crearGrafica('dispersion', zona, { titulo: 'Cada punto es un turno de un día', ejeX: 'Temperatura', unidadX: '°C', ejeY: 'Burbujas', recta: false, alto: 280, sinTabla: true, hallazgo: 'Diez días por tres turnos: 30 puntos.', datos: [1, 2, 3].flatMap(t => D[t].b.map((y, i) => ({ x: D[t].t[i], y, etiqueta: `${TXT_T[t]}, día ${i + 1}` }))) }); }
         lec.replaceChildren(lectura(...LEE[v])); pie();
       }

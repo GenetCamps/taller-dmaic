@@ -41,6 +41,7 @@ const ICO = {
   salir: 'M13 4h6v16h-6M10 8l-4 4 4 4M6 12h9',
   expediente: 'M8 4h11v13H8zM5 8v12h11',
   sello: 'M10 3h4v6l2.5 4h-9L10 9zM5 13h14v4H5zM5 21h14',
+  carpeta: 'M4 4h13l3 3v13H4zM8 4v16M11.5 9h5.500M11.500 13h5.500',
   libreta: 'M6 3h12v18H6zM9.5 3v18M12.5 8h3M12.5 12h3',
   reloj: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V12l3 2',
   gasto: 'M12 3a9 9 0 100 18 9 9 0 000-18zM14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2 2.6.9 2.6 2.1-1.1 2-2.6 2c-1.2 0-2.2-.6-2.7-1.5M12 6.2v11.6',
@@ -53,6 +54,7 @@ const ICO = {
   evidencia: 'M7 3h7l4 4v14H7zM14 3v4h4M9.8 14.2l2 2 3.4-4',
   enviar: 'M5 12h13M12.5 6l6 6-6 6',
   candado: 'M7.5 11V8a4.5 4.5 0 019 0v3M5.5 11h13v9.5h-13z',
+  persona: 'M12 11.5a4 4 0 100-8 4 4 0 000 8zM4.5 21c0-4.2 3.2-7 7.5-7s7.5 2.8 7.5 7',
   gente: 'M8.5 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3.5 2.4-6 5.5-6s5.5 2.5 5.5 6M16.5 11a2.6 2.6 0 100-5.2M16.5 14.2c2.7.3 4.5 2.6 4.5 5.8',
   saltar: 'M5 5.5l9 6.5-9 6.5zM18 5.5v13',
   sonido: 'M4 10v4h3.5l5 4V6l-5 4zM16 9.5a4 4 0 010 5M18.5 7a7.5 7.5 0 010 10',
@@ -876,7 +878,7 @@ export function crearHud(mundo, op = {}) {
       mision: ponMision,
       mesa: ponMesa,
       /** Actualiza la cuenta del botón Expediente. */
-      expediente: (n, total, premio) => { if (!bExp) return ctrl; bExp.querySelector('.k-btn__cuenta').textContent = total ? `${n} de ${total}` : String(n); if (premio) chispa(bExp, 'premio', 1150); return ctrl; },
+      expediente: (n, total, premio) => { if (!bExp) return ctrl; bExp.querySelector('.k-btn__cuenta').textContent = String(n); if (premio) chispa(bExp, 'premio', 1150); return ctrl; },
       _tira: pintaTira, _mesaAuto: () => { if (o.mesa == null) ponMesa(); },
     };
     ponReloj(o.reloj?.hora ?? o.reloj ?? null, o.reloj?.turno); ponMesa(o.mesa); pintaTira(); if (o.mision) ponMision(o.mision);
@@ -1346,8 +1348,8 @@ export function crearHud(mundo, op = {}) {
       if (!muelleEl) { muelleEl = h('nav', { class: 'k-muelle', 'aria-label': 'Herramientas de la mesa' }); capa.hud.append(muelleEl); capa.hud.dataset.muelle = ''; entrar(muelleEl); }
       let c = muelleBotones.get(it.id);
       if (c) { c.cuenta(it.cuenta); return c; }
-      const el = boton({ texto: it.texto, icono: it.icono, cuenta: it.cuenta ?? null, titulo: it.titulo, al: () => it.al?.(c) }); el.dataset.id = it.id;
-      muelleEl.append(el); tObst = 0;
+      const el = boton({ texto: it.texto, icono: it.icono, cuenta: it.cuenta ?? null, titulo: it.titulo, al: () => it.al?.(c) }); el.dataset.id = it.id; if (!it.titulo) el.title = it.texto;
+      muelleEl[it.primero ? 'prepend' : 'append'](el); tObst = 0;
       c = {
         el,
         cuenta: (n, premio) => { let k = el.querySelector('.k-btn__cuenta'); if (n == null) { k?.remove(); return c; } if (!k) { k = h('span', { class: 'k-btn__cuenta' }); el.append(k); } k.textContent = n; if (premio) chispa(el, 'premio', 1150); return c; },
@@ -1365,7 +1367,7 @@ export function crearHud(mundo, op = {}) {
   function datosEv(cod) {
     const E = expedienteCtrl?._datos || window.DM_CASO?.evidencias || {}, claves = Object.keys(E), d = E[cod];
     if (!d) return null;
-    return { codigo: cod, titulo: d.titulo, origen: d.origen, texto: d.texto, caja: expedienteCtrl?._caja || NOMBRE_NIVEL[nivel()] || '', n: claves.indexOf(cod) + 1, total: claves.length };
+    return { codigo: cod, titulo: d.titulo, origen: d.origen, texto: d.texto, caja: expedienteCtrl?._caja || NOMBRE_NIVEL[nivel()] || '' };
   }
   const evidencia = {
     /** Devuelve el nodo de la tarjeta. cod: 'E10' o un objeto de datos. */
@@ -1418,14 +1420,14 @@ export function crearHud(mundo, op = {}) {
     let delRegistro = []; try { delRegistro = window.DM_REG?.evidencias?.() || []; } catch (e) { delRegistro = []; }
     const ganadas = new Set((o.ganadas || delRegistro).filter((c) => E[c]));
     const nuevas = new Set(); let cajon = null;
-    const cuenta = (premio) => barraCtrl?.expediente(ganadas.size, claves.length, premio);
-    const dato = (cod) => ({ codigo: cod, ...E[cod], caja, n: claves.indexOf(cod) + 1, total: claves.length });
+    const cuenta = (premio) => barraCtrl?.expediente(ganadas.size, null, premio);
+    const dato = (cod) => ({ codigo: cod, ...E[cod], caja });
     function rejilla() {
       if (!claves.length) return vacio({ icono: 'expediente', titulo: 'Este caso todavía no tiene evidencias', texto: 'Aparecerán aquí cuando el caso las cargue.' });
+      if (!ganadas.size) return vacio({ icono: 'expediente', titulo: 'Todavía no hay evidencias', texto: 'Se ganan en la planta: observando, midiendo y preguntando.' });
       const cont = h('div');
-      cont.append(h('div', { class: 'k-exp__avance' }, h('b', { class: 'cifra' }, String(ganadas.size), h('small', { text: 'de ' + claves.length })), h('span', { text: ganadas.size === claves.length ? 'Tienen todas las evidencias.' : 'evidencias ganadas. Las demás se ganan en la planta.' }), h('i', { style: { '--p': ganadas.size / claves.length } }, h('u'))));
       for (const g of o.grupos || [{ nombre: null, ids: claves }]) {
-        const ids = g.ids.filter((c) => E[c]); if (!ids.length) continue;
+        const ids = g.ids.filter((c) => ganadas.has(c)); if (!ids.length) continue;
         const rej = h('div', { class: 'k-exp__rejilla' });
         for (const cod of ids) {
           const tiene = ganadas.has(cod);
@@ -1434,7 +1436,7 @@ export function crearHud(mundo, op = {}) {
             h('span', { class: 'k-ev-sombra' }, tarjetaEvidencia(tiene ? dato(cod) : { codigo: cod, falta: true }, { tam: 'mini' }))));
         }
         flechas(rej, '.k-exp__celda', { cols: () => { const f = [...rej.children]; return f.filter((x) => x.offsetTop === f[0].offsetTop).length; } });
-        cont.append(h('section', { class: 'k-exp__grupo' }, g.nombre && h('h3', null, g.nombre, h('small', { text: ids.filter((c) => ganadas.has(c)).length + ' de ' + ids.length })), rej));
+        cont.append(h('section', { class: 'k-exp__grupo' }, g.nombre && h('h3', null, g.nombre), rej));
       }
       return cont;
     }
@@ -1792,13 +1794,16 @@ export function crearHud(mundo, op = {}) {
     const tit = h('h1', { class: 'k-estado__tit', tabindex: -1, text: o.titulo || '' });
     const el = h('div', { class: 'k-estado', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': o.titulo }, h('div', { class: 'k-estado__caja' },
       h('span', { class: 'k-estado__ico' }, ico(o.icono || 'vacio')), tit, o.texto && h('p', { class: 'k-estado__txt', text: o.texto }),
-      h('div', null, o.detalle && h('p', { class: 'k-estado__det', text: o.detalle }), o.acciones?.length ? h('div', { class: 'k-estado__pie' }, o.acciones.map((b) => (b.nodeType ? b : boton(b)))) : null)));
+      h('div', null, o.detalle && h('p', { class: o.sigue ? 'k-estado__txt' : 'k-estado__det', text: o.detalle }), o.acciones?.length ? h('div', { class: 'k-estado__pie' }, o.acciones.map((b) => (b.nodeType ? b : boton(b)))) : null)));
     capa.cine.append(el); entrar(el);
     const cierraCapa = abrirCapa(el, { foco: () => el.querySelector('.k-btn') || tit });
     return { el, cerrar: () => { cierraCapa(); return salir(el); } };
   }
   /** Error de datos: «No hay datos del caso. Abran el enlace de la sesión». o: { titulo, texto, detalle, acciones } */
   function error(o = {}) {
+    if (o.sinLlave) return estado({ icono: 'candado', sigue: true, titulo: o.sinLlave + ' se abre con llave', texto: 'Este nivel lleva datos reales y no están en la página pública. Si son una mesa, abran el enlace que les mandó su facilitador.',
+      detalle: 'Si eres el facilitador: entra a tu modo, abre Talleres y escoge ' + o.sinLlave + '. Ahí escribes la llave una sola vez.',
+      acciones: [{ texto: 'Entrar como facilitador', tipo: 'prim', href: 'academia.html#facilitador' }, { texto: 'Volver al portal', icono: 'atras', href: 'academia.html' }] });
     return estado({ icono: 'error', titulo: o.titulo || 'No hay datos del caso', texto: o.texto || 'Abran el enlace de la sesión que les dio su facilitador.', detalle: o.detalle,
       acciones: o.acciones || [{ texto: 'Volver al portal', tipo: 'prim', icono: 'atras', href: o.salirA || 'academia.html' }, { texto: 'Intentar otra vez', icono: 'reiniciar', al: () => location.reload() }] });
   }

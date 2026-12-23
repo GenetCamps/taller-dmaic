@@ -6,8 +6,8 @@
    «caso» se cuelga al usarla bien dentro del caso; «propia», al usarla con datos de su planta.
    También cuenta como «caso» la nota de bitácora con clave 'herr:<id>' que escribe hud.sombras().colgar(). */
 
-import { NIVELES, HERRAMIENTAS, SELLOS, SELLO_CORTO, SELLO_NOMBRE, ESTADO_TXT, ACCESOS } from './datos.js?v=3';
-import { crearFacilitador } from './facilitador.js?v=4';
+import { NIVELES, HERRAMIENTAS, SELLOS, SELLO_CORTO, SELLO_NOMBRE, ESTADO_TXT, ACCESOS } from './datos.js?v=4';
+import { crearFacilitador } from './facilitador.js?v=5';
 import { abrirLaboratorio } from '../kit/laboratorio.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -366,7 +366,7 @@ function pintarAccesos() {
     h('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: a.d })),
     h('h3', { text: a.titulo }), h('p', { text: a.texto }),
     a.href ? h('a', { class: 'ac-bot ac-bot--luz', href: a.href, 'data-verifica': a.titulo, text: a.boton })
-      : h('button', { type: 'button', class: 'ac-bot ac-bot--luz', 'data-abre-fac': true, text: a.boton }))));
+      : h('button', { type: 'button', class: 'ac-bot ac-bot--luz', 'data-abre-fac': a.facilitador || null, 'data-carpeta': a.id === 'carpeta' || null, text: a.boton }))));
   $('#ac-pie').textContent = (hayRegistro ? '' : 'El registro no cargó: lo que capturen aquí se queda solo en esta página. ') + (enSesion() ? 'Sesión en vivo abierta: el avance viaja al tablero del facilitador.' : 'Sin sesión en vivo: el avance se guarda en este navegador.');
 }
 
@@ -415,7 +415,14 @@ addEventListener('storage', (ev) => { if (ev.key !== 'dm_registro_v1' || elGente
 let pedidoCamino = false;
 const ponerCamino = () => { if (!pedidoCamino) { pedidoCamino = true; montarCamino().then(llegar); } };
 const fac = crearFacilitador({ pausar: (on) => camino?.mundo.pausar(on), alSalir: () => { if (otraPestana) { location.reload(); return; } ponerCamino(); refrescar(); camino?.mundo.pausar(false); camino?.agita(400); } });
-document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('[data-abre-fac]')) fac.pedir(); });
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest) return;
+  if (ev.target.closest('[data-abre-fac]')) fac.pedir();
+  if (ev.target.closest('[data-carpeta]')) {
+    if (enSesion() && !E.mesa.personas.length) { $('#mesa').scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth' }); avisar('Antes de abrir su carpeta, escriban el nombre de su mesa y quiénes son.', true); return; }
+    window.DM_CARPETA.abrir({ caso: E.actual, niveles: NIVELES.filter((n) => E.abierto[n.id]).map((n) => n.id) });
+  }
+});
 
 window.DM_ACADEMIA = { fac, colgar, estado: () => JSON.parse(JSON.stringify({ actual: E.actual, abierto: E.abierto, sellados: E.sellados, mesa: E.mesa, herramientas: E.herr })), refrescar,
   /* la llama la certificación al oprimir «Abrir Green» */

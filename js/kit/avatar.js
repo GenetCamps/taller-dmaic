@@ -13,8 +13,10 @@ import * as THREE from 'three';
 import { crearActor } from './personajes.js';
 
 const PI = Math.PI, clamp = THREE.MathUtils.clamp;
-export const CHALECO = '#F3C318';
-/* Personajes que puede escoger la mesa: el chaleco amarillo los distingue de la gente de la planta */
+/* La ropa dice el nivel: amarillo en Yellow, verde en Green y negro en Black. El aro del piso va en blanco en Black para que no se pierda. */
+export const ROPA = { yellow: { camisa: '#F3C318', aro: 0xf3c318, tono: 'amarillo' }, green: { camisa: '#1FB268', aro: 0x35c981, tono: 'verde' }, black: { camisa: '#14181E', aro: 0xffffff, tono: 'negro' } };
+export const NIVEL = document.querySelector('script[data-nivel]')?.dataset.nivel || 'yellow', MIA = ROPA[NIVEL] || ROPA.yellow;
+/* Personajes que puede escoger la mesa */
 export const VISITANTES = ['female-c', 'male-a', 'female-b', 'worker', 'female-d', 'male-d', 'female-f', 'male-f'];
 
 /* ───────────── mapa del piso: qué celdas están libres ───────────── */
@@ -109,17 +111,17 @@ export function mapaPiso(raiz, { x0, x1, z0, z1, celda = .14, yMin = .16, yMax =
 }
 
 /* ───────────── avatar ───────────── */
-export async function crearAvatar(mundo, { modelo = 'female-a', color = CHALECO, nombre = '', x = 0, z = 0, ry = PI, area, personas = () => [], moviles = () => [], alcance = 1.35, teclas = true, permitido = () => true, distancia = [0, 3.3, 7] } = {}) {
+export async function crearAvatar(mundo, { modelo = 'female-a', color = MIA.camisa, nombre = '', x = 0, z = 0, ry = PI, area, personas = () => [], moviles = () => [], alcance = 1.35, teclas = true, permitido = () => true, distancia = [0, 3.3, 7] } = {}) {
   const cam = mundo.cam, lienzo = mundo.lienzo;
   mundo.scene.updateMatrixWorld(true);
   const piso = mapaPiso(mundo.scene, { ...area, desde: { x, z } });
   const raiz = new THREE.Group(); raiz.name = 'avatar'; raiz.userData.din = true; mundo.scene.add(raiz);
   let actor = null, visible = true, manejo = true, ruta = null, siguiendo = false, enfoque = null, oyCerca = new Set(), oyMover = new Set(), oyLlega = new Set();
   /* aro en el piso: dice cuál de todos los que caminan son ustedes */
-  const aro = new THREE.Mesh(new THREE.RingGeometry(.4, .47, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xf3c318, transparent: true, opacity: .85, toneMapped: false, depthWrite: false })); aro.position.y = .014; aro.renderOrder = 3; raiz.add(aro);
+  const aro = new THREE.Mesh(new THREE.RingGeometry(.4, .47, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: MIA.aro, transparent: true, opacity: .85, toneMapped: false, depthWrite: false })); aro.position.y = .014; aro.renderOrder = 3; raiz.add(aro);
   const punta = new THREE.Mesh(new THREE.CircleGeometry(.1, 3).rotateX(-PI / 2).rotateY(PI / 6 * 5).translate(0, 0, .58), aro.material); punta.position.y = .014; punta.renderOrder = 3; raiz.add(punta);
   /* meta: aro donde van a llegar */
-  const meta = new THREE.Mesh(new THREE.RingGeometry(.2, .27, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xf3c318, transparent: true, opacity: .9, toneMapped: false, depthWrite: false })); meta.position.y = .013; meta.visible = false; meta.renderOrder = 3; meta.userData.din = true; mundo.scene.add(meta);
+  const meta = new THREE.Mesh(new THREE.RingGeometry(.2, .27, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: MIA.aro, transparent: true, opacity: .9, toneMapped: false, depthWrite: false })); meta.position.y = .013; meta.visible = false; meta.renderOrder = 3; meta.userData.din = true; mundo.scene.add(meta);
   const ancla = new THREE.Object3D(); ancla.position.set(0, 2.02, 0); raiz.add(ancla);
   raiz.position.set(x, 0, z);
 
@@ -254,7 +256,7 @@ export async function crearAvatar(mundo, { modelo = 'female-a', color = CHALECO,
 }
 
 /* ───────────── retratos para escoger personaje ───────────── */
-export async function retratos(modelos = VISITANTES, { color = CHALECO, w = 220, h = 270 } = {}) {
+export async function retratos(modelos = VISITANTES, { color = MIA.camisa, w = 220, h = 270 } = {}) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
   const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(24, w / h, .1, 30); c.position.set(.75, 1.35, 4.5); c.lookAt(0, .92, 0);
   s.add(new THREE.HemisphereLight(0xffffff, 0x59616d, 2.2)); const k = new THREE.DirectionalLight(0xffffff, 2.6); k.position.set(2.5, 4, 4); s.add(k); const b = new THREE.DirectionalLight(0xbfd4ff, 1.4); b.position.set(-3, 3, -3); s.add(b);

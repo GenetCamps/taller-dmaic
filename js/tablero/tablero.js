@@ -139,7 +139,7 @@
     if (T.sel && !T.selManual && !C.some(function (c) { return c.m.arch === T.sel.arch && c.s.id === T.sel.sello; })) elegir(null);
     if (!T.sel && C.length) elegir(C[0].m.arch, C[0].s.id, false);
     x = elegido(); if (T.sel && !x) { elegir(null); }
-    if (!SY.sesion()) h = '<section class="pc vacio"><h2>Abre una sesión para ver a las mesas</h2><p class="pc-txt">Crea la sesión del día o entra a una que ya existe. También puedes ver una sala de ejemplo.</p><div class="pc-acc"><button type="button" class="bt prim" data-a="sesion">Abrir una sesión</button><button type="button" class="bt" data-a="ejemplo">Ver una sala de ejemplo</button></div></section>';
+    if (!SY.sesion()) h = '<section class="pc vacio"><h2>Abre una sesión para ver a las mesas</h2><p class="pc-txt">Crea la sesión del día o entra a una que ya existe. También puedes ver una sala de ejemplo.</p><div class="pc-acc"><button type="button" class="bt prim" data-a="sesion">Abrir una sesión</button><button type="button" class="bt" data-a="ejemplo">Ver una sala de ejemplo</button></div>' + (window.DM_TAB.taller ? '<div class="pc-tall"><p class="pc-txt">O recorre un taller tú primero</p><div class="pc-acc">' + ["yellow", "green", "black"].map(function (c) { return window.DM_TAB.taller(c, "bt nv-" + c); }).join("") + "</div></div>" : "") + "</section>";
     else if (!T.mesas.length) h = '<section class="pc vacio"><h2>' + (T.listo ? "Todavía no hay mesas conectadas" : "Conectando con la sesión") + '</h2><p class="pc-txt">' + (T.error ? esc(T.error) : "Manda a las mesas el enlace de la sesión. Aparecen aquí en cuanto abren el sitio.") + '</p><div class="pc-acc"><button type="button" class="bt prim" data-a="sesion">Ver el enlace de la sesión</button></div></section>';
     else if (!x) {
       var al = []; T.mesas.forEach(function (m) { m.alertas.forEach(function (a) { al.push({ m: m, a: a }); }); });
@@ -252,7 +252,7 @@
         '<label><input type="radio" name="m" value="gh" checked><b>Entre computadoras</b><span>Cada mesa en su laptop. Necesita internet y una llave de un día.</span></label>' +
         '<label><input type="radio" name="m" value="local"><b>Solo en esta computadora</b><span>Para ensayar: las mesas se abren en otras pestañas de este navegador.</span></label></div>' +
         '<div class="rejilla2" style="margin-top:var(--e3)"><label class="campo todo">Nombre de la sesión<input name="s" value="' + hoy + '-a" autocomplete="off"></label><label class="campo">Curso<input name="c" value="dmaic-yb" autocomplete="off"></label><label class="campo">Organización, si aplica<input name="o" autocomplete="off"></label></div>' +
-        '<div id="ses-llave" style="margin-top:var(--e3)"><label class="campo">Llave de un día<input name="t" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_"></label>' +
+        '<div id="ses-llave" style="margin-top:var(--e3)"><label class="campo">Llave de un día<input name="t" type="password" autocomplete="off" spellcheck="false" placeholder="' + (SY.hayLlave() ? "Se usa la que ya escribiste" : "github_pat_") + '"></label>' +
         '<p class="ayuda" style="margin-top:var(--e1)">Se crea en GitHub, en Settings, Developer settings, Fine-grained tokens. Que solo abra el repositorio taller-dmaic-datos, con permiso Contents de lectura y escritura, y que venza en 1 día. No la guardes ni la mandes por correo.</p></div>' +
         '<div class="acciones" style="margin-top:var(--e4)"><button class="bt prim">Abrir la sesión</button><button type="button" class="bt" data-a="ejemplo">Ver una sala de ejemplo</button></div></form>';
     }
@@ -266,7 +266,7 @@
         $$('[name="m"]', f).forEach(function (x) { x.onchange = verLlave; }); verLlave();
         f.onsubmit = function (e) {
           e.preventDefault(); var n = $("#ses-nombre", hj).value.trim(), gh = modo() === "gh", llave = f.elements.t.value.trim(); if (n) fijarNombre(n);
-          if (gh && !llave) { f.elements.t.focus(); aviso("Escribe la llave de un día, o elige «Solo en esta computadora»", "alerta"); return; }
+          if (gh && !llave && !SY.hayLlave()) { f.elements.t.focus(); aviso("Escribe la llave de un día, o elige «Solo en esta computadora»", "alerta"); return; }
           var cfg = { s: SY.slug(f.elements.s.value), c: SY.slug(f.elements.c.value), o: SY.slug(f.elements.o.value || ORG), m: gh ? "gh" : "local", r: gh ? REPO : "", t: gh ? llave : "" }, caso = sc.value;
           SY.configurar(cfg, "admin"); cerrarHoja(); conectar().then(function () { if (caso && T.fac) { T.fac.caso = caso; guardarFac(); } dialogoSesion(); });
         };
@@ -284,7 +284,7 @@
       leerSesion(); pintar();
     });
   }
-  function leerSesion() { return SY.leerArchivo("sesion.json").then(function (o) { T.resp = (o && o.respuestas) || {}; derivar(); pintar(); }).catch(function () {}); }
+  function leerSesion() { return SY.leerArchivo("sesion.json").then(function (o) { T.resp = (o && o.respuestas) || {}; T.carpeta = (o && o.carpeta) || {}; derivar(); pintar(); }).catch(function () {}); }
 
   /* Detalle de una mesa: personas, alertas, foto del tablero físico, evidencias y bitácora en línea de tiempo. */
   function hojaMesa(arch) {
@@ -301,6 +301,7 @@
       h += '<section class="md-cifras"><div><b class="cifra">' + sell + '</b><span>de 7 sellos</span></div><div><b class="cifra">' + ((reg.bitacora || []).length + (reg.recortadas || 0)) + "</b><span>registros en la bitácora</span></div>" +
         '<div><b class="cifra">' + (reg.evidencias || []).length + "</b><span>evidencias</span></div>" + (P && !T.proyecta ? '<div><b class="cifra">' + P.total + "</b><span>de " + P.max + " puntos</span></div>" + "" : "") + "</section>";
       if (m.alertas.length && !T.proyecta) h += '<section><h3>Alertas</h3><ul class="md-alertas">' + m.alertas.map(function (a) { return '<li class="' + a.n + '">' + esc(a.t) + "</li>"; }).join("") + "</ul></section>";
+      if (!T.proyecta && window.DM_TAB.carpetaMesa) h += window.DM_TAB.carpetaMesa(m);
       h += '<section><h3>Foto del tablero físico</h3><div class="md-foto">' + (foto && foto.img ? '<img src="' + foto.img + '" alt="Tablero físico de ' + esc(m.nombre) + '">' : '<div class="md-sinfoto">Sin foto todavía</div>') +
         '<div><p class="ayuda">Toma la foto del A3 enmicado de la mesa. Se guarda reducida' + (foto && foto.kb ? ": pesa " + foto.kb + " KB" : "") + (foto ? ", tomada a las " + TB.hora(foto.t) : "") + '.</p><div class="acciones" style="margin-top:var(--e2)"><button class="bt" data-a="foto-mesa" data-mesa="' + esc(arch) + '">' + (foto ? "Cambiar la foto" : "Tomar o elegir la foto") + "</button>" + (foto ? '<button class="lnk" data-a="quitar-foto" data-mesa="' + esc(arch) + '">Quitar</button>' : "") + "</div></div></div></section>";
       if (T.proyecta) return h;
@@ -469,5 +470,5 @@
   }
 
   window.DM_TAB = { T: T, iniciar: iniciar, pintar: pintar, derivar: derivar, poner: poner, aviso: aviso, accion: accion, menu: menu, cerrarMenu: cerrarMenu, abrirHoja: abrirHoja, cerrarHoja: cerrarHoja, cabHoja: cabHoja,
-    guardarFac: guardarFac, casoActual: casoActual, mesaDe: mesaDe, cola: cola, lineaMesa: lineaMesa, responder: responder, conectar: conectar, leerSesion: leerSesion, aciertos: aciertos, ponerFoto: ponerFoto, de: de, plural: plural, dialogoEvidencias: dialogoEvidencias, fijarNombre: fijarNombre };
+    guardarFac: guardarFac, casoActual: casoActual, mesaDe: mesaDe, cola: cola, lineaMesa: lineaMesa, responder: responder, conectar: conectar, hacer: function (n, b) { if (acciones[n]) acciones[n](b); }, leerSesion: leerSesion, aciertos: aciertos, ponerFoto: ponerFoto, de: de, plural: plural, dialogoEvidencias: dialogoEvidencias, fijarNombre: fijarNombre };
 })();

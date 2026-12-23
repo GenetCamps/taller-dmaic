@@ -47,6 +47,8 @@ export const SELLO_NOMBRE = { llamada: 'La llamada', junta: 'La junta', gemba: '
 export const ESTADO_TXT = { pendiente: 'Pendiente', curso: 'En curso', pidio: 'Pidió sello', sellado: 'Sellado', devuelto: 'Devuelto con nota' };
 
 export const ACCESOS = [
+  { id: 'carpeta', titulo: 'Nuestra carpeta', texto: 'Los formatos en blanco de cada fase. Los llenan ustedes conforme avanzan.', boton: 'Abrir la carpeta',
+    d: 'M8 8h38l10 10v38H8zM20 8v48M30 22h16M30 32h16M30 42h10M14 18h.1M14 32h.1M14 46h.1' },
   { id: 'caja', titulo: 'La caja de mesa', texto: 'Lo poco que va en papel: tablero, tarjetas y hojas para imprimir.', boton: 'Abrir la caja de mesa', href: 'materiales/index.html',
     d: 'M6 22l26-12 26 12v24L32 58 6 46zM6 22l26 12 26-12M32 34v24M19 16l26 12' },
   { id: '1x1', titulo: 'Mi 1x1', texto: 'El problema de su propia zona: cuatro entregas en 30 días.', boton: 'Abrir mi 1x1', href: 'mi1x1.html',

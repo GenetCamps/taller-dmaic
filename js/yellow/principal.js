@@ -119,7 +119,7 @@ const PUNTOS = [
 ];
 const NOMBRE_ZONA = Object.fromEntries(ZONAS.map(z => [z.id, z.num === 'B' || z.num === 'R' ? z.nombre : `Estación ${z.num}, ${z.nombre.toLowerCase()}`]));
 const vistos = () => S().gemba.vistos.concat(avance.extra || []);
-const misionDe = () => { const E = ETAPAS.find(e => e.id === etapa), i = ETAPAS.indexOf(E); return { sobre: `Etapa ${i + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision, ...(etapa === 'gemba' ? { hecho: PUNTOS.filter(p => vistos().includes(p.id)).length, total: PUNTOS.length } : {}) }; };
+const misionDe = () => { const E = ETAPAS.find(e => e.id === etapa), i = ETAPAS.indexOf(E); return { sobre: `Etapa ${i + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision }; };
 
 const barra = hud.barra({ caso: 'La burbuja del DP-220', lugar: 'Planta 3, línea L2', reloj: Math.floor(reloj.min % 1440), mision: { sobre: '', texto: '' }, salirA: 'academia.html' });
 const exp = hud.expediente({ evidencias: C.evidencias, ganadas: S().expediente.slice(), caja: 'Yellow' });
@@ -160,7 +160,6 @@ setInterval(() => {
   const x = av.siguiendo ? av.posicion.x : cam.estado().t.x, lejos = mundo.camera.position.y > 7;
   zonaCam = lejos ? 'general' : (av.siguiendo ? av.posicion.z > 5 : mundo.camera.position.z > 9) && x < -12 ? 'oficina' : zonaDeX(x);
   for (const [id, o] of Object.entries(botonesMapa)) o.b.setAttribute('aria-current', String(id === zonaCam));
-  botonesMapa.e40.cuenta.textContent = planta.lugar.slots.filter(Boolean).length || '';
   barra.reloj(Math.floor(reloj.min % 1440));
 }, 400);
 
@@ -171,29 +170,31 @@ function pintarEtapa() {
   const ul = h('ul', { class: 'y-pend' });
   const P = pendientes();
   for (const E of ETAPAS) { const l = P.filter(t => t.etapa === E.id), n = l.filter(t => t.hecho).length, on = E.id === abierta;
-    ul.append(h('li', { class: 'y-pend__e', data: { hecho: n === l.length ? '' : null } }, h('button', { type: 'button', 'aria-expanded': String(on), onclick: () => { abierta = on ? null : E.id; pintarEtapa(); [...tarjeta.querySelectorAll('.y-pend__e > button')][ETAPAS.indexOf(E)]?.focus(); } }, h('b', { text: E.n }), h('em', { text: `${n} de ${l.length}` })),
+    ul.append(h('li', { class: 'y-pend__e', data: { hecho: n === l.length ? '' : null } }, h('button', { type: 'button', 'aria-expanded': String(on), onclick: () => { abierta = on ? null : E.id; pintarEtapa(); [...tarjeta.querySelectorAll('.y-pend__e > button')][ETAPAS.indexOf(E)]?.focus(); } }, h('b', { text: E.n }), h('em', { text: n === l.length ? 'Lista' : '' })),
       on && h('ul', null, l.map(t => h('li', null, h('button', { type: 'button', data: { hecho: t.hecho ? '' : null }, onclick: () => { ponerEtapa(t.etapa, { silencio: true }); t.al(); } }, h('i', { 'aria-hidden': 'true' }), h('span', null, h('b', { text: t.titulo }), h('small', { text: t.nota }))))))));
   }
-  tarjeta.replaceChildren(h('h2', { text: 'Lo que falta' }), h('p', { text: 'En el orden que quieran' }), ul, h('div', { class: 'y-acc' }, boton({ texto: 'Las siete etapas y sus sellos', tam: 'chico', tipo: 'plano', al: abrirEtapas })));
+  tarjeta.replaceChildren(h('h2', { text: 'Su trabajo' }), h('p', { text: 'En el orden que quieran' }), ul, h('div', { class: 'y-acc' }, boton({ texto: 'Las siete etapas y sus sellos', tam: 'chico', tipo: 'plano', al: abrirEtapas })));
   barra.mision(misionDe());
 }
 /* Lista de pendientes: se puede tomar cualquiera. Lo que se ve en la planta se camina; lo que se piensa se hace en la mesa. */
 const entrevistas = () => Object.keys(S().chats).filter(id => id !== 'coach' && S().chats[id].some(m => m.de === 'yo')).length;
 function pendientes() {
-  const vio = avance.vio || {}, con = T.contencion.estado(), fr = T.frases.estado(), n = PUNTOS.filter(p => vistos().includes(p.id)).length, k = entrevistas();
+  const vio = avance.vio || {}, con = T.contencion.estado(), fr = T.frases.estado(), k = entrevistas();
   const t = id => ({ etapa: T[id].etapa, titulo: T[id].titulo, nota: T[id].estado().texto, hecho: T[id].estado().hecho, al: () => vistas.abrir(T[id]) });
   return [
     { etapa: 'llamada', titulo: 'Contestar la llamada', nota: vio.llamada ? 'Ya la oyeron. Pueden repetirla' : 'Suena en la oficina de línea', hecho: !!vio.llamada, al: () => av.visitar('llamada') },
     { etapa: 'llamada', titulo: 'Decidir la contención', nota: con.texto, hecho: con.hecho, al: () => vistas.abrir(T.contencion) },
     { etapa: 'junta', titulo: 'Oír la junta', nota: vio.junta ? 'Ya la oyeron. Pueden repetirla' : 'Se juntan frente al tablero de la línea', hecho: !!vio.junta, al: () => av.visitar('junta') },
     { etapa: 'junta', titulo: 'Separar las 12 frases', nota: fr.texto, hecho: fr.hecho, al: () => vistas.abrir(T.frases) },
-    { etapa: 'gemba', titulo: 'Mirar la línea', nota: `${n} de ${PUNTOS.length} puntos`, hecho: n === PUNTOS.length, al: abrirPuntos },
-    { etapa: 'gemba', titulo: 'Hablar con la gente', nota: `${k} ${k === 1 ? 'persona' : 'personas'}, mínimo 3`, hecho: k >= 3, al: abrirPersonas },
+    { etapa: 'gemba', titulo: 'Mirar la línea', nota: 'Caminen y acérquense a lo que les llame la atención', hecho: hud.sellos.estado?.().gemba?.estado === 'sellado', al: abrirPuntos },
+    { etapa: 'gemba', titulo: 'Hablar con la gente', nota: k ? `Van ${k} ${k === 1 ? 'persona' : 'personas'}` : 'Pregunten qué pasa y desde cuándo', hecho: k >= 3, al: abrirPersonas },
     ...['pareto', 'medicion', 'turnos', 'ventana', 'pruebas', 'causas', 'mejora', 'piloto', 'control', 'final', 'a3'].map(t)
   ];
 }
 let detPuntos = null;
+/* La lista de puntos es del facilitador (?fac). A la mesa solo la regresa a la planta: lo que hay que ver lo encuentran ellos. */
 function abrirPuntos() {
+  if (!q.has('fac')) { if (vistas.vista === 'mesa') vistas.poner('mitad'); ponerEtapa('gemba', { silencio: true }); mundo.lienzo.focus({ preventScroll: true }); hud.aviso({ titulo: 'La línea es suya', texto: 'Caminen y acérquense. Si algo se puede mirar de cerca, les sale el aviso.', tono: 'info', dur: 7000 }); return; }
   detPuntos?.cerrar(); const ul = h('ul', { class: 'y-lista' });
   PUNTOS.forEach((p, i) => ul.append(h('li', null, h('div', null, h('b', { text: `${i + 1}. ${p.nombre}` }), h('span', { text: NOMBRE_ZONA[p.zona] + (vistos().includes(p.id) ? '. Ya lo vieron' : '') })), boton({ texto: 'Caminar ahí', tam: 'chico', al: () => { detPuntos.cerrar(); av.visitar(p.id); } }))));
   detPuntos = hud.detalle({ lado: 'izq', sobre: 'Gemba', titulo: 'Puntos de la línea', nodo: ul, acciones: [{ texto: 'Seguir en la planta', al: () => detPuntos.cerrar() }] });
@@ -215,8 +216,7 @@ function pistaDe(txt) {
   if (/\d/.test(txt)) return { tono: 'ok', t: 'Trae un número. Con la hora y el lugar, otra persona lo puede comprobar.' };
   return { tono: 'info', t: 'Un hecho dice qué, dónde y cuándo. Si otra mesa viniera ahora, ¿vería lo mismo?' };
 }
-const ctrlPunto = {};
-for (const [i, p] of PUNTOS.entries()) ctrlPunto[p.id] = hud.punto({ ancla: A[p.ancla], n: i + 1, titulo: p.nombre, estado: vistos().includes(p.id) ? 'visto' : 'nuevo', al: () => av.visitar(p.id), alEnfocar: () => {} });
+/* Nada flota sobre la línea: ni números ni nombres. Se descubre caminando (av.objetivo, más abajo). */
 function cerrarPunto() { document.body.classList.remove('y-det'); bajaDet.forEach(f => { try { f(); } catch (e) { /* ya no está */ } }); bajaDet = []; const d = det; det = null; midiendo = false; d?.cerrar(); if (d) volver(); }
 function marcarVisto(p) {
   const s = S(), g = s.gemba, t = reloj.turno, hal = HAL[p.id], zonaEst = p.zona === 'ret' ? 'e70' : p.zona;
@@ -225,7 +225,7 @@ function marcarVisto(p) {
   else { avance.extra ??= []; nuevo = agrega(avance.extra, p.id); if (nuevo) REG()?.evento?.('hallazgo', { que: 'Observaron en la planta', valor: p.nombre, codigo: p.id, sello: 'gemba', clave: 'vio:' + p.id }); }
   agrega(g.visitadas, zonaEst);
   if (nuevo) agrega(g.notas, `${p.id}, ${NOMBRE_ZONA[p.zona]} (${TURNO_TXT[t]}, ${reloj.texto}): lo vieron en la planta 3D.`);
-  guardar(); guardarAvance(); ctrlPunto[p.id].estado('visto'); pintarEtapa();
+  guardar(); guardarAvance(); pintarEtapa();
   if (hal?.desbloquea?.length) for (const e of hal.desbloquea) if (!exp.tiene(e)) { agrega(s.expediente, e); guardar(); hud.evidencia.ganar(e, { por: 'al revisar ' + p.nombre.toLowerCase() }); }
 }
 /* Para quien no alcanza a distinguirlo en la pantalla: lo que hay en el punto a esta hora, sin la conclusión. */
@@ -263,7 +263,7 @@ let aciertos = avance.aciertos || 0;
 async function escuchar(p, hal) {
   escuchando = true; cerrarPunto(); const pj = C.personajes[hal.dice.quien], correcta = hal.tipo === 'H' ? 'hecho' : 'opinion';
   /* hal.porque es la clave del facilitador (trae cifras de etapas que la mesa aún no vive): a la mesa se le da el criterio, no la respuesta */
-  const porque = hal.tipo === 'H' ? 'Alguien lo midió o está escrito. Otra persona lo puede comprobar.' : 'Nadie lo ha medido todavía. ¿Qué dato lo volvería un hecho?', r = await hud.hallazgo({ n: PUNTOS.indexOf(p) + 1, lugar: NOMBRE_ZONA[p.zona].toLowerCase(), titulo: p.nombre, dice: { quien: pj.nombre, texto: hal.dice.frase },
+  const porque = hal.tipo === 'H' ? 'Alguien lo midió o está escrito. Otra persona lo puede comprobar.' : 'Nadie lo ha medido todavía. ¿Qué dato lo volvería un hecho?', r = await hud.hallazgo({ lugar: NOMBRE_ZONA[p.zona].toLowerCase(), titulo: p.nombre, dice: { quien: pj.nombre, texto: hal.dice.frase },
     correcta, porque: { hecho: porque, opinion: hal.tipo === 'S' ? 'Es un supuesto: suena lógico, pero nadie lo ha comprobado. ¿Cómo lo probarían?' : porque }, punto: { id: p.id, nombre: p.nombre } });
   if (r?.respuesta) { const s = S(); (s.gemba.fichas[p.id] ??= {}).tipo = r.respuesta === 'hecho' ? 'H' : hal.tipo === 'S' ? 'S' : 'O'; guardar();
     if (r.acierto) { aciertos++; guardarAvance({ aciertos }); if (aciertos >= 5 && !som.dominadas().includes('hechos')) { som.colgar('hechos'); guardarAvance({ dominadas: som.dominadas() }); } } }
@@ -546,8 +546,7 @@ function ponerEtapaGemba() { if (etapa === 'llamada' || etapa === 'junta') poner
 
 const aviso = h('button', { type: 'button', class: 'y-cerca', hidden: true, onclick: () => { const o = av.enfoque; mundo.lienzo.focus({ preventScroll: true }); if (o) av.visitar(o.id); } }); document.body.append(aviso);
 av.alCercar(o => {
-  for (const id in ctrlPunto) ctrlPunto[id].el.toggleAttribute('data-cerca', o?.id === id);
-  aviso.hidden = !o; if (o) aviso.replaceChildren(h('kbd', { text: 'Enter' }), h('span', { text: `${o.verbo} ${/^[A-ZÁÉÍÓÚ]/.test(o.nombre) && o.verbo === 'Mirar' ? o.nombre[0].toLowerCase() + o.nombre.slice(1) : o.nombre}` }));
+  aviso.hidden = !o; if (o) aviso.replaceChildren(h('kbd', { text: 'Enter' }), h('span', { text: o.verbo === 'Mirar' ? 'Mirar de cerca' : `${o.verbo} ${o.nombre}` }));
 });
 /* si se van caminando, el punto se cierra solo; con el cronómetro corriendo se queda abierto para seguir al carrito */
 av.alMover(p => { if (det && !midiendo) { const o = pies[det.punto]; if (o && Math.hypot(o.x - p.x, o.z - p.z) > 2.2) cerrarPunto(); } });
@@ -564,7 +563,7 @@ async function elegirAvatar({ primera = false } = {}) {
   const campo = h('input', { id: 'y-quien', class: 'k-campo', type: 'text', maxlength: 24, autocomplete: 'off', placeholder: 'Nombre de quien lleva el control' }); campo.value = primera ? personas[0]?.nombre || '' : av.nombre || '';
   const rej = h('div', { class: 'y-elenco', role: 'group', 'aria-label': 'Personaje' });
   fotos.forEach((f, i) => { const b = h('button', { type: 'button', 'aria-pressed': String(f.modelo === modelo), 'aria-label': 'Personaje ' + (i + 1), onclick: () => { modelo = f.modelo; for (const x of rej.children) x.setAttribute('aria-pressed', String(x === b)); } }, f.src && h('img', { src: f.src, alt: '', width: 110, height: 135 })); rej.append(b); });
-  const nodo = h('div', { class: 'y-trab' }, h('p', { class: 'y-nota', text: 'Traen chaleco de visitante. Una persona camina y las otras tres miran y anotan. Cambien de manos cuando quieran.' }), rej, h('label', { class: 'y-preg', for: 'y-quien', text: '¿Quién maneja?' }), campo,
+  const nodo = h('div', { class: 'y-trab' }, h('p', { class: 'y-nota', text: 'Su ropa lleva el color de su nivel. Una persona camina y las otras tres miran y anotan. Cambien de manos cuando quieran.' }), rej, h('label', { class: 'y-preg', for: 'y-quien', text: '¿Quién maneja?' }), campo,
     personas.length ? h('div', { class: 'y-fila' }, personas.map(p => boton({ texto: p.nombre, tam: 'chico', al: () => { campo.value = p.nombre; } }))) : null,
     primera && h('ul', { class: 'y-teclas' }, [['Flechas o W A S D', 'caminar'], ['Clic en el piso', 'ir ahí'], ['Mayús', 'correr'], ['Enter', 'mirar o hablar de cerca'], ['Q y E', 'girar la cámara'], ['0 a 7', 'saltar de estación']].map(([k, t]) => h('li', null, h('kbd', { text: k }), t))));
   const m = hud.modal({ titulo: primera ? '¿Quién entra a la planta?' : 'Pasar el control', ancho: 720, cerrable: !primera, nodo, acciones: [{ texto: primera ? 'Entrar a la planta' : 'Listo', tipo: 'prim', valor: true }] });
@@ -574,7 +573,7 @@ async function elegirAvatar({ primera = false } = {}) {
   guardarAvance({ avatar: { modelo, quien } }); ponerNombre(quien); if (quien && cambio) REG()?.evento?.('nota', { txt: 'Lleva el control de la planta: ' + quien });
   mundo.lienzo.focus({ preventScroll: true });
 }
-const bManeja = hud.muelle.poner({ id: 'maneja', icono: 'gente', texto: 'Quién maneja', al: () => elegirAvatar() });
+const bManeja = hud.muelle.poner({ id: 'maneja', icono: 'persona', texto: 'Quién maneja', al: () => elegirAvatar() });
 if (avance.avatar?.quien) ponerNombre(avance.avatar.quien);
 
 /* ───────────── controles del facilitador ───────────── */

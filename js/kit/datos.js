@@ -5,9 +5,9 @@
    y se leen cuando la página ya está abierta. */
 
 /* Con una sesión en vivo, registro.js trae sync.js por su cuenta y tarda un momento: se le espera antes de leer. */
-const haySesion = () => { try { return /^#s=/.test(location.hash) || !!sessionStorage.getItem('dm_sesion_v1'); } catch (e) { return false; } };
+const haySesion = () => { try { return /^#s=/.test(location.hash) || !!(sessionStorage.getItem('dm_sesion_v1') || sessionStorage.getItem('dm_llave_v1')); } catch (e) { return false; } };
 async function esperarSesion() {
-  for (let i = 0; i < 80 && haySesion() && !globalThis.DM_SYNC?.sesion?.(); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 80 && haySesion() && !globalThis.DM_SYNC?.sesion?.() && !globalThis.DM_SYNC?.hayLlave?.(); i++) await new Promise((r) => setTimeout(r, 100));
 }
 
 /**

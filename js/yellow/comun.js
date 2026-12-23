@@ -31,13 +31,12 @@ export function pregunta(K, q, { alContestar } = {}) {
 }
 export const QS = Object.fromEntries([...ADH.QS, ADH.QC1].map(q => [q.id, q]));
 
-/* Si falta una evidencia, el trabajo dice qué es y quién la tiene. */
-export function falta(K, codigos, { para, quien = [], trabajo = null } = {}) {
-  const no = codigos.filter(c => !K.exp.tiene(c)); if (!no.length) return null;
-  const t = no.map(c => limpio(C.evidencias[c].titulo).toLowerCase());
+/* Si falta una evidencia, el trabajo dice para qué hace falta. No dice cuál es ni quién la tiene: eso lo buscan ellos (o el facilitador les manda una pista). */
+export function falta(K, codigos, { para, trabajo = null } = {}) {
+  if (codigos.every(c => K.exp.tiene(c))) return null;
   return h('div', { class: 'y-falta' }, h('h3', { text: 'Todavía no pueden: les falta evidencia' }),
-    h('p', { text: `${para} Les falta ${no.map((c, i) => `la ${c}, ${t[i]}`).join(', y ')}.` + (quien.length ? ` ${quien.map(nombre).join(' o ')} ${quien.length > 1 ? 'pueden' : 'puede'} dársela si le preguntan bien.` : '') }),
-    h('div', { class: 'y-fila' }, quien.map(id => boton({ texto: `Ir con ${nombre(id)}`, tam: 'chico', icono: 'voz', al: () => K.irPersona(id) })), trabajo && boton({ texto: trabajo.texto, tam: 'chico', tipo: 'prim', al: () => K.abrir(trabajo.id) })));
+    h('p', { text: `${para} Búsquenlo en la planta: está en algún lugar o alguien lo sabe.` }),
+    trabajo && h('div', { class: 'y-fila' }, boton({ texto: trabajo.texto, tam: 'chico', tipo: 'prim', al: () => K.abrir(trabajo.id) })));
 }
 /** Cuadrícula de piezas: x malas de n, repartidas parejo. Devuelve { el, llenar() → promesa } */
 export function piezas(x, n, { col = 20, etiqueta = '', dur = 1400 } = {}) {

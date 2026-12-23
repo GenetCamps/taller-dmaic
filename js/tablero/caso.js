@@ -168,7 +168,7 @@
   D.accion("casos", function (b) {
     if (T.menu && T.menuDe === b) { D.cerrarMenu(true); return; }
     var n = sinRespuesta().length;
-    D.menu(puerta("yellow.html?fac", "Yellow, con el reloj en tus manos", "Pausa la planta, cambia de turno y mira cómo piensa cada persona") + puerta("green.html", "Green", "La visera que suena") + puerta("black.html", "Black", "El gasket que se mueve") + puerta("laboratorio.html", "El laboratorio de datos", "Los análisis completos de Green y Black") +
+    D.menu(D.taller("yellow", "", ["Yellow, con el reloj en tus manos", "Pausa la planta, cambia de turno y mira cómo piensa cada persona"]) + D.taller("green", "", ["Green", "La visera que suena"]) + D.taller("black", "", ["Black", "El gasket que se mueve"]) + puerta("laboratorio.html", "El laboratorio de datos", "Los análisis completos de Green y Black") +
       '<hr><button role="menuitem" data-a="finales">Los finales<small>A dónde lleva cada camino, en los tres niveles</small></button><button role="menuitem" data-a="sin-respuesta">Preguntas sin respuesta<small>' + (n ? n + (n === 1 ? " pregunta" : " preguntas") + " de las mesas" : "Ninguna por ahora") + "</small></button>", b);
   });
 

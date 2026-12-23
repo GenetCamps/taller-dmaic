@@ -15,9 +15,17 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 |---|---|---|
 | Portal | `academia.html` | Los tres niveles, la mesa, los sellos y los accesos |
 | Yellow, Green y Black | `yellow.html`, `green.html`, `black.html` | Cada caso en su planta, con avatar, entrevistas, evidencias y mesa de trabajo |
+| Carpeta de formatos | botón «Carpeta» en la planta y «Nuestra carpeta» en el portal | Los formatos del curso en blanco (1x1, 5G, Ishikawa, cinco porqués, A3 y demás): 25 hojas en Yellow, 30 en Green y 32 en Black. Los llena la mesa a mano |
 | Laboratorio de datos | `laboratorio.html` | Análisis completos de Green (Pareto, mapa térmico, pictograma, desgaste, experimento, decisiones) y Black (diseño de experimentos y los siete pasos). Dentro de una planta cada herramienta se abre al llegar a su etapa; desde Accesos y desde el modo facilitador están todas abiertas |
-| Modo facilitador | botón de la barra, o `academia.html?fac` | Corroborar sellos, guía con tiempos, ranking, evidencias, pruebas, casos, descargas y sesión |
+| Modo facilitador | botón de la barra, o `academia.html?fac` | Corroborar sellos, guía con tiempos, ranking, evidencias, pruebas, carpeta guía, talleres, descargas y sesión |
 | Caja de mesa | `materiales/index.html` | Lo poco que va en papel |
+
+## Descubrir y escribir
+
+- **La planta no da pistas.** Nada flota sobre las estaciones, ni números ni nombres. Al acercarse a algo que se puede revisar sale «Mirar de cerca». Tampoco se dice cuántas cosas hay ni cuáles faltan.
+- **La carpeta no se llena sola.** Lo que la mesa ve, mide o pregunta no pasa a ningún formato: ella decide qué escribir y dónde. Se guarda con el avance de la mesa y se puede imprimir, una hoja carta horizontal por formato.
+- **Las pistas las das tú.** En el modo facilitador, **Mesas** y **Mandar una pista**: le sale en la pantalla a la mesa que escojas y se queda en su carpeta. La mesa la recibe si ya escribió quiénes son.
+- Los formatos están en `datos/formatos.js`, la guía y el ejemplo de Yellow en `datos/carpeta_guia.js`, y los ejemplos de Green y Black en `privado/carpeta_ejemplos.json`.
 
 ## Entrada, caminos y certificación
 
@@ -37,7 +45,10 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 - En Green y Black, **contra la clave** muestra los puntos por parte, cada decisión frente a la del equipo real, cómo trataron a Beto, lo que escribieron y cada respuesta del laboratorio con la correcta. Necesita `privado/`; sin esa carpeta se ven los puntos, pero no la clave.
 - Green y Black dan 100 puntos: decisiones, datos juntados, pláticas con Beto, trabajo en la planta, entregables o herramientas y laboratorio. En el laboratorio cuenta la **primera** respuesta. El reparto está en `js/puntos.js`.
 - **Herramientas** abre 40 fichas cortas, solo para ti: cómo explicar cada una en un minuto, cómo se lee, errores típicos, datos interesantes y respuestas a preguntas. Salen primero las de la etapa en curso. El texto general está en `datos/guia_herramientas.js` y lo de «En este caso» en `privado/guia_herramientas.json`. No abre mientras proyectas.
-- **Casos** abre Yellow con el reloj en tus manos y con «cómo lo pensó» cada personaje, los ocho finales y las preguntas que nadie supo contestar.
+- **Carpeta guía** trae cada formato resuelto. «Verla llenarse» lo escribe paso a paso con lo que conviene explicar en cada parte; también se puede ver completa, en blanco, proyectar o imprimir. Si el proyecto de Green o Black no documentó una hoja, lo dice y enseña la de Yellow.
+- Al tocar una mesa, **Su carpeta** enseña lo que lleva escrito. Desde ahí le puedes abrir el ejemplo de una hoja para que lo compare con la suya.
+- **Talleres** abre los tres niveles para ti. En internet, Green y Black piden la llave una sola vez y dura lo que dure abierta la ventana.
+- En el menú **Talleres** también se abre Yellow con el reloj en tus manos y con «cómo lo pensó» cada personaje, los ocho finales y las preguntas que nadie supo contestar.
 
 ## Sesión en vivo (mesas conectadas al facilitador)
 

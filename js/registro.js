@@ -222,6 +222,30 @@
     if (JSON.stringify(r.avance).length > MAX_AVANCE) { if (antes === undefined) delete r.avance[clave]; else r.avance[clave] = JSON.parse(antes); return copia(r.avance[clave]); }
     guardar("avance"); return v;
   }
+  /* ---------- La carpeta de formatos ----------
+     Vive por nivel: { idFormato: { v: valores, t: cuándo, ok: la dan por lista } }. Solo la llena la mesa (js/carpeta.js); nada del caso escribe aquí.
+     carpeta(caso)          copia de la carpeta de ese nivel
+     carpeta(caso, id, x)   guarda una hoja. Regresa false si no cupo */
+  var MAX_CARPETA = 160000;
+  function carpeta(caso, id, x) {
+    caso = caso || cfg.caso; var r = reg(), n = r.mesa.nombre, k = caso + "|" + slug(n);
+    if (caso !== cfg.caso) { r = todo.mesas[k]; if (!r) { if (!id) return {}; r = todo.mesas[k] = nuevo(caso, n); r.mesa.personas = copia(reg().mesa.personas); todo.actual[caso] = todo.actual[caso] || n; } }
+    var C = r.carpeta = r.carpeta || {}; if (!id) return copia(C);
+    var antes = C[id]; C[id] = { v: copia((x || {}).v || {}), t: Date.now(), ok: !!(x || {}).ok };
+    if (JSON.stringify(C).length > MAX_CARPETA || !escribirTodo()) { if (antes) C[id] = antes; else delete C[id]; escribirTodo(); return false; }
+    r.actualizado = Date.now(); notificar("carpeta"); var SY = window.DM_SYNC; if (SY) { try { SY.cambio(); } catch (e) {} }
+    return true;
+  }
+  function sumarCarpeta(r, o) { var C = r.carpeta = r.carpeta || {}, hubo = false; Object.keys(o || {}).forEach(function (k) { if (o[k] && o[k].v && (!C[k] || (o[k].t || 0) > (C[k].t || 0))) { C[k] = copia(o[k]); hubo = true; } }); return hubo; }
+  /* Lo que el facilitador manda fuera de los sellos: pistas para la mesa y ejemplos que ya puede comparar */
+  function delFac() { var f = (todo.fac || {})[slug(reg().mesa.nombre)] || {}; return { pistas: copia(f.pistas || []), ejemplos: copia(f.ejemplos || {}) }; }
+  function recibirFac(o) {
+    if (!o) return false; todo.fac = todo.fac || {}; var k = slug(reg().mesa.nombre), f = todo.fac[k] = todo.fac[k] || { pistas: [], ejemplos: {} }, nueva = null, hubo = false;
+    (o.pistas || []).forEach(function (p) { if (!p || !p.t || !p.txt || f.pistas.some(function (q) { return q.t === p.t; })) return; p = { t: p.t, caso: p.caso || cfg.caso, txt: String(p.txt).slice(0, 300) }; f.pistas.push(p); hubo = true; if (p.caso === cfg.caso) { nueva = p; agregar("nota", { txt: "Pista del facilitador: " + p.txt, clave: "pista:" + p.t }, true); } });
+    Object.keys(o.ejemplos || {}).forEach(function (e) { if (!f.ejemplos[e]) { f.ejemplos[e] = o.ejemplos[e]; hubo = true; } });
+    if (!hubo) return false; f.pistas = f.pistas.slice(-30); escribirTodo();
+    oyentes.slice().forEach(function (fn) { try { fn({ motivo: "fac", pista: nueva, registro: R }); } catch (e) {} }); return true;
+  }
   function evidencias() { return reg().evidencias.slice(); }
   function titulos() { var d = decl().evidencias; try { d = typeof d === "function" ? d() : d; } catch (e) { d = null; } return d || (cfg.caso === "yellow" && window.DM_CASO ? window.DM_CASO.evidencias : null) || {}; }
   function registrarEv(lista, origen) {
@@ -313,8 +337,8 @@
     if (pesoGreen(g)) { delete g.pos; out.green = g; }
     if (!yVacio(y)) { y = copia(y); Object.keys(y.chats || {}).forEach(function (p) { y.chats[p] = y.chats[p].slice(-24).map(function (m) { return { de: m.de, t: m.t }; }); }); out.yellow = y; }
     CASOS.forEach(function (c) {
-      var x = c === r.caso ? null : todo.mesas[c + "|" + slug(n)]; if (!x || !(x.etapa || Object.keys(x.avance || {}).length)) return;
-      out.registros.push({ caso: c, mesa: x.mesa, etapa: x.etapa, sellos: x.sellos, avance: x.avance, evidencias: x.evidencias, bitacora: x.bitacora.slice(-40), auto: x.auto || null });
+      var x = c === r.caso ? null : todo.mesas[c + "|" + slug(n)]; if (!x || !(x.etapa || Object.keys(x.avance || {}).length || Object.keys(x.carpeta || {}).length)) return;
+      out.registros.push({ caso: c, mesa: x.mesa, etapa: x.etapa, sellos: x.sellos, avance: x.avance, evidencias: x.evidencias, bitacora: x.bitacora.slice(-40), auto: x.auto || null, carpeta: x.carpeta || {} });
     });
     return out;
   }
@@ -332,7 +356,7 @@
     try { T = titulos(); } catch (e) {}
     var cat = {}; Object.keys(T || {}).slice(0, 40).forEach(function (k) { cat[k] = String((T[k] || {}).titulo || "").slice(0, 60); });
     return { esquema: 1, caso: r.caso, mesa: r.mesa, etapa: r.etapa, sellos: s, textos: ORDEN.map(infoSello), bitacora: r.bitacora, recortadas: r.recortadas, avance: r.avance, evidencias: evidenciasTodas(),
-      catalogo: cat, alertas: alertas(), ahora: ahora(), puntos: p, auto: r.auto || null, lleva: lleva(), actualizado: r.actualizado };
+      catalogo: cat, alertas: alertas(), ahora: ahora(), puntos: p, auto: r.auto || null, carpeta: r.carpeta || {}, lleva: lleva(), actualizado: r.actualizado };
   }
   function evidenciasTodas() { var r = reg(), s = estadoCaso(), l = r.evidencias.slice(); ((s && s.expediente) || []).forEach(function (e) { if (l.indexOf(e) < 0) l.push(e); }); return l; }
   function exportar() { return copia(paraSync()); }
@@ -364,6 +388,7 @@
     (remoto.bitacora || []).forEach(function (e) { if (e && e.t && !vistos[e.t + "|" + e.tipo]) { r.bitacora.push(e); cambio = true; } });
     if (cambio) { r.bitacora.sort(function (a, b) { return a.t - b.t; }); r.bitacora.forEach(function (e, i) { e.n = i + 1; }); r.sec = r.bitacora.length; }
     ORDEN.forEach(function (id) { var a = r.sellos[id], b = remoto.sellos[id]; if (b && (b.mov || 0) > (a.mov || 0)) { r.sellos[id] = normal({ sellos: (function () { var o = {}; o[id] = copia(b); return o; })() }).sellos[id]; cambio = true; } });
+    if (sumarCarpeta(r, remoto.carpeta)) cambio = true;
     if (!r.etapa && remoto.etapa) { r.etapa = selloDe(remoto.etapa); cambio = true; }
     (remoto.evidencias || []).forEach(function (e) { if (r.evidencias.indexOf(e) < 0 && !(estadoCaso() || {}).expediente) { r.evidencias.push(e); cambio = true; } });
     var pisa = r.caso !== "yellow" && peso(r.caso, remoto.avance) > peso(r.caso, r.avance);
@@ -408,9 +433,9 @@
       });
     }
     if (window.DM_SYNC) return listo();
-    var hay = /^#s=/.test(location.hash || ""); try { hay = hay || !!sessionStorage.getItem("dm_sesion_v1"); } catch (e) {}
+    var hay = /^#s=/.test(location.hash || ""); try { hay = hay || !!sessionStorage.getItem("dm_sesion_v1") || !!sessionStorage.getItem("dm_llave_v1"); } catch (e) {}
     if (!hay || trayendo) return; trayendo = true; /* una sola vez: otra copia de sync.js borraría la sesión ya abierta */
-    var sc = document.createElement("script"); sc.src = miScript.replace(/registro\.js(\?.*)?$/, "sync.js?v=20"); sc.onload = listo; sc.onerror = function () { trayendo = false; }; document.head.appendChild(sc);
+    var sc = document.createElement("script"); sc.src = miScript.replace(/registro\.js(\?.*)?$/, "sync.js?v=21"); sc.onload = listo; sc.onerror = function () { trayendo = false; }; document.head.appendChild(sc);
   }
   /* Modo local: el tablero vive en otra pestaña del mismo navegador. Al cambiar su archivo se revisa de inmediato. */
   window.addEventListener("storage", function (e) {
@@ -776,7 +801,7 @@
     mesa: mesa, definirMesa: definirMesa, explicaron: explicaron, sugerirExplica: sugerirExplica,
     evento: evento, medicion: medicion, bitacora: bitacora, texto: texto,
     avance: avance, evidencias: evidencias, registrarEv: registrarEv,
-    sellos: sellos, etapa: etapa, pedirSello: pedirSello, retirarSello: retirarSello, revisiones: revisiones, recibir: recibir,
+    sellos: sellos, etapa: etapa, pedirSello: pedirSello, retirarSello: retirarSello, revisiones: revisiones, recibir: recibir, carpeta: carpeta, delFac: delFac, recibirFac: recibirFac,
     observar: observar, sincronizar: sincronizar, laboratorio: lab, paraSync: paraSync, exportar: exportar, adoptar: adoptar, reiniciar: reiniciar,
     abrir: abrir, cerrar: cerrar, aviso: aviso, icono: icono, palomita: palomita, hora: hora, hace: hace, slug: slug
   };

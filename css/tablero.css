@@ -203,6 +203,8 @@ g.nuevo { animation: mq-sella var(--cine) var(--ease); }
 .pc-nota { display: grid; gap: var(--e1); padding: 3px; }
 .pc-nota label { font: 600 var(--t0) var(--disp); }
 .pc-nota textarea { width: 100%; min-height: 4.4em; resize: vertical; border: 1px solid var(--pizarra); border-radius: var(--r-s); padding: .5em .65em; background: var(--papel); color: var(--tinta); font: var(--t0)/1.35 var(--txt); }
+.pc-tall { border-top: 1px solid var(--concreto-o); margin-top: var(--e4); padding-top: var(--e4); display: grid; gap: var(--e2); } .pc-tall .pc-acc { justify-content: flex-start; }
+.pc-tall .bt { border: 0; text-align: center; color: var(--papel); min-width: 6.2em; justify-content: center; } .pc-tall .nv-yellow { background: var(--amarillo); color: var(--tinta); } .pc-tall .nv-green { background: #1F7A4E; } .pc-tall .nv-black { background: var(--tinta); }
 .pc-acc { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--e2); }
 .pc :focus-visible { outline-color: var(--azul); }
 .pc.libre :focus-visible { outline-color: var(--amarillo); }

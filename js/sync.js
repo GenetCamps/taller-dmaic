@@ -100,7 +100,7 @@
     return (pagina ? new URL(pagina, location.href).href.split("#")[0] : location.origin + location.pathname) + "#s=" + b64u(p);
   }
   function configurar(cfg, r) {
-    S = { r: cfg.r, o: cfg.o, c: cfg.c, s: cfg.s, t: cfg.t || "", m: cfg.m || "gh" };
+    S = { r: cfg.r, o: cfg.o, c: cfg.c, s: cfg.s, t: cfg.t || ((cfg.m || "gh") === "gh" ? suelta() : ""), m: cfg.m || "gh" };
     rol = r || "equipo";
     try { sessionStorage.setItem(CLAVE_SES, JSON.stringify({ S: S, rol: rol })); } catch (e) {}
     est.red = "conectando"; est.error = ""; notificar();
@@ -117,7 +117,7 @@
   }
   function desconectar() {
     clearTimeout(timer); clearInterval(pollTimer); pollTimer = null; S = null; rol = "equipo"; shaPropio = null; ultimoHash = "";
-    try { sessionStorage.removeItem(CLAVE_SES); } catch (e) {}
+    try { sessionStorage.removeItem(CLAVE_SES); sessionStorage.removeItem("dm_llave_v1"); } catch (e) {}
     est = { red: "sin sesión", ultimoEnvio: 0, error: "", pendiente: false }; notificar();
   }
 
@@ -186,6 +186,7 @@
       var nuevas = mias.filter(function (x) { return app.estado().expediente.indexOf(x) < 0; });
       if (nuevas.length) app.registrarEv(nuevas);
       if (window.DM_REG && r.obj.respuestas) { try { DM_REG.recibir(r.obj.respuestas[slug(app.nombre())]); } catch (x) {} }
+      if (window.DM_REG && DM_REG.recibirFac && r.obj.carpeta) { try { var y = r.obj.carpeta, a = y["*"] || {}, b = y[slug(app.nombre())] || {}; DM_REG.recibirFac({ pistas: (a.pistas || []).concat(b.pistas || []), ejemplos: Object.assign({}, a.ejemplos, b.ejemplos) }); } catch (x) {} }
     }).catch(function () {});
   }
 
@@ -231,10 +232,17 @@
   }
 
   /* Archivos del caso (datos internos): se leen del repositorio privado solo con la llave de la sesión. */
+  function pedirCaso(ruta, t, r) { return fetch("https://api.github.com/repos/" + (r || REPO) + "/contents/" + ruta, { headers: { "Authorization": "Bearer " + t, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" }, cache: "no-store" }); }
   function leerCaso(ruta) {
-    if (!S || S.m === "local" || !S.t) return Promise.resolve(null);
-    return fetch("https://api.github.com/repos/" + S.r + "/contents/" + ruta, { headers: { "Authorization": "Bearer " + S.t, "Accept": "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" }, cache: "no-store" })
-      .then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
+    var g = S && S.m !== "local" && S.t, t = g ? S.t : suelta();
+    if (!t) return Promise.resolve(null);
+    return pedirCaso(ruta, t, g ? S.r : "").then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
+  }
+  /* La llave sin sesión: para que el facilitador vea Green y Black antes del taller. Vive en esta ventana y se borra al cerrarla. */
+  var REPO = "GenetCamps/taller-dmaic-datos", CLAVE_LL = "dm_llave_v1";
+  function suelta() { try { return sessionStorage.getItem(CLAVE_LL) || ""; } catch (e) { return ""; } }
+  function probarLlave(t) {
+    return pedirCaso("privado", t).then(function (r) { if (r.ok) { try { sessionStorage.setItem(CLAVE_LL, t); } catch (e) {} return "ok"; } return r.status === 401 ? "llave" : "permiso"; }).catch(function () { return "red"; });
   }
 
   /* ---------- Arranque ---------- */
@@ -244,7 +252,7 @@
     notificar();
   }
 
-  window.DM_SYNC = { iniciarDesdeEnlace: iniciarDesdeEnlace, configurar: configurar, desconectar: desconectar, enlace: enlace, conectarApp: conectarApp,
+  window.DM_SYNC = { hayLlave: function () { return !!suelta(); }, probarLlave: probarLlave, iniciarDesdeEnlace: iniciarDesdeEnlace, configurar: configurar, desconectar: desconectar, enlace: enlace, conectarApp: conectarApp,
     cambio: cambio, enviarYa: enviar, iniciarAdmin: iniciarAdmin, detenerAdmin: detenerAdmin, entregar: entregar, estado: estadoPublico,
     alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, slug: slug, sesion: function () { return S; },
     revisar: revisarEntregas, refrescar: refrescar, leerArchivo: leerArchivo, editarArchivo: editarArchivo, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };

@@ -12,10 +12,10 @@ const pedido = () => location.hash === '#facilitador' || new URLSearchParams(loc
 
 /* Los módulos del tablero se cargan una vez y en orden. sync.js y registro.js ya pueden estar en la página. */
 const PIEZAS = [
-  ['js/sync.js?v=20', () => window.DM_SYNC], ['datos/caso.js', () => window.DM_CASO], ['datos/hallazgos.js', () => window.DM_HALLAZGOS], ['js/evaluacion.js?v=21', () => window.DM_EVAL],
+  ['js/sync.js?v=21', () => window.DM_SYNC], ['datos/caso.js', () => window.DM_CASO], ['datos/hallazgos.js', () => window.DM_HALLAZGOS], ['js/evaluacion.js?v=21', () => window.DM_EVAL],
   ['js/puntos.js?v=1', () => window.DM_PUNTOS],
-  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=6'], ['js/tablero/guia.js?v=5'],
-  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=4'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
+  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=7'], ['js/tablero/guia.js?v=5'],
+  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=5'], ['js/tablero/carpeta.js?v=1'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
   ['datos/guia_herramientas.js?v=1', null, true], ['js/tablero/herramientas.js?v=2'],
 ];
 function pieza([src, ya, opcional]) {
@@ -46,9 +46,11 @@ const MARCO = `
         <div class="tb-menu" role="menu" data-grupo="mesas" hidden>
           ${RENGLON('ranking', 'Ranking', 'Quién lleva más demostrado. Se puede proyectar')}
           ${RENGLON('evidencias', 'Evidencias', 'Entregar tarjetas a una mesa o a todas')}
+          ${RENGLON('pista', 'Pistas', 'Mandarle una pregunta a una mesa o a todas')}
           ${RENGLON('pruebas', 'Pruebas', 'Capturar la prueba inicial y la final')}
         </div></div>
-      <div class="tb-grupo">${BOTON('casos', 'Casos', ' aria-haspopup="true" aria-expanded="false"')}</div>
+      ${BOTON('carpeta-guia', 'Carpeta guía', ' data-secreto title="Cómo se llena cada formato, con el caso resuelto"')}
+      <div class="tb-grupo">${BOTON('casos', 'Talleres', ' aria-haspopup="true" aria-expanded="false"')}</div>
       ${BOTON('herramientas', 'Herramientas', ' data-secreto title="Cómo explicar, usar y leer cada herramienta. No se ve al proyectar."')}
       <div class="tb-grupo">${BOTON('descargas', 'Descargas', ' aria-haspopup="true" aria-expanded="false"')}</div>
       ${BOTON('sesion', 'Sesión')}
@@ -82,7 +84,7 @@ export function crearFacilitador({ pausar, alSalir }) {
   let nodos = null, css = null, dentro = false, montando = null, antes = null;
 
   async function montar() {
-    css = await hojaDeEstilos('css/tablero.css?v=5'); css.disabled = true;
+    css = await hojaDeEstilos('css/tablero.css?v=6'); css.disabled = true;
     await hojaDeEstilos('css/herramientas.css?v=2');
     for (const p of PIEZAS) await pieza(p);
     const caja = document.createElement('div'); caja.innerHTML = MARCO; nodos = [...caja.children];

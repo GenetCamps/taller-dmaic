@@ -49,7 +49,7 @@ const carga = hud.carga({ titulo: 'El gasket que se mueve', pista: 'Abriendo la 
 const [guion, cfg, doe, mse] = await Promise.all([
   leerPrivadoJSON('guion_black.json', 'privado/guion_black.json'), leerPrivadoJSON('ak_config.json', 'privado/ak_config.json'),
   leerPrivadoCSV('ak_doe.csv', 'privado/ak_doe.csv'), leerPrivadoCSV('ak_mse.csv', 'privado/ak_mse.csv')]);
-if (!guion || !cfg || !doe || doe.length < 16) { carga.error({ detalle: 'Faltan los archivos del caso Black en privado/.' }); throw new Error('sin datos del caso'); }
+if (!guion || !cfg || !doe || doe.length < 16) { carga.error({ sinLlave: 'Black' }); throw new Error('sin datos del caso'); }
 const modelo = crearModelo(cfg, doe, guion);
 carga.avance(.25, 'Levantando la nave');
 
@@ -295,7 +295,7 @@ const faltaEst = () => Object.keys(ESTACION).find(id => !S.estaciones[id]);
 /* lo que se hace por escena. lugar: a dónde hay que caminar; mesa: se abre en la mesa de trabajo */
 const ACT = ctx.ACT = {
   B01: [{ texto: 'Abrir la matriz de pérdidas', nota: 'En el tablero de calidad', lugar: 'calidad', hecho: visto('actB01'), al: () => { marca('actB01'); ir('finanzas', { parte: 'portafolio', vista: 'junta', lugar: 'Calidad' }); } }],
-  B03: [{ texto: 'Recorrer las cinco estaciones', nota: 'De la carga a la descarga, a pie', lugar: () => 'est:' + (faltaEst() || 'carga'), hecho: () => !faltaEst(), al: () => abrirEstacion(faltaEst() || 'carga') },
+  B03: [{ texto: 'Recorrer la espumadora', nota: 'De la carga a la descarga, a pie', lugar: () => 'est:carga', hecho: () => !faltaEst(), al: () => abrirEstacion('carga') },
     { texto: 'Ver el ciclo completo', nota: 'La espumadora desde arriba', lugar: 'est:carga', hecho: visto('maquina'), al: () => ir('maquina', { lugar: 'Espumadora A' }) }],
   B04: [{ texto: 'Abrir el molde', nota: 'En el banco de moldes, en corte', lugar: 'molde', hecho: visto('molde'), al: () => ir('molde', { lugar: 'Banco de moldes' }) }],
   B06: [{ texto: 'Hacer el estudio de medición', nota: 'Con el brazo, en metrología', lugar: 'metro', hecho: () => (S.exp?.mse || 0) >= 15, al: () => ir('experimento', { parte: 'mse', vista: 'metrologia', lugar: 'Metrología' }) }],
@@ -315,13 +315,11 @@ function abrirLugar(L) {
   const l = Object.entries(ACT).flatMap(([k, as]) => as.filter(a => a.lugar === L.id && !(ESPERA[k] && !S.decisiones[ESPERA[k]])));
   fichaNueva({ titulo: L.nombre, texto: L.texto, acciones: [...new Map(l.map(a => [a.texto, a])).values()].map(a => ({ texto: a.texto, al: () => { regresaA = null; a.al(); } })) });
 }
-const puntos = {};
 function abrirEstacion(id) {
   const s = ESTACION[id], nueva = !S.estaciones[id]; if (nueva) { S.estaciones[id] = 1; guardar(); evento('hallazgo', 'Visitaron la estación de ' + nombreEst(id), 'black:est:' + id); }
-  puntos[id]?.estado('visto'); if (id === 'descarga') pintaDefecto();
-  const n = Object.keys(S.estaciones).length, sig = faltaEst();
-  fichaNueva({ sobre: `Espumadora A, ${n} de 5 estaciones`, titulo: maquina.estaciones.find(e => e.id === id).nombre, nodo: h('div', { class: 'bk-hechos' }, h('ul', { class: 'bk-datos' }, s.datos.filter(Boolean).map(dato))),
-    acciones: [sig && { texto: `Seguir a ${nombreEst(sig)}`, tipo: 'prim', al: () => { cerrarFicha(); av.visitar('est:' + sig); } }, { texto: 'Ver el ciclo completo', al: () => { regresaA = null; ir('maquina', { lugar: 'Espumadora A' }); } }].filter(Boolean) });
+  if (id === 'descarga') pintaDefecto();
+  fichaNueva({ sobre: 'Espumadora A', titulo: maquina.estaciones.find(e => e.id === id).nombre, nodo: h('div', { class: 'bk-hechos' }, h('ul', { class: 'bk-datos' }, s.datos.filter(Boolean).map(dato))),
+    acciones: [{ texto: 'Ver el ciclo completo', al: () => { regresaA = null; ir('maquina', { lugar: 'Espumadora A' }); } }] });
   ctx.pintar();
 }
 /* lo último que espumaron en el banco se ve en la mesa de descarga */
@@ -366,24 +364,23 @@ ctx.platicar = (id, { sobre, titulo, nodo, cerrar = 'Despedirse', alCerrar }) =>
 };
 function hablar(id) {
   if (hablando) return; if (id === 'beto') return hablarBeto();
-  const a = actores[id], pj = guion.elenco.find(p => p.id === id) || {}, Q = fuentes.P[id] || [], llenas = new Set(); let juntos = 0;
+  const a = actores[id], pj = guion.elenco.find(p => p.id === id) || {}, Q = fuentes.P[id] || []; let juntos = 0;
   const extra = id === 'carga' ? [{ id: 'carga0', t: '¿Qué pasa en cada vuelta?', h: {}, datos: [...ciclo, guion.maquinas.maquina.pendiente] }] : [];
   const resp = h('div', { class: 'r-resp', 'aria-live': 'polite' }, h('p', { class: 'bk-nota', text: limpio(pj.en_el_taller || 'Alimenta la espumadora: liner con su gasket y encima la lámina.') })), ops = h('div', { class: 'r-opciones' });
   function pinta() {
     const vis = Q.filter(abiertaQ), pend = pendientesDe(id);
-    ops.replaceChildren(h('h4', { text: pend.length || extra.length ? '¿Qué le preguntan?' : 'Ya les contó todo lo que tiene' }), ...[...vis, ...extra].map(p => h('button', { type: 'button', class: 'r-op', data: { hecha: p.datos || pend.includes(p) ? null : '' }, onclick: () => pregunta(p) }, p.t)),
+    ops.replaceChildren(h('h4', { text: '¿Qué le preguntan?' }), ...[...vis, ...extra].map(p => h('button', { type: 'button', class: 'r-op', data: { hecha: p.datos || pend.includes(p) ? null : '' }, onclick: () => pregunta(p) }, p.t)),
       ...(vis.length < Q.length ? [h('p', { class: 'bk-nota', text: 'Tendrá más que contar cuando avance el experimento.' })] : []));
   }
   function pregunta(p) {
-    let nuevos = 0; for (const [e, r] of Object.entries(p.h)) { const l = S.hechos[e] ??= [], n = l.length; for (const i of r) if (!l.includes(i)) l.push(i); l.sort((x, y) => x - y); nuevos += l.length - n; if (l.length > n && l.length === fuentes.total[e].length) llenas.add(e); }
+    let nuevos = 0; for (const [e, r] of Object.entries(p.h)) { const l = S.hechos[e] ??= [], n = l.length; for (const i of r) if (!l.includes(i)) l.push(i); l.sort((x, y) => x - y); nuevos += l.length - n; }
     juntos += nuevos; if (nuevos) guardar();
     resp.replaceChildren(h('h4', { text: p.t }), h('ul', { class: 'bk-datos' }, (p.datos || Object.entries(p.h).flatMap(([e, r]) => r.map(i => esc[e].se_sabe[i]))).map(dato))); sonido.tocar('clic', { vol: .3 });
     a.gesto(nuevos ? 'explicar' : 'asentir'); a.hablar(2.6); if (nuevos) evento('entrevista', `Le preguntaron a ${nombreDe(id)}: ${p.t}`, 'black:preg:' + p.id); pinta(); ctx.vistas.pintarLado();
   }
   const C = ctx.platicar(id, { sobre: limpio(pj.rol || 'Espumadora A').split('.')[0], titulo: nombreDe(id), nodo: h('div', null, resp, ops), alCerrar() {
-    a.gesto('asentir'); const e = esc[[...llenas][0]];
-    if (e) hud.aviso({ titulo: `Ya tienen todo lo de «${e.titulo}»`, texto: 'Pueden decidir en la mesa de trabajo.', tono: 'ok', dur: 9000, accion: { texto: 'Abrir la hoja', al: () => ctx.vistas.abrir(ctx.T[e.id]) } });
-    else if (juntos && ctx.vistas.vista !== 'planta') ctx.vistas.pintar();
+    a.gesto('asentir');
+    if (juntos && ctx.vistas.vista !== 'planta') ctx.vistas.pintar();
   } }); if (!C) return;
   a.gesto('saludar'); pinta(); requestAnimationFrame(() => ops.querySelector('button')?.focus({ preventScroll: true })); Object.assign(C, { pregunta: k => pregunta(Q[k]), P: Q });
 }
@@ -399,8 +396,8 @@ function hablarBeto() {
 
 /* ───────────── el elenco ───────────── */
 function abrirEquipo() {
-  const nodo = h('div', { class: 'bk-doc' }, guion.elenco.filter(p => p.id !== 'mesa').map(p => { const n = pendientesDe(p.id).length; return h('div', { class: 'bk-med' }, h('b', { text: nombreDe(p.id) }), h('span', { text: limpio(p.rol) }),
-    actores[p.id] && h('div', { class: 'r-fila' }, boton({ texto: 'Caminar ahí', icono: 'ubicacion', tam: 'chico', al: () => { caj.cerrar(); ctx.irCon(p.id); } }), fuentes.P[p.id] && h('small', { text: n ? `Le faltan ${n} por preguntar` : 'Ya les contó lo que puede por ahora' }))); }),
+  const nodo = h('div', { class: 'bk-doc' }, guion.elenco.filter(p => p.id !== 'mesa').map(p => h('div', { class: 'bk-med' }, h('b', { text: nombreDe(p.id) }), h('span', { text: limpio(p.rol) }),
+    actores[p.id] && h('div', { class: 'r-fila' }, boton({ texto: 'Caminar ahí', icono: 'ubicacion', tam: 'chico', al: () => { caj.cerrar(); ctx.irCon(p.id); } })))),
     h('p', { text: 'Los puestos son los del proyecto. Los nombres son inventados para el curso.' }));
   const caj = hud.detalle({ lado: 'izq', alto: 'lleno', sobre: 'Quién es quién en el taller', titulo: 'Equipo', nodo });
 }
@@ -427,22 +424,20 @@ R.lista({ etapas: ETAPAS, etapa: ctx.escena.sello, pendientes, alEtapa: id => { 
 function pendientes() {
   const l = []; for (const e of escenas) {
     if (e.id === 'B01') l.push({ etapa: 'llamada', titulo: 'Escuchar a Tomás', nota: 'Está en el rincón de calidad', hecho: ctx.juntados('B01').length > 0, al: () => ctx.irCon('tomas') });
-    if (e.id === 'B03') l.push({ etapa: 'gemba', titulo: 'Recorrer las estaciones', nota: `${Object.keys(S.estaciones).length} de 5`, hecho: !faltaEst(), al: () => { if (ctx.vistas.vista === 'mesa') ctx.vistas.poner('mitad'); av.visitar('est:' + (faltaEst() || 'carga')); } });
+    if (e.id === 'B03') l.push({ etapa: 'gemba', titulo: 'Recorrer las estaciones', nota: 'De la carga a la descarga', hecho: !!S.decisiones.B03, al: () => { if (ctx.vistas.vista === 'mesa') ctx.vistas.poner('mitad'); av.visitar('est:carga'); } });
     const s = ctx.T[e.id].estado(); l.push({ etapa: e.sello, titulo: e.titulo, nota: s.texto, hecho: s.hecho, al: () => ctx.vistas.abrir(ctx.T[e.id]) });
   }
   const k = ctx.T.CAMINO.estado(); l.push({ etapa: 'cierre', titulo: ctx.T.CAMINO.titulo, nota: k.texto, hecho: k.hecho, al: () => ctx.vistas.abrir(ctx.T.CAMINO) });
   const f = ctx.T.FIN.estado(); l.push({ etapa: 'cierre', titulo: ctx.T.FIN.titulo, nota: f.texto, hecho: f.hecho, al: () => ctx.vistas.abrir(ctx.T.FIN) }); return l;
 }
 ctx.ponerEscena = e => { ctx.escena = e; S.actual = e.id; if (S.sello !== e.sello) { S.sello = e.sello; REG?.etapa?.(e.sello); } guardar(); ctx.pintarPizarra?.(e.id); R.abrirEtapa(e.sello); mision(); };
-function mision() { const E = ETAPAS.find(x => x.id === ctx.escena.sello); barra.mision({ sobre: `Etapa ${ETAPAS.indexOf(E) + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision, hecho: escenas.filter(cerrada).length, total: escenas.length }); }
+function mision() { const E = ETAPAS.find(x => x.id === ctx.escena.sello); barra.mision({ sobre: `Etapa ${ETAPAS.indexOf(E) + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision }); }
 ctx.pintarLista = () => { R.pintar(); mision(); };
 ctx.pintar = () => { ctx.pintarLista(); ctx.vistas.pintarLado(); };
 
-/* ───────────── puntos sobre la planta: botones reales, entran al orden de Tab. Tocarlos hace caminar al avatar ───────────── */
-const fijo = o => { const p = hud.punto({ rotulo: true, ...o }); p.el.dataset.fijo = ''; return p; };
-for (const id in ESTACION) puntos[id] = fijo({ ancla: maquina.anclas[id], titulo: maquina.estaciones.find(e => e.id === id).nombre, estado: S.estaciones[id] ? 'visto' : 'nuevo', al: () => av.visitar('est:' + id) });
-for (const L of Object.values(LUGARES)) { const a = new THREE.Object3D(); a.position.set(...L.ancla); mundo.scene.add(a); L.punto = fijo({ ancla: a, titulo: L.nombre, icono: 'instrumento', al: () => av.visitar(L.id) }); }
-mundo.alClic(maquina.g, () => av.visitar('est:' + (faltaEst() || 'carga'))); mundo.alClic(molde.g, () => av.visitar('molde')); mundo.alClic(pizarra, () => av.visitar('calidad'));
+/* ───────────── nada flota sobre la planta: ni números ni nombres. Tocar algo hace caminar al avatar ───────────── */
+const estCerca = () => Object.entries(ESTACION).map(([id, s]) => [id, Math.hypot(s.pie[0] - av.posicion.x, s.pie[1] - av.posicion.z)]).sort((a, b) => a[1] - b[1])[0][0];
+mundo.alClic(maquina.g, () => av.visitar('est:' + estCerca())); mundo.alClic(molde.g, () => av.visitar('molde')); mundo.alClic(pizarra, () => av.visitar('calidad'));
 for (const [id, a] of Object.entries(actores)) mundo.alClic(a.g, () => av.visitar('p:' + id));
 pintaDefecto(); ctx.pintarPizarra?.(ctx.escena.id);
 

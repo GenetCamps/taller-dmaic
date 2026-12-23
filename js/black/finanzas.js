@@ -13,7 +13,7 @@ export function crearFinanzas(ctx) {
   let det = null, parte = 'portafolio';
   const limpiar = () => { const d = det; det = null; d?.cerrar(); };
   /* aquí solo sale lo que ya preguntaron: lo demás se junta caminando */
-  const sabidos = e => { const n = ctx.juntados(e.id), m = e.se_sabe.length; return h('div', { class: 'bk-doc' }, n.length > 0 && h('ul', { class: 'bk-datos' }, n.map(i => dato(e.se_sabe[i]))), n.length < m && h('p', { class: 'r-nota', text: `Llevan ${n.length} de ${m} datos de esta escena. Lo demás lo tiene la gente en la planta.` })); };
+  const sabidos = e => { const n = ctx.juntados(e.id); return h('div', { class: 'bk-doc' }, n.length > 0 && h('ul', { class: 'bk-datos' }, n.map(i => dato(e.se_sabe[i]))), !n.length && h('p', { class: 'r-nota', text: 'Todavía nada. Los datos los tiene la gente en la planta.' })); };
   const esc = id => guion.escenas.find(e => e.id === id);
 
   /* ── la pizarra del rincón de calidad ── */

@@ -132,10 +132,10 @@ export function crearLado({ exp, lib }) {
   return function lado() {
     const E = exp._datos, caja = h('div', { class: 'y-lado' }), claves = Object.keys(E), ver = h('div', { class: 'y-lado__ver' }), lista = h('ul', { class: 'y-lado__ev' });
     const g = claves.filter(c => exp.tiene(c));
-    const abre = c => { abierta = c; for (const b of lista.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.c === c)); ver.replaceChildren(...(c ? [tarjetaEvidencia({ codigo: c, ...E[c], caja: 'Yellow', n: claves.indexOf(c) + 1, total: claves.length })] : [])); };
+    const abre = c => { abierta = c; for (const b of lista.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.c === c)); ver.replaceChildren(...(c ? [tarjetaEvidencia({ codigo: c, ...E[c], caja: 'Yellow' })] : [])); };
     for (const c of g) lista.append(h('li', null, h('button', { type: 'button', 'data-c': c, onclick: () => abre(abierta === c ? null : c) }, h('b', { text: c }), pulir(E[c].titulo, { corto: true }))));
     const notas = lib.notas().slice(-12).reverse();
-    caja.append(h('h3', { text: `Evidencias, ${g.length} de ${claves.length}` }), g.length ? lista : vacio({ icono: 'expediente', titulo: 'Todavía no hay evidencias' }), ver, h('h3', { text: 'Libreta de gemba' }),
+    caja.append(h('h3', { text: 'Evidencias' }), g.length ? lista : vacio({ icono: 'expediente', titulo: 'Todavía no hay evidencias' }), ver, h('h3', { text: 'Libreta de gemba' }),
       notas.length ? h('ul', { class: 'y-lado__notas' }, notas.map(n => h('li', { data: { tipo: n.tipo } }, h('b', { text: n.punto?.nombre || 'Nota' }), n.texto))) : h('p', { class: 'y-nota', text: 'Lo que anoten en la planta aparece aquí.' }));
     abre(g.includes(abierta) ? abierta : null); return caja;
   };

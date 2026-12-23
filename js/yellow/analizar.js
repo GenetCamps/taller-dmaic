@@ -13,10 +13,10 @@ export function trabajoVentana(K) {
   const { S } = K;
   return {
     id: 'ventana', etapa: 'dm', titulo: 'Cuánto aguanta el adhesivo', sobre: 'Medir', nota: 'La espera del carrito contra la ficha técnica',
-    estado: () => { const a = S().adh || {}; return { hecho: a.resp?.a2 !== undefined, texto: !K.exp.tiene('E06') ? 'Falta la ficha' : a.resp?.a2 !== undefined ? 'Listo' : a.laminadas ? `${a.laminadas} piezas` : 'Pendiente' }; },
+    estado: () => { const a = S().adh || {}; return { hecho: a.resp?.a2 !== undefined, texto: !K.exp.tiene('E06') ? 'Les falta evidencia' : a.resp?.a2 !== undefined ? 'Listo' : a.laminadas ? `${a.laminadas} piezas` : 'Pendiente' }; },
     montar(caja) {
       const cont = h('div', { class: 'y-trab' }); caja.append(cont);
-      const f = falta(K, ['E06'], { para: 'Para saber cuánto puede esperar una pieza con adhesivo, hay que leerlo en su ficha.', quien: ['paty', 'ana'] }); if (f) { cont.append(f); return; }
+      const f = falta(K, ['E06'], { para: 'Para saber cuánto puede esperar una pieza con adhesivo, hay que leerlo en su ficha.' }); if (f) { cont.append(f); return; }
       const a = adh(S), m = a.sim ??= { T: 23, espera: 6, ext: true };
       const W = 640, H = 330, X0 = 46, X1 = W - 14, Y0 = 16, Y1 = H - 42, TA = 19, TB = 33, MA = 11;
       const X = t => X0 + (t - TA) / (TB - TA) * (X1 - X0), Y = v => Y1 - v / MA * (Y1 - Y0);

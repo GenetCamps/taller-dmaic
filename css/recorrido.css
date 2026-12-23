@@ -106,9 +106,10 @@
 .r-trab { grid-template-columns: minmax(0, 1fr); }
 .r-lectura small { display: block; margin-top: 2px; }
 :root[data-vista="mitad"] .k-muelle { gap: 4px; }
+:root[data-vista="mitad"] .k-muelle [data-id="sombras"] .k-btn__cuenta { display: none; }
 :root[data-vista="mitad"] .k-muelle .k-btn { padding: 0 .6em; }
 :root[data-vista="mitad"] .k-avisos { width: 46vw; left: 50%; }
-@media (max-width: 1500px) { :root:not([data-vista="mitad"]) .k-muelle { gap: 6px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn { padding-inline: 10px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn[data-id="maneja"] .k-btn__txt { display: none; } }
+@media (max-width: 1500px) { :root:not([data-vista="mitad"]) .k-muelle { gap: 6px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn { padding-inline: 10px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn:is([data-id="maneja"], [data-id="equipo"], [data-id="lab"]) .k-btn__txt { display: none; } }
 .r-act :is(.r-etapa, .r-mapa, .r-cerca, .r-yo), :is(.r-act, .r-habla) .k-punto[data-fijo] { visibility: hidden; }
 :root[data-vista="planta"] :is(.r-act, .r-habla) .k-vistas { opacity: 0; pointer-events: none; }
 

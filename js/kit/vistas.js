@@ -20,9 +20,13 @@ export function crearVistas(mundo, hud, { alCambiar = null, lateral = null, inic
     h('header', { class: 'k-taller__cab' }, h('div', null, sobre, tit), h('div', { class: 'k-taller__acc' }, bAtras, lateral && bLado)), h('div', { class: 'k-taller__area' }, cuerpo, lado));
   taller.inert = true; document.body.append(taller, barra);
 
+  /* La carpeta de formatos de la mesa (js/carpeta.js). La llenan ellos: el taller solo se la pone enfrente. */
+  const CARPETA = { id: 'carpeta', titulo: 'Nuestra carpeta', sobre: 'La llenan ustedes, a su ritmo', montar: caja => window.DM_CARPETA.montar(caja, { caso: document.querySelector('script[data-nivel]')?.dataset.nivel || 'yellow' }) };
+  if (window.DM_CARPETA) hud.muelle.poner({ id: 'carpeta', icono: 'carpeta', texto: 'Carpeta', primero: true, al: () => abrir(CARPETA) });
+
   function pintarLado() { if (lateral) lado.replaceChildren(lateral()); }
   function pintar() {
-    baja?.(); baja = null; bAtras.hidden = !actual; cuerpo.scrollTop = 0; cuerpo.replaceChildren(); taller.dataset.panel = 'trabajo'; bLado.setAttribute('aria-pressed', 'false');
+    baja?.(); baja = null; bAtras.hidden = !actual; cuerpo.scrollTop = 0; cuerpo.replaceChildren(); taller.dataset.panel = 'trabajo'; taller.toggleAttribute('data-carpeta', actual === CARPETA); bLado.setAttribute('aria-pressed', 'false');
     sobre.textContent = actual ? actual.sobre || '' : 'Lo que hacen aquí queda guardado'; tit.textContent = actual ? actual.titulo : titulo; pintarLado();
     if (actual) { baja = actual.montar(cuerpo, vistas) || null; return; }
     const ul = h('ul', { class: 'k-trabajos' });

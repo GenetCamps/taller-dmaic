@@ -59,7 +59,7 @@ arrancar().catch(e => { console.error(e); C.error = String(e.message || e); try 
 
 async function arrancar() {
   const D = C.D = await cargarDatos();
-  if (!D) { C.error = 'sin datos'; carga.error({ detalle: 'No se pudo leer privado/guion_green.json' }); return; }
+  if (!D) { C.error = 'sin datos'; carga.error({ sinLlave: 'Green' }); return; }
   carga.avance(.25, 'Levantando la nave');
 
   /* ───────────── nave y distribución ───────────── */
@@ -150,11 +150,8 @@ async function arrancar() {
   await ponerAvatar(cmm);
   ponerMesa();
 
-  // un punto por máquina y por lugar: botón real, entra al orden de Tab. Tocarlo hace caminar al avatar
-  const fijo = (o) => { const p = hud.punto({ rotulo: true, ...o }); p.el.dataset.fijo = ''; return p; };
-  for (const M of Object.values(C.maqs)) { M.punto = fijo({ ancla: M.u.partes.tanque, titulo: M.d.nombre, estado: C.estado.vistas?.[M.id] ? 'visto' : 'nuevo', al: () => av.visitar('maq:' + M.id) }); mundo.alClic(M.g, () => av.visitar('maq:' + M.id)); }
-  for (const L of Object.values(LUGARES)) { const a = new THREE.Object3D(); a.position.set(...L.ancla); mundo.scene.add(a); L.punto = fijo({ ancla: a, titulo: L.nombre, icono: 'instrumento', al: () => av.visitar(L.id) }); }
-  fijo({ ancla: C.pantalla, titulo: 'Llamada de Aurora', icono: 'voz', estado: C.juntados('G01').length ? 'visto' : 'importante', al: () => av.visitar('p:aurora') });
+  // nada flota sobre la nave: ni números ni nombres. Tocar una máquina o a una persona hace caminar al avatar
+  for (const M of Object.values(C.maqs)) { mundo.alClic(M.g, () => av.visitar('maq:' + M.id)); }
   for (const [id, a] of Object.entries(C.actores)) mundo.alClic(a.g, () => av.visitar('p:' + id));
   C.actores.tono?.patrullar([[xDe(5) + 1.4, 2.5], [xDe(7) + 1.4, 2.5]], { pausa: 5 });
 
@@ -261,14 +258,14 @@ async function hablar(id) {
     C.volar({ p: [x + sx * 5 + sz * .8, 2.35, z + sz * 5 - sx * .8], t: [x + sz * .75, 1.2, z - sx * .75], dur: 1.5, suelta: false }); a.verA(mundo.camera); a.gesto('saludar');
   } else C.volar({ p: [SALA.x + .35, 3.1, 10.9], t: [SALA.x + .85, 1.5, 5], dur: 1.6, suelta: false });
   const resp = h('div', { class: 'gr-resp', 'aria-live': 'polite' }, h('p', { class: 'gr-nota', text: pulir(pj.en_el_taller || pj.rol) })), lista = h('div', { class: 'gr-pregs' });
-  const llenas = new Set(); let juntos = 0;
+  let juntos = 0;
   function pinta() {
     const vis = P.filter(abiertaQ), pend = pendientesDe(id);
-    lista.replaceChildren(h('h4', { text: pend.length ? '¿Qué le preguntan?' : 'Ya les contó todo lo que tiene' }), ...vis.map(p => h('button', { type: 'button', class: 'gr-preg', data: { hecha: pend.includes(p) ? null : '' }, onclick: () => pregunta(p) }, p.t)),
+    lista.replaceChildren(h('h4', { text: '¿Qué le preguntan?' }), ...vis.map(p => h('button', { type: 'button', class: 'gr-preg', data: { hecha: pend.includes(p) ? null : '' }, onclick: () => pregunta(p) }, p.t)),
       ...(vis.length < P.length ? [h('p', { class: 'gr-nota', text: 'Tendrá más que contar cuando corran el experimento.' })] : []));
   }
   function pregunta(p) {
-    const es = Object.keys(p.h).filter(e => !ESPERA[e] || C.estado.dec[ESPERA[e]]), h1 = Object.fromEntries(es.map(e => [e, p.h[e]])), r = juntar(h1); juntos += r.nuevos; r.llenas.forEach(e => llenas.add(e));
+    const es = Object.keys(p.h).filter(e => !ESPERA[e] || C.estado.dec[ESPERA[e]]), h1 = Object.fromEntries(es.map(e => [e, p.h[e]])), r = juntar(h1); juntos += r.nuevos;
     resp.replaceChildren(h('h4', { text: p.t }), C.listaHechos(es.flatMap(e => p.h[e].map(i => C.D.esc[e].se_sabe[i])))); resp.scrollTop = 0; C.sonido?.tocar('clic', { vol: .3 });
     if (a) { a.gesto(r.nuevos ? 'explicar' : 'asentir'); a.hablar(2.6); } if (r.nuevos) C.evento('entrevista', `Le preguntaron a ${pulir(pj.nombre)}: ${p.t}`, 'preg:' + p.id); pinta(); C.vistas.pintarLado();
   }
@@ -277,9 +274,7 @@ async function hablar(id) {
   const tecla = ev => { if (ev.key === 'Escape' && !document.querySelector('.k-capa--modal > *')) { ev.preventDefault(); ev.stopImmediatePropagation(); fin(); } }; document.documentElement.addEventListener('keydown', tecla, true); requestAnimationFrame(() => lista.querySelector('button')?.focus({ preventScroll: true }));
   function fin() {
     if (!hablando) return; document.documentElement.removeEventListener('keydown', tecla, true); panel.cerrar(); if (a) { a.verA(null); a.atender(false); a.gesto('asentir'); } hablando = null; document.body.classList.remove('r-habla'); mundo.lienzo.focus({ preventScroll: true }); C.volver();
-    const e = [...llenas].map(k => C.D.esc[k])[0];
-    if (e) hud.aviso({ titulo: `Ya tienen todo lo de «${e.titulo}»`, texto: 'Pueden decidir en la mesa de trabajo.', tono: 'ok', dur: 9000, accion: { texto: 'Abrir la hoja', al: () => C.vistas.abrir(C.T[e.id]) } });
-    else if (juntos && C.vistas.vista !== 'planta') C.vistas.pintar();
+    if (juntos && C.vistas.vista !== 'planta') C.vistas.pintar();
   }
   C.charla = { fin, pregunta: k => pregunta(P[k]), P };
 }
@@ -303,10 +298,10 @@ function ponerMesa() {
   R.lista({ etapas: ETAPAS, etapa: C.escena.sello, pendientes, alEtapa: id => { if (C.escena.sello !== id) ponerEscena(D.escenas.find(e => e.sello === id)); }, pie: [{ texto: 'Los siete sellos', al: () => hud.sellos.abrir() }] });
 }
 function pendientes() {
-  const D = C.D, vis = Object.keys(C.estado.vistas || {}).length, n = Object.keys(C.maqs).length, l = [];
+  const D = C.D, vis = Object.keys(C.estado.vistas || {}).length, l = [];
   for (const e of D.escenas) {
     if (e.id === 'G01') l.push({ etapa: 'llamada', titulo: 'Contestar la llamada', nota: 'Aurora está en la pantalla de la sala', hecho: !pendientesDe('aurora').length, al: () => C.irCon('aurora') });
-    if (e.id === 'G03') l.push({ etapa: 'gemba', titulo: 'Visitar las máquinas', nota: `${vis} de ${n}, mínimo 3`, hecho: vis >= 3, al: abrirMaquinas });
+    if (e.id === 'G03') l.push({ etapa: 'gemba', titulo: 'Visitar las máquinas', nota: 'Compárenlas entre sí', hecho: vis >= 3, al: abrirMaquinas });
     const s = C.T[e.id].estado(); l.push({ etapa: e.sello, titulo: e.titulo, nota: s.texto, hecho: s.hecho, al: () => C.vistas.abrir(C.T[e.id]) });
   }
   const k = C.T.CAMINO.estado(); l.push({ etapa: 'cierre', titulo: C.T.CAMINO.titulo, nota: k.texto, hecho: k.hecho, al: () => C.vistas.abrir(C.T.CAMINO) });
@@ -314,7 +309,7 @@ function pendientes() {
 }
 function ponerEscena(e) { C.escena = e; C.estado.i = C.D.escenas.indexOf(e); guardar(); try { REG()?.etapa?.(e.sello); } catch (x) { /* opcional */ } R.abrirEtapa(e.sello); mision(); }
 C.ponerEscena = ponerEscena;
-function mision() { const E = ETAPAS.find(x => x.id === C.escena.sello); C.barra.mision({ sobre: `Etapa ${ETAPAS.indexOf(E) + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision, hecho: hechas().length, total: C.D.escenas.length }); }
+function mision() { const E = ETAPAS.find(x => x.id === C.escena.sello); C.barra.mision({ sobre: `Etapa ${ETAPAS.indexOf(E) + 1} de 7, ${E.n.toLowerCase()}`, texto: E.mision }); }
 C.pintar = () => { R?.pintar(); mision(); C.vistas?.pintarLado(); };
 
 const idPiloto = D => String(D.exp?.maquina || '').replace(/[-\s]/g, '').toUpperCase();
@@ -413,7 +408,7 @@ C.hablarBeto = hablarBeto;
 /* ───────────── el elenco: rol real, nombre ficticio ───────────── */
 function abrirEquipo() {
   const D = C.D, nodo = h('div', null, D.guion.elenco.filter(p => p.id !== 'mesa').map(p => h('div', { class: 'gr-med' }, h('b', { text: pulir(p.nombre) }), h('span', { text: pulir(p.rol) }), h('span', { text: pulir(p.en_el_taller || '') }),
-    C.actores[p.id] ? h('div', null, h('button', { type: 'button', class: 'k-btn k-btn--chico', text: 'Caminar con ' + pulir(p.nombre), onclick: () => { caj.cerrar(); C.irCon(p.id); } }), C.fuentes.P[p.id] && h('small', { text: pendientesDe(p.id).length ? `Le faltan ${pendientesDe(p.id).length} por preguntar` : 'Ya les contó todo' })) : null)),
+    C.actores[p.id] ? h('div', null, h('button', { type: 'button', class: 'k-btn k-btn--chico', text: 'Caminar con ' + pulir(p.nombre), onclick: () => { caj.cerrar(); C.irCon(p.id); } })) : null)),
     h('p', { class: 'gr-nota', text: 'Los puestos son los del proyecto. Los nombres son inventados para el curso.' }));
   const caj = hud.detalle({ lado: 'izq', alto: 'lleno', sobre: 'Quién es quién en el taller', titulo: 'Equipo', nodo });
 }
@@ -424,7 +419,7 @@ function activar(id, { silencio = false } = {}) {
   const M = C.maqs[id]; if (!M) return null;
   if (C.activa && C.activa !== id) { const ant = C.maqs[C.activa]; if (ant.u.enRayosX()) ant.u.rayosX(false); ant.u.mapaCalor.visible = false; }
   C.activa = id;
-  if (!silencio) { M.punto?.estado('visto'); C.avance('vistas', { ...(C.estado.vistas || {}), [id]: true }); }
+  if (!silencio) { C.avance('vistas', { ...(C.estado.vistas || {}), [id]: true }); }
   return M;
 }
 C.activar = activar;
@@ -462,7 +457,7 @@ C.irMaquina = irMaquina;
 function abrirMaquinas() {
   const lista = Object.values(C.maqs);
   const nodo = h('div', null, h('p', { class: 'gr-nota', style: { marginTop: 0 }, text: pulir(C.D.guion.maquinas.cuantas_son?.mientras || '') }),
-    h('ol', { class: 'gr-ruta' }, lista.map(M => h('li', null, h('button', { type: 'button', 'aria-current': C.activa === M.id ? 'true' : null, onclick: () => { caj.cerrar(); if (C.vistas.vista === 'mesa') C.vistas.poner('mitad'); av.visitar('maq:' + M.id); } }, h('b', { text: M.d.nombre.replace(/^TF-?/, '') }), h('span', { text: 'Termoformadora ' + M.d.nombre }), h('small', { text: C.estado.vistas?.[M.id] ? 'visitada' : (M.d.enEstudio ? 'en el estudio' : 'fuera del estudio') }))))),
+    h('ol', { class: 'gr-ruta' }, lista.map(M => h('li', null, h('button', { type: 'button', 'aria-current': C.activa === M.id ? 'true' : null, onclick: () => { caj.cerrar(); if (C.vistas.vista === 'mesa') C.vistas.poner('mitad'); av.visitar('maq:' + M.id); } }, h('b', { text: M.d.nombre.replace(/^TF-?/, '') }), h('span', { text: 'Termoformadora ' + M.d.nombre }), h('small', { text: M.d.enEstudio ? 'en el estudio' : 'fuera del estudio' }))))),
     h('p', { class: 'gr-nota', text: 'Visítenlas y comparen: cuál pierde más dinero, cuál trabaja más fría, cuál se mueve más. La ficha de cada una sale al llegar.' }));
   const caj = hud.detalle({ lado: 'izq', alto: 'lleno', sobre: 'Gemba', titulo: 'Las termoformadoras', nodo, acciones: [{ texto: 'Ver toda la nave', al: () => { caj.cerrar(); irZona(ZONAS_MAPA.at(-1)); } }, { texto: 'Comparar las máquinas', tipo: 'prim', al: () => { caj.cerrar(); modulo('gemba').then(m => m.comparar(C)); } }] });
 }
