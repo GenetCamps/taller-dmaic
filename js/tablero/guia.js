@@ -10,10 +10,10 @@
   /* ---------- De dónde sale la guía ---------- */
   function guia(caso) {
     var g = (window.DM_GUIA && window.DM_GUIA[caso]) || extra[caso] || null;
-    if (!g && !pedidas[caso] && caso !== "yellow") {
+    if (!g && !pedidas[caso] && caso !== "yellow" && window.DM_SYNC.puedePrivado()) {
       pedidas[caso] = 1;
       try {
-        fetch("privado/guion_" + caso + ".json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.guia && j.guia.etapas) { extra[caso] = j.guia; D.T.html = {}; D.pintar(); } }).catch(function () {});
+        window.DM_SYNC.leerPrivado("guion_" + caso + ".json").then(function (j) { if (j && j.guia && j.guia.etapas) { extra[caso] = j.guia; D.T.html = {}; D.pintar(); } }).catch(function () {});
       } catch (e) {}
     }
     return g && Array.isArray(g.etapas) ? g : null;

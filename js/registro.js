@@ -435,7 +435,7 @@
     if (window.DM_SYNC) return listo();
     var hay = /^#s=/.test(location.hash || ""); try { hay = hay || !!sessionStorage.getItem("dm_sesion_v1") || !!sessionStorage.getItem("dm_llave_v1"); } catch (e) {}
     if (!hay || trayendo) return; trayendo = true; /* una sola vez: otra copia de sync.js borraría la sesión ya abierta */
-    var sc = document.createElement("script"); sc.src = miScript.replace(/registro\.js(\?.*)?$/, "sync.js?v=21"); sc.onload = listo; sc.onerror = function () { trayendo = false; }; document.head.appendChild(sc);
+    var sc = document.createElement("script"); sc.src = miScript.replace(/registro\.js(\?.*)?$/, "sync.js?v=22"); sc.onload = listo; sc.onerror = function () { trayendo = false; }; document.head.appendChild(sc);
   }
   /* Modo local: el tablero vive en otra pestaña del mismo navegador. Al cambiar su archivo se revisa de inmediato. */
   window.addEventListener("storage", function (e) {

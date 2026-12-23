@@ -75,6 +75,7 @@
   D.accion("llave", function (b) {
     var c = (b && b.getAttribute("data-nivel")) || "green";
     function listo(h) {
+      T.html = {}; D.pintar(); /* con llave ya se pueden leer la guía y la clave de Green y Black */
       $("#hj-llave", h).innerHTML = "<p>Llave aceptada. Puedes entrar a los dos mientras no cierres esta ventana.</p><div class=\"acciones\">" + ["green", "black"].sort(function (x) { return x === c ? -1 : 1; }).map(function (x, i) { return '<a class="bt' + (i ? "" : " prim") + '" href="' + x + '.html?fac" target="_blank" rel="opener">Entrar a ' + NIV[x] + "</a>"; }).join("") + "</div>"; $("a", $("#hj-llave", h)).focus(); D.pintar();
     }
     D.abrirHoja({ clase: "centro", titulo: "Abrir Green y Black", html: D.cabHoja("Abrir Green y Black", "Llevan datos reales de proyectos, por eso piden llave") +

@@ -13,7 +13,7 @@
   function de(id) { return lista().filter(function (x) { return x.id === id; })[0] || null; }
   function llano(t) { return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function traerCaso() {
-    if (!pedido) pedido = fetch("privado/guia_herramientas.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    if (!pedido) pedido = window.DM_SYNC.leerPrivado("guia_herramientas.json")
       .then(function (j) { CASO = (j && j.fichas) || null; if (!CASO) pedido = null; return CASO; });
     return pedido;
   }

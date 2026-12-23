@@ -238,6 +238,14 @@
     if (!t) return Promise.resolve(null);
     return pedirCaso(ruta, t, g ? S.r : "").then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; });
   }
+  /* Un archivo de privado/ ya leído como JSON: con llave, del repositorio privado; en esta computadora, de la carpeta. En internet sin llave no hay nada que pedir. */
+  var enLinea = /(^|\.)github\.io$/.test(location.hostname);
+  function puedePrivado() { return !enLinea || !!((S && S.m !== "local" && S.t) || suelta()); }
+  function leerPrivado(nombre) {
+    if (!puedePrivado()) return Promise.resolve(null);
+    return leerCaso("privado/" + nombre).then(function (t) { return t || leerCaso("casos/termoformado-p1/" + nombre); /* ahí viven las preguntas del pictograma y del desgaste */ }).then(function (t) { return t || enLinea ? t : fetch("privado/" + nombre, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }); })
+      .then(function (t) { return t ? JSON.parse(t) : null; }).catch(function () { return null; });
+  }
   /* La llave sin sesión: para que el facilitador vea Green y Black antes del taller. Vive en esta ventana y se borra al cerrarla. */
   var REPO = "GenetCamps/taller-dmaic-datos", CLAVE_LL = "dm_llave_v1";
   function suelta() { try { return sessionStorage.getItem(CLAVE_LL) || ""; } catch (e) { return ""; } }
@@ -254,6 +262,6 @@
 
   window.DM_SYNC = { hayLlave: function () { return !!suelta(); }, probarLlave: probarLlave, iniciarDesdeEnlace: iniciarDesdeEnlace, configurar: configurar, desconectar: desconectar, enlace: enlace, conectarApp: conectarApp,
     cambio: cambio, enviarYa: enviar, iniciarAdmin: iniciarAdmin, detenerAdmin: detenerAdmin, entregar: entregar, estado: estadoPublico,
-    alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, slug: slug, sesion: function () { return S; },
+    alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, leerPrivado: leerPrivado, puedePrivado: puedePrivado, slug: slug, sesion: function () { return S; },
     revisar: revisarEntregas, refrescar: refrescar, leerArchivo: leerArchivo, editarArchivo: editarArchivo, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };
 })();

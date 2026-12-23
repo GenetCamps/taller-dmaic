@@ -98,7 +98,7 @@
   var PREG = { tf: ["tf_config", "q"], pic: ["pictograma", "preguntas"], des: ["desgaste", "preguntas"], doe: ["config", "q"], ak: ["ak_config", "q"] };
   function traer(n) {
     if (clave[n] !== undefined) return clave[n];
-    if (!pedida[n]) { pedida[n] = 1; fetch("privado/" + n + ".json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) { clave[n] = j; T.html = {}; D.pintar(); }); }
+    if (!pedida[n] && window.DM_SYNC.puedePrivado()) { pedida[n] = 1; window.DM_SYNC.leerPrivado(n + ".json").then(function (j) { clave[n] = j; T.html = {}; D.pintar(); }); }
     return null;
   }
   function quita(t) { return limpio(String(t == null ? "" : t).replace(/<[^>]+>/g, "")); }
