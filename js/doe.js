@@ -215,7 +215,7 @@
   function vCtx() {
     return '<div class="doe-ctx">' + (CFG ? CFG.ctx_html : "") +
       '<table class="t"><thead><tr><th>Factor</th><th>Nivel bajo</th><th>Nivel alto</th></tr></thead><tbody>' + FAC.map(function (f) { return "<tr><th>" + f.nom + "</th><td>" + f.lo + " " + f.u + "</td><td>" + f.hi + " " + f.u + "</td></tr>"; }).join("") + "</tbody></table>" +
-      '<p class="ayuda">Es una simulación del curso calibrada con datos reales de Daimay. Donde el proyecto no tiene un dato (por ejemplo, el resultado de una corrida de confirmación), el simulador usa un valor supuesto y lo dice.</p>' +
+      '<p class="ayuda">Es una simulación del curso calibrada con datos reales de la planta. Donde el proyecto no tiene un dato (por ejemplo, el resultado de una corrida de confirmación), el simulador usa un valor supuesto y lo dice.</p>' +
       (modo === "gb" ? "<p><b>Tu reto (Green Belt):</b> interpretar las 16 corridas que ya se hicieron, decidir qué factores importan y qué combinación probar.</p>" : "<p><b>Tu reto (Black Belt):</b> diseñar el experimento con un presupuesto de tiempo, correrlo y analizarlo. Cuidado con la temperatura: cada cambio exige esperar a que estabilice.</p>") + "</div>";
   }
   function vDis() {
@@ -310,7 +310,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "doe"; el.className = "doe"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Laboratorio de DOE");
-    el.innerHTML = '<header class="doe-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Laboratorio de DOE</b><span class="doe-modo"></span><div class="v-acc"><button class="btn chico" data-a="modo">Cambiar de nivel</button><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
+    el.innerHTML = '<header class="doe-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Laboratorio de DOE</b><span class="doe-modo"></span><div class="v-acc"><button class="btn chico" data-a="modo">Cambiar de nivel</button><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
       '<nav class="doe-tabs" aria-label="Pasos"></nav><div class="doe-cuerpo"></div>';
     document.body.appendChild(el);
     $('[data-a="x"]').onclick = cerrar; $('[data-a="modo"]').onclick = elegir;

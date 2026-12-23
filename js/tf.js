@@ -153,7 +153,7 @@
     if (excl) { base = R.filter(function (r, i) { return !(M[i] === "R1"); }); L = limites(base); M = nelson(base, L); }
     var x = base.map(function (r) { return r.x; }), pts = []; base.forEach(function (r) { r.p.forEach(function (q) { pts.push(q); }); });
     var m = media(pts), sd = desv(pts), lsl = CFG.lsl_jalon, ppk = (m - lsl) / (3 * sd), nf = Object.keys(M).length, mrs = [0].concat(L.mr);
-    var ex = { "lh31": "TF-31 · CRV LH", "rh25": "TF-25 · CRV RH", "hrv": "HRV LH" };
+    var ex = { "lh31": "TF-31, modelo A izquierdo", "rh25": "TF-25, modelo A derecho", "hrv": "Modelo B izquierdo" };
     h += '<div class="doe-opc">' + Object.keys(JARCH).map(function (k) { return '<label class="chk"><input type="radio" name="t-j" value="' + k + '"' + (selJ === k ? " checked" : "") + "> " + ex[k] + "</label>"; }).join("") + '<label class="chk"><input type="checkbox" id="t-ex"' + (excl ? " checked" : "") + "> Recalcular límites sin los puntos fuera</label></div>";
     h += svgSerie(x, [[L.ucl, ROJO, "6 5"], [L.c, TINTA], [L.lcl, ROJO, "6 5"]], M, "Individuales (promedio de 3 puntos por captura)", { lo: [L.lcl], hi: [L.ucl] });
     h += svgSerie(mrs, [[L.mrucl, ROJO, "6 5"], [L.mrb, TINTA]], {}, "Rango móvil", { lo: [0], hi: [L.mrucl] }, true);
@@ -191,7 +191,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "tf"; el.className = "doe"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Caso termoformado");
-    el.innerHTML = '<header class="doe-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Caso termoformado</b><span class="doe-modo">Datos del caso</span><div class="v-acc"><button class="btn chico" data-a="hub">Menú del caso</button><button class="btn chico" data-a="x">Cerrar</button></div></header><nav class="doe-tabs" aria-label="Pasos"></nav><div class="doe-cuerpo"></div>';
+    el.innerHTML = '<header class="doe-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Caso termoformado</b><span class="doe-modo">Datos del caso</span><div class="v-acc"><button class="btn chico" data-a="hub">Menú del caso</button><button class="btn chico" data-a="x">Cerrar</button></div></header><nav class="doe-tabs" aria-label="Pasos"></nav><div class="doe-cuerpo"></div>';
     document.body.appendChild(el);
     $('[data-a="x"]').onclick = cerrar; $('[data-a="hub"]').onclick = hub;
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && el.classList.contains("abierto")) cerrar(); });
@@ -203,7 +203,7 @@
   }
   function hub() {
     construir(); el.classList.add("abierto"); document.body.classList.add("con-doe"); $(".doe-tabs").innerHTML = ""; $(".doe-modo").textContent = "Menú";
-    $(".doe-cuerpo").innerHTML = '<div class="doe-elegir"><h2>La visera que suena</h2><p>Caso de termoformado con datos internos de Daimay. Recorre las herramientas en el orden del método.</p>' +
+    $(".doe-cuerpo").innerHTML = '<div class="doe-elegir"><h2>La visera que suena</h2><p>Caso de termoformado con datos de planta. Recorre las herramientas en el orden del método.</p>' +
       '<button class="doe-card" data-h="par"><b>Pareto y mapa térmico</b><span>Define y Measure: dónde se pierde el dinero, dónde está frío o caliente el herramental, la asociación y la capacidad.</span></button>' +
       '<button class="doe-card" data-h="pic"><b>Pictograma de defectos</b><span>Predigan dónde fallan las viseras y compárenlo con la realidad por cuadrante.</span></button>' +
       '<button class="doe-card" data-h="doe"><b>Laboratorio de DOE</b><span>Analyze e Improve: analiza el experimento (Green Belt) o diséñalo y córrelo (Black Belt).</span></button>' +

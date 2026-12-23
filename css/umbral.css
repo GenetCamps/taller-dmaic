@@ -1,0 +1,56 @@
+/* La cortina de acero que separa el portal de la planta (js/kit/umbral.js). Todo en vw y vh: el portal y las plantas usan
+   distinto tamaño de letra base, y aquí tienen que verse idénticas. */
+.um { --um-c: #E3AE0E; --um-c2: #B98A06; --um-t: 1000ms; --um-x: #1B2028; position: fixed; inset: 0; z-index: 95; overflow: hidden; pointer-events: auto; font-family: var(--disp); color: var(--um-x); }
+.um[data-nivel="green"] { --um-c: #267C52; --um-c2: #185338; --um-x: #FFFFFF; }
+.um[data-nivel="black"] { --um-c: #2A2F37; --um-c2: #14181D; --um-x: #FFFFFF; }
+.um[data-k="sube"] { pointer-events: none; }
+.um__cortina { position: absolute; inset: 0; will-change: transform; }
+.um__cortina::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 7vh; background: linear-gradient(rgba(8, 12, 18, .5), transparent); }
+.um__hoja { position: absolute; inset: -12vh 0 5.2vh 0; overflow: hidden; background: linear-gradient(var(--um-c), var(--um-c2)); }
+/* las lamas van encima del rótulo: por eso se ve pintado sobre la lámina */
+.um__lamas { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .30) 0, rgba(255, 255, 255, .13) .5vh, rgba(255, 255, 255, .02) 1.9vh, rgba(8, 12, 18, .10) 3.7vh, rgba(8, 12, 18, .30) 4.7vh, rgba(8, 12, 18, .58) 5.05vh, rgba(8, 12, 18, .58) 5.2vh); }
+.um__rot { position: absolute; left: 7vw; right: 7vw; top: calc(12vh + 27vh); display: grid; gap: 1.6vh; }
+.um__rot b { font: 700 min(13.4vw, 33vh)/.86 var(--disp); letter-spacing: -.02em; white-space: nowrap; }
+.um__rot span { font: 600 min(3vw, 5.6vh)/1.1 var(--disp); }
+.um__marca { position: absolute; left: 7vw; bottom: 7vh; display: flex; align-items: center; gap: 1vw; font: 600 max(14px, 2.6vh)/1 var(--disp); }
+.um__marca img { width: max(20px, 4.2vh); height: max(20px, 4.2vh); }
+.um__barra { position: absolute; left: 0; right: 0; bottom: 0; height: 5.2vh; background: linear-gradient(#7A838D, #4A525C 22%, #2D333B 78%, #14181D); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+.um__barra::before { content: ""; position: absolute; inset: 1.1vh 0 2.1vh 0; background: repeating-linear-gradient(-55deg, #F3C318 0 2.6vh, #1B2028 2.6vh 5.2vh); opacity: .92; }
+.um__barra::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .9vh; background: #0B0E12; }
+.um__barra i { position: absolute; left: 50%; top: -1.5vh; width: 17vh; height: 2.4vh; margin-left: -8.5vh; border-radius: .5vh; background: linear-gradient(#C3CAD1, #6E7781); box-shadow: 0 .5vh .8vh rgba(8, 12, 18, .5), inset 0 -.5vh .5vh rgba(8, 12, 18, .35); }
+/* luz fija del andén: no viaja con la cortina */
+.um__luz { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70vw 85vh at 32% 24%, rgba(255, 255, 255, .20), transparent 70%), linear-gradient(to right, rgba(8, 12, 18, .42), transparent 12%, transparent 84%, rgba(8, 12, 18, .5)), linear-gradient(rgba(8, 12, 18, .34), transparent 16%, transparent 72%, rgba(8, 12, 18, .3)); }
+.um__riel { position: absolute; left: 0; top: 0; bottom: 0; width: 2.2vw; background: linear-gradient(to right, #20262E, #6E7781 42%, #3A424C 60%, #12161B); box-shadow: 0 0 2vh rgba(8, 12, 18, .6); }
+.um__riel--d { left: auto; right: 0; transform: scaleX(-1); }
+.um__caja { position: absolute; left: 0; right: 0; top: 0; height: 5.4vh; background: linear-gradient(#59616D, #343B45 55%, #1B2028); box-shadow: 0 .8vh 2vh rgba(8, 12, 18, .5); }
+.um__avance { position: absolute; right: 7vw; bottom: 11.4vh; width: min(26vw, 320px); min-width: 200px; display: grid; gap: 8px; color: var(--um-x); font: 600 max(14px, 2vh)/1.2 var(--disp); text-align: right; }
+.um__avance[hidden] { display: none; }
+.um__avance i { height: 4px; background: linear-gradient(currentColor, currentColor) no-repeat left / calc(var(--p, 0) * 100%) 100%, color-mix(in srgb, currentColor 26%, transparent); transition: background-size 300ms var(--ease); }
+.um[data-k="sube"] .um__avance, .um[data-k="baja"] .um__avance { opacity: 0; }
+
+/* La pantalla de carga de la planta queda detrás: mientras la cortina está abajo, el avance se lee en la cortina. */
+html[data-umbral] .k-carga { visibility: hidden; }
+
+.um[data-k="baja"] .um__cortina { transform: translateY(-104%); }
+.um[data-k="baja"] .um__luz { opacity: 0; } .um[data-k="baja"] .um__caja { transform: translateY(-100%); } .um[data-k="baja"] .um__riel { translate: -100% 0; } .um[data-k="baja"] .um__riel--d { translate: 100% 0; }
+.um[data-va] .um__cortina { animation: um-baja var(--um-t) linear both; }
+.um[data-va] .um__luz { animation: um-luz var(--um-t) var(--ease) both; }
+.um[data-va] .um__caja { animation: um-caja var(--um-t) both; } .um[data-va] .um__riel { animation: um-riel calc(var(--um-t) * .4) var(--ease) both; }
+.um[data-k="sube"] .um__cortina { animation: um-sube var(--um-t) both; }
+.um[data-k="sube"] .um__luz { animation: um-luz calc(var(--um-t) * .5) var(--ease) reverse both; }
+.um[data-k="sube"] .um__caja { transform: translateY(-110%); transition: transform calc(var(--um-t) * .34) var(--ease-io) calc(var(--um-t) * .66); }
+.um[data-k="sube"] .um__riel { translate: -110% 0; transition: translate calc(var(--um-t) * .34) var(--ease-io) calc(var(--um-t) * .6); } .um[data-k="sube"] .um__riel--d { translate: 110% 0; }
+/* baja con su peso, pega en el piso y asienta */
+@keyframes um-baja { 0% { transform: translateY(-104%); animation-timing-function: cubic-bezier(.5, 0, .9, .62); } 80% { transform: translateY(0); animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 87% { transform: translateY(-1.5%); animation-timing-function: cubic-bezier(.6, 0, .9, .6); } 94% { transform: translateY(0); } 97% { transform: translateY(-.3%); } 100% { transform: translateY(0); } }
+@keyframes um-sube { 0% { transform: translateY(0); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 14% { transform: translateY(-2.6%); animation-timing-function: linear; } 20% { transform: translateY(-2.8%); animation-timing-function: cubic-bezier(.5, .02, .5, 1); } 100% { transform: translateY(-106%); } }
+@keyframes um-luz { from { opacity: 0; } to { opacity: 1; } }
+@keyframes um-riel { from { translate: var(--um-dx, -100%) 0; } to { translate: 0 0; } } .um__riel--d { --um-dx: 100%; }
+@keyframes um-caja { 0% { transform: translateY(-100%); } 26% { transform: translateY(0); } 79% { transform: translateY(0); } 82% { transform: translateY(.6vh); } 88% { transform: translateY(-.2vh); } 100% { transform: translateY(0); } }
+
+.um-falla { position: fixed; inset: 0; z-index: 70; display: grid; align-content: center; justify-items: start; gap: 14px; padding: 7vw; background: #14191F; color: #fff; font: 18px/1.45 var(--txt); } .um-falla b { font: 700 clamp(30px, 4vw, 56px)/1.05 var(--disp); } .um-falla p { display: flex; flex-wrap: wrap; gap: 12px; max-width: 60ch; margin: 0; }
+.um-falla :is(button, a) { padding: 13px 22px; border: 1.5px solid #fff; border-radius: 4px; background: #fff; color: #1F2630; font: 600 17px/1.1 var(--disp); text-decoration: none; cursor: pointer; } .um-falla a { background: none; color: #fff; } .um-falla :focus-visible { outline: 3px solid #F3C318; outline-offset: 3px; }
+
+/* Movimiento reducido: aparece y se va, sin recorrido. */
+.um[data-quieto] * { animation: none !important; transition: none !important; } .um[data-quieto] .um__cortina, .um[data-quieto] .um__caja { transform: none !important; } .um[data-quieto] .um__riel { translate: none !important; } .um[data-quieto] .um__luz { opacity: 1 !important; }
+.um[data-quieto][data-k="baja"], .um[data-quieto][data-k="sube"] { opacity: 0; transition: opacity 150ms; } .um[data-quieto][data-va] { opacity: 1; }
+@media print { .um { display: none; } }

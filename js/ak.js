@@ -483,7 +483,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "ak"; el.className = "doe ak-root"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Advanced Kaizen · Black Belt");
-    el.innerHTML = '<header class="doe-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Advanced Kaizen</b><span class="doe-modo">Black Belt</span><span class="ak-pregunta"></span><div class="v-acc"><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
+    el.innerHTML = '<header class="doe-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Advanced Kaizen</b><span class="doe-modo">Black Belt</span><span class="ak-pregunta"></span><div class="v-acc"><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
       '<nav class="doe-tabs ak-steps" aria-label="Pasos del método"></nav><div class="doe-cuerpo ak-cuerpo"></div>';
     document.body.appendChild(el);
     $('[data-a="x"]').onclick = cerrar;

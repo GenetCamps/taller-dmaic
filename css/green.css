@@ -1,0 +1,130 @@
+/* Caso Green. Solo lo propio de esta página (prefijo gr-). Colores y medidas salen de css/tokens.css. */
+#escena { position: fixed; inset: 0; height: 100%; display: block; z-index: var(--z-escena); outline: none; }
+.gr-sin { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; background: var(--noche); color: var(--vidrio-txt); font: var(--t2)/1.3 var(--txt); }
+
+/* botón del registro: discreto, abajo a la derecha */
+.gr-reg { position: fixed; right: var(--e4); bottom: var(--e4); z-index: var(--z-hud); min-height: 38px; padding: 0 var(--e3); border: 1.5px solid var(--vidrio-borde); border-radius: var(--r); background: var(--vidrio-f); color: var(--vidrio-txt); font: 600 var(--t-1)/1 var(--disp); cursor: pointer; display: inline-flex; align-items: center; gap: var(--e2); transition: border-color var(--rapido) var(--ease), transform var(--rapido) var(--ease); }
+.gr-reg span { color: var(--vidrio-txt-s); font-variant-numeric: tabular-nums; }
+.gr-reg:hover { border-color: var(--amarillo); }
+.gr-reg:active { transform: translateY(1px); }
+.gr-reg:focus-visible, .gr :is(button, [tabindex="0"]):focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.k-hud[data-modo="cine"] ~ .gr-reg, body.gr-cine .gr-reg { opacity: 0; pointer-events: none; }
+
+/* listas de hechos con su origen */
+.gr-hechos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e3); }
+.gr-hechos li { display: grid; grid-template-columns: auto 1fr; gap: var(--e2) var(--e3); align-items: start; line-height: 1.38; font-size: var(--t0); }
+.gr-hechos li > p { margin: 0; }
+.gr-origen { font: 600 var(--t-1)/1 var(--disp); padding: .36em .55em .3em; border-radius: var(--r-s); min-width: 5.6em; text-align: center; margin-top: .1em; }
+.gr-origen[data-o="real"] { background: var(--tinta); color: var(--papel); }
+.gr-origen[data-o="pendiente"] { background: var(--amarillo); color: var(--tinta); }
+.gr-origen[data-o="supuesto"] { background: var(--concreto-o); color: var(--tinta); }
+.gr-sub { margin: var(--e5) 0 var(--e2); font: 600 var(--t1)/1.2 var(--disp); color: var(--rojo); }
+.gr-sub:first-child { margin-top: 0; }
+.gr-nota { margin: var(--e3) 0 0; color: var(--tinta-s); font-size: var(--t-1); line-height: 1.4; }
+.k-vidrio .gr-nota, .k-panel .gr-nota { color: var(--vidrio-txt-s); }
+
+/* ficha de una medición del guion */
+.gr-med { border-left: var(--filo) solid var(--rojo); padding: var(--e1) 0 var(--e1) var(--e3); margin: 0 0 var(--e3); display: grid; gap: 2px; font-size: var(--t0); line-height: 1.35; }
+.gr-med b { font: 600 var(--t1)/1.2 var(--disp); }
+.gr-med span { color: var(--tinta-s); }
+.gr-med em { font-style: normal; color: var(--amarillo-o); font-size: var(--t-1); }
+
+/* tabla compacta de datos de máquina sobre vidrio */
+.gr-datos { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(11em); gap: 3px var(--e4); margin: 0; font-size: var(--t-1); line-height: 1.3; }
+.gr-datos dt { color: var(--vidrio-txt-s); }
+.gr-datos dd { margin: 0; text-align: right; font: 600 var(--t0)/1.2 var(--disp); font-variant-numeric: tabular-nums; }
+.gr-datos dd[data-t="mal"] { color: var(--k-rojo-c, var(--rojo-c)); }
+.gr-datos dd[data-t="pend"] { color: var(--amarillo); font-weight: 400; }
+
+/* lista de escenas y de máquinas */
+.gr-ruta { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e1); }
+.gr-ruta button { width: 100%; display: grid; grid-template-columns: 2.4em 1fr auto; gap: var(--e3); align-items: center; text-align: left; min-height: 46px; padding: var(--e2) var(--e3); border: 1.5px solid var(--concreto-o); border-radius: var(--r-s); background: var(--papel); color: var(--tinta); font: var(--t0)/1.25 var(--txt); cursor: pointer; transition: background var(--rapido) var(--ease), border-color var(--rapido) var(--ease); }
+.gr-ruta button:hover { background: var(--concreto); }
+.gr-ruta button[aria-current="true"] { border-color: var(--tinta); box-shadow: inset var(--filo) 0 0 var(--rojo); }
+.gr-ruta b { font: 600 var(--t2)/1 var(--disp); color: var(--tinta-s); font-variant-numeric: tabular-nums; }
+.gr-ruta small { font: 600 var(--t-1)/1 var(--disp); color: var(--tinta-s); }
+.gr-ruta button[data-hecha] b { color: var(--verde); }
+.gr-ruta button[data-hecha] small::after { content: " hecha"; color: var(--verde-o); }
+
+/* tira de zonas para predecir */
+.gr-zonas { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e1); margin-top: var(--e2); }
+.gr-zonas button { min-height: 42px; border: 1.5px solid var(--vidrio-borde); border-radius: var(--r-s); background: transparent; color: var(--vidrio-txt); font: 600 var(--t1)/1 var(--disp); cursor: pointer; transition: background var(--rapido) var(--ease), transform var(--rapido) var(--ease); }
+.gr-zonas button:hover { border-color: var(--amarillo); }
+.gr-zonas button[aria-pressed="true"] { background: var(--amarillo); border-color: var(--amarillo); color: var(--tinta); }
+.gr-zonas button[data-hecha] { box-shadow: inset 0 -4px 0 var(--verde); }
+.gr-zonas button:active { transform: scale(.97); }
+
+/* caja de instrumentos */
+.gr-caja { display: grid; gap: var(--e2); }
+.gr-caja > div { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.gr-ins { margin-top: var(--e2); }
+
+/* instrumentos propios: máquina de coordenadas y medidor de amperaje */
+.gr-instr { display: grid; gap: var(--e2); padding: var(--e3); border-radius: var(--r); background: var(--vidrio-f); border: 1px solid var(--vidrio-borde); color: var(--vidrio-txt); min-width: 230px; }
+.gr-instr[data-tema="papel"] { background: var(--papel); color: var(--tinta); border-color: var(--concreto-o); }
+.gr-instr h4 { margin: 0; font: 600 var(--t0)/1.2 var(--disp); }
+.gr-instr svg { width: 100%; height: auto; display: block; }
+.gr-instr .gr-lcd { display: flex; align-items: baseline; justify-content: flex-end; gap: .3em; padding: var(--e2) var(--e3); border-radius: var(--r-s); background: var(--noche); color: var(--papel); }
+.gr-instr .gr-lcd small { font: 600 var(--t0)/1 var(--disp); color: var(--vidrio-txt-s); }
+.gr-instr .gr-lcd[data-t="pend"] b { color: var(--amarillo); font-size: var(--t2); }
+.gr-instr p { margin: 0; font-size: var(--t-1); line-height: 1.35; color: var(--vidrio-txt-s); }
+.gr-instr[data-tema="papel"] p { color: var(--tinta-s); }
+.gr-palpa { transition: transform var(--lento) var(--ease-io); }
+.gr-pinza { transform-origin: 60px 46px; transition: transform var(--medio) var(--rebote); }
+.gr-instr[data-activo] .gr-pinza { transform: rotate(-14deg); }
+
+/* marcador del experimento */
+.gr-turno { display: grid; gap: var(--e1); }
+.gr-turno i { display: block; height: 10px; border-radius: 5px; background: var(--vidrio-borde); overflow: hidden; }
+.gr-turno i::after { content: ""; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--amarillo); transition: width var(--lento) var(--ease); }
+.gr-turno[data-pasado] i::after { background: var(--rojo); }
+
+/* estado final */
+.gr-estado { display: grid; gap: var(--e3); }
+.gr-estado .gr-sello { justify-self: start; font: 600 var(--t3)/1 var(--disp); padding: var(--e2) var(--e4); border: 3px solid var(--amarillo-o); color: var(--amarillo-o); border-radius: var(--r-s); transform: rotate(-2deg); }
+
+@media (prefers-reduced-motion: reduce) { .gr-palpa, .gr-pinza, .gr-turno i::after { transition: none; } }
+
+/* efectos del experimento: barras que salen del dato publicado */
+.gr-efectos { display: grid; gap: var(--e1); }
+.gr-efecto { display: grid; grid-template-columns: 11em 1fr 4.5em; gap: var(--e2); align-items: center; font-size: var(--t-1); }
+.gr-efecto span::first-letter { text-transform: uppercase; }
+.gr-efecto i { display: block; height: 12px; background: linear-gradient(to right, var(--verde) calc(var(--p) * 100%), transparent 0); }
+.gr-efecto[data-s="neg"] i { background: linear-gradient(to right, var(--rojo) calc(var(--p) * 100%), transparent 0); }
+.gr-efecto b { text-align: right; font-variant-numeric: tabular-nums; }
+body.gr-limpio .k-hud > *:not(.k-etq):not(.k-punto) { visibility: hidden; }
+
+/* hoja de trabajo de una escena */
+.gr-hoja { gap: var(--e5); }
+.gr-parte { display: grid; gap: var(--e3); }
+.gr-parte + .gr-parte { padding-top: var(--e4); border-top: 1px solid var(--concreto-o); }
+.gr-parte:focus { outline: none; box-shadow: none; }
+.gr-parte h3 { font: 600 var(--t2)/1.15 var(--disp); }
+.gr-parte h4 { font: 600 var(--t1)/1.2 var(--disp); margin-top: var(--e2); }
+.gr-hoja .r-lista li[data-hecho] b::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; background: var(--verde) no-repeat center / 10px var(--k-chk); }
+.gr-pregunta { font: 600 var(--t2)/1.25 var(--disp); max-width: 44ch; }
+.gr-entregas { display: grid; gap: var(--e4); margin: 0; padding: 0; list-style: none; counter-reset: e; }
+.gr-entregas li { display: grid; gap: var(--e1); max-width: 60rem; }
+.gr-entregas label { font-weight: 600; }
+.gr-entregas .gr-papel { display: inline-flex; align-items: center; gap: var(--e2); justify-self: start; font: var(--t-1)/1.3 var(--txt); color: var(--tinta-s); min-height: 30px; cursor: pointer; }
+.gr-papel input { width: 18px; height: 18px; accent-color: var(--verde); }
+.gr-hoja .gr-datos dt { color: var(--tinta-s); } .gr-hoja .gr-datos { max-width: 30rem; }
+.r-lado .gr-hechos { padding: var(--e2) var(--e3) var(--e3); } .r-lado .gr-hechos li { font-size: var(--t-1); grid-template-columns: 1fr; gap: 2px; } .r-lado .gr-origen { justify-self: start; }
+
+/* preguntar en la planta */
+.gr-charla { max-width: 430px; }
+.gr-charla .k-panel__placa { max-height: calc(100vh - var(--k-barra-alto, 60px) - 60px); overflow: auto; }
+.gr-resp { margin-bottom: var(--e3); }
+.gr-resp h4, .gr-pregs h4 { font: 600 var(--t1)/1.25 var(--disp); margin: 0 0 var(--e2); color: var(--amarillo); }
+.gr-resp .gr-hechos li { grid-template-columns: 1fr; gap: 4px; } .gr-resp .gr-origen { justify-self: start; }
+.gr-resp .gr-origen[data-o="real"] { background: var(--vidrio-borde); color: var(--vidrio-txt); }
+.gr-pregs { display: grid; gap: 4px; padding-top: var(--e3); border-top: 1px solid var(--vidrio-borde); }
+.gr-preg { min-height: 40px; padding: var(--e2) var(--e3); border: 1.5px solid var(--vidrio-borde); border-radius: var(--r-s); background: none; color: var(--vidrio-txt); font: var(--t0)/1.25 var(--txt); text-align: left; cursor: pointer; transition: background var(--rapido), border-color var(--rapido); }
+.gr-preg:hover { border-color: var(--amarillo); background: var(--vidrio-borde); }
+.gr-preg[data-hecha] { color: var(--vidrio-txt-s); border-style: dashed; }
+
+/* la ficha de una máquina o de un lugar: deja libre el selector de vista y ocupa el sitio del mapa */
+.gr-ficha :is(.r-mapa, .r-cerca) { visibility: hidden; }
+:root[data-vista="planta"] .gr-ficha .k-zona--der-arriba { padding-top: 56px; }
+.gr-hoja .r-lista li:last-child { border-bottom: 0; }
+.gr-med small { margin-left: var(--e2); color: var(--tinta-s); }

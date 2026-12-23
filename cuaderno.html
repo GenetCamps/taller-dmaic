@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio del Caso DMAIC</title>
+<link rel="icon" href="img/taller.svg">
+<meta name="description" content="Videos interactivos, planta virtual y entrevistas del caso DP-220 para el Taller DMAIC.">
+<link rel="stylesheet" href="css/estilo.css?v=18">
+<link rel="stylesheet" href="css/historia.css?v=2">
+<link rel="stylesheet" href="css/ak.css?v=2">
+<link rel="stylesheet" href="css/gemba.css?v=1">
+<link rel="stylesheet" href="css/adhesivo.css?v=1">
+<link rel="stylesheet" href="css/causa.css?v=1">
+<link rel="stylesheet" href="css/impacto.css?v=3">
+</head>
+<body>
+<a class="saltar" href="#etapa">Ir al contenido</a>
+<header class="barra">
+  <div class="marca"><img class="logo-daimay" src="img/taller.svg" alt=""><div class="marca-txt"><b>Estudio del caso</b><span>Taller DMAIC</span></div></div>
+  <div class="barra-acc">
+    <div class="barra-grupo grupo-caso" role="group" aria-label="Su equipo">
+      <button class="btn chico" id="btn-equipo"><span class="b-etq">Equipo</span> <span id="equipo-nombre">Mesa 1</span></button>
+      <button class="btn chico btn-exp" id="btn-exp"><span class="b-etq">Expediente</span> <span id="equipo-ev" class="cuenta">2 de 18</span><i class="ev-meter" aria-hidden="true"></i></button>
+      <a class="btn chico" id="btn-planta" href="yellow.html" style="text-decoration:none;color:inherit" hidden>Volver a la planta</a>
+      <button class="btn chico" id="btn-reg" data-dm-reg="abrir"><span class="b-etq">Registro</span> <span class="cuenta" data-dm-reg="cuenta">0 de 7</span></button>
+    </div>
+    <div class="barra-grupo grupo-otros" role="group" aria-label="Otros casos">
+      <button class="btn chico" id="btn-doe">Caso termoformado</button>
+      <button class="btn chico" id="btn-ak">Caso Black Belt</button>
+    </div>
+    <div class="barra-grupo grupo-util" role="group" aria-label="Sesión">
+      <button class="btn chico" id="btn-voz" aria-pressed="true">Voz encendida</button>
+      <button class="btn chico solo-fac" id="btn-vivo">Sesión en vivo</button>
+      <span class="sync-pill" id="sync-pill" hidden></span>
+      <button class="btn chico" id="btn-fac">Modo facilitador</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-txt">
+      <p class="hero-pre">Interiores Sierra Madre, Planta 3. Cliente: Automotores Aurora.</p>
+      <h1>La burbuja del DP&#8209;220</h1>
+      <p class="hero-lead">Tres devoluciones en tres semanas. El cliente quiere contención en 24 horas y la causa raíz en 15 días. Ustedes son el equipo de Kaizen.</p>
+      <p class="hero-cta"><a class="btn prim" href="#dia-ancla">Empezar el día</a><span>7 etapas · de 0:00 a 6:40</span></p>
+      <p class="hero-voz" id="voz-estado"></p>
+    </div>
+    <figure class="hero-fig">
+      <div id="hero-panel"></div>
+      <div class="lupa" aria-hidden="true"></div>
+      <div class="retenido" aria-hidden="true"><span class="ret-ojal"></span><b>Retenido</b><dl><dt>Pieza</dt><dd>DP-220 LH</dd><dt>Defecto</dt><dd>Burbuja en vinil</dd><dt>Devueltas</dt><dd>3 en 3 semanas</dd></dl><span class="ret-firma">Calidad · Aurora</span></div>
+      <figcaption>DP-220 LH · burbuja junto a la manija</figcaption>
+    </figure>
+  </section>
+
+  <span id="dia-ancla" class="ancla" aria-hidden="true"></span>
+  <nav class="dia" aria-label="Etapas del día"></nav>
+
+  <section id="etapa" class="etapa" tabindex="-1"></section>
+</main>
+
+<footer class="pie"><img src="img/taller.svg" alt="" class="pie-logo"> Taller DMAIC.<br>Caso ficticio. Interiores Sierra Madre y Automotores Aurora no existen.</footer>
+
+<aside id="chat" class="chat" aria-label="Entrevista">
+  <header id="chat-cab" class="chat-cab"></header>
+  <div id="chat-log" class="chat-log" aria-live="polite"></div>
+  <div id="chat-sug" class="chat-sug"></div>
+  <form id="chat-form" class="chat-form"><input id="chat-in" autocomplete="off" placeholder="Escriban su pregunta…" aria-label="Pregunta"><button class="btn prim">Preguntar</button></form>
+</aside>
+
+<aside id="exp" class="exp" aria-label="Expediente">
+  <header><h2>Expediente del caso</h2><button class="cerrar-x" id="exp-cerrar" aria-label="Cerrar">×</button></header>
+  <p class="ayuda">Las evidencias llegan cuando preguntan bien, cuando las encuentran en la planta o cuando el facilitador las entrega.</p>
+  <div id="exp-lista" class="exp-lista"></div>
+</aside>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true"><div class="modal-caja"></div></div>
+<div id="toasts" class="toasts"></div>
+
+<script src="datos/caso.js?v=18"></script>
+<script src="datos/guiones.js?v=18"></script>
+<script src="datos/dialogos.js?v=21"></script>
+<script src="datos/dialogos_extra.js?v=18"></script>
+<script src="datos/hallazgos.js?v=1"></script>
+<script src="audio/manifest.js?v=18" onerror="window.DM_AUDIO={ids:[]}"></script>
+<script>window.DM_AUDIO = window.DM_AUDIO || { ids: [] };</script>
+<script src="js/evaluacion.js?v=21"></script>
+<script src="js/sync.js?v=20"></script>
+<script src="js/registro.js?v=4"></script>
+<script src="js/motor.js?v=18"></script>
+<script src="js/personajes.js?v=19"></script>
+<script src="js/voz.js?v=18"></script>
+<script src="js/cine.js?v=20"></script>
+<script src="js/planta.js?v=21"></script>
+<script src="js/gemba.js?v=2"></script>
+<script src="js/adhesivo.js?v=22"></script>
+<script src="js/causa.js?v=21"></script>
+<script src="js/vivo.js?v=21"></script>
+<script src="js/doe.js?v=19"></script>
+<script src="js/historia.js?v=3"></script>
+<script src="js/pictograma.js?v=3"></script>
+<script src="js/desgaste.js?v=3"></script>
+<script src="js/ak.js?v=3"></script>
+<script src="js/tf.js?v=3"></script>
+<script src="js/app.js?v=23"></script>
+</body>
+</html>

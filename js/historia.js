@@ -170,7 +170,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "historia"; el.className = "his-root"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Historia con decisiones");
-    el.innerHTML = '<header class="his-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>La visera que suena</b><span class="his-tag">Historia con decisiones</span><div class="v-acc"><button class="btn chico" data-x="1">Cerrar</button></div></header>' +
+    el.innerHTML = '<header class="his-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>La visera que suena</b><span class="his-tag">Historia con decisiones</span><div class="v-acc"><button class="btn chico" data-x="1">Cerrar</button></div></header>' +
       '<div class="his-ruta" aria-label="Ruta de decisiones"></div><div class="his-hudbox"></div><div class="his-cuerpo"></div>';
     document.body.appendChild(el);
     el.querySelector("[data-x]").onclick = cerrar;

@@ -1,0 +1,146 @@
+@import "caminos.css";
+/* Recorrido libre de la academia: mapa, lista de lo que falta, aviso de cerca, quién maneja y hojas de trabajo.
+   Sale del diseño probado en Yellow. Lo usan las plantas que se caminan con avatar (js/kit/recorrido.js). Prefijo r-. */
+#escena { width: calc(100% - var(--k-division, 0vw)); transition: width var(--lento) var(--ease); }
+.r-oculto { position: absolute; left: -999em; }
+/* Mapa de la línea: una tira con las zonas en el orden en que viaja la pieza */
+.r-mapa { position: fixed; right: calc(var(--k-division, 0vw) + var(--e4)); bottom: var(--e4); z-index: var(--z-hud); display: flex; align-items: stretch; gap: 0;
+  background: var(--vidrio-f); border-top: var(--filo) solid var(--rojo); clip-path: var(--placa); padding: var(--e2) var(--e3) var(--e2) var(--e2); color: var(--vidrio-txt);
+  transition: opacity var(--lento) var(--ease), transform var(--lento) var(--ease); }
+.r-cine .r-mapa, .r-cine .r-etapa, .r-habla .r-mapa, .r-habla .r-etapa, .r-det .r-etapa, .r-det .r-mapa { opacity: 0; pointer-events: none; }
+.r-mapa button { position: relative; border: 0; background: none; color: inherit; cursor: pointer; padding: var(--e1) var(--e3); min-width: 5.2em; display: grid; justify-items: center; gap: 2px;
+  font: 500 var(--t-1)/1.15 var(--txt); border-radius: var(--r-s); transition: background var(--rapido) var(--ease); }
+.r-mapa button b { font: 600 var(--t2)/1 var(--disp); display: grid; place-items: center; width: 2em; height: 1.5em; border: 2px solid var(--vidrio-borde); border-radius: var(--r-s); transition: background var(--medio) var(--ease), color var(--medio) var(--ease), border-color var(--medio); }
+.r-mapa button:hover { background: var(--vidrio-borde); }
+.r-mapa button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 1px; }
+.r-mapa button[aria-current="true"] b { background: var(--amarillo); color: var(--tinta); border-color: var(--amarillo); }
+.r-mapa button + button::before { content: ""; position: absolute; left: -9px; top: 1.05em; width: 18px; height: 2px; background: var(--vidrio-borde); }
+.r-mapa button.r-fuera::before { display: none; }
+.r-mapa button.r-fuera { margin-left: var(--e3); border-left: 1px solid var(--vidrio-borde); border-radius: 0; }
+.r-mapa i { position: absolute; top: 0; right: .7em; font: 600 .72rem/1 var(--disp); font-style: normal; background: var(--papel); color: var(--tinta); border-radius: 99px; padding: .2em .45em; }
+.r-mapa i:empty { display: none; }
+.r-mapa kbd { font: 500 .68rem/1 var(--txt); color: var(--vidrio-txt-s); }
+/* Tarjeta de etapa: qué toca ahora, en una línea */
+.r-etapa { position: fixed; left: var(--e4); top: calc(var(--k-barra-alto, 60px) + var(--e4)); z-index: var(--z-hud); width: min(19rem, 28vw); background: var(--vidrio-f); color: var(--vidrio-txt);
+  border-left: var(--filo) solid var(--nivel-y); clip-path: var(--placa); padding: var(--e3) var(--e4) var(--e3); display: grid; gap: var(--e2); transition: opacity var(--lento) var(--ease); }
+.r-etapa h2 { font: 600 var(--t1)/1.15 var(--disp); }
+.r-etapa h2 + p { font: var(--t-1)/1.2 var(--txt); color: var(--vidrio-txt-s); margin-top: -6px; }
+.r-etapa .r-acc { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.r-etapa .k-btn { min-height: 34px; font-size: var(--t-1); padding: 0 .8em; }
+.r-fila { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.r-lista { display: grid; gap: var(--e2); list-style: none; margin: 0; padding: 0; }
+.r-lista li { display: grid; grid-template-columns: 1fr auto; gap: var(--e3); align-items: center; padding: var(--e2) 0; border-bottom: 1px solid var(--concreto-o); }
+.r-lista li span { display: block; font: var(--t-1)/1.3 var(--txt); color: var(--tinta-s); }
+.r-lista li b { font: 600 var(--t1)/1.2 var(--disp); }
+.r-lista li[data-actual] b::after { content: " (aquí van)"; font: 500 var(--t-1) var(--txt); color: var(--rojo); }
+.r-limpio .r-mapa, .r-limpio .r-etapa, .r-limpio .k-hud { display: none !important; }
+@media (max-width: 1400px) { .r-mapa button { min-width: 4.4em; padding: var(--e1) var(--e2); } .r-mapa kbd { display: none; } }
+/* Pendientes: se toman en cualquier orden */
+.r-pend { display: grid; margin: 0 calc(var(--e2) * -1); padding: 0; list-style: none; }
+.r-pend button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--e2); align-items: start; width: 100%; padding: 6px var(--e2); border: 0; border-radius: var(--r-s); background: none; color: inherit; text-align: left; cursor: pointer; transition: background var(--rapido); }
+.r-pend button:hover { background: var(--vidrio-borde); }
+.r-pend button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: -2px; }
+.r-pend i { width: 16px; height: 16px; margin-top: 1px; border: 2px solid var(--vidrio-txt-s); border-radius: 50%; }
+.r-pend [data-hecho] i { border-color: var(--verde); background: var(--verde) no-repeat center / 11px var(--k-chk); }
+.r-pend b { display: block; font: 600 var(--t0)/1.2 var(--disp); }
+.r-pend [data-hecho] b { color: var(--vidrio-txt-s); }
+.r-pend small { font: var(--t-1)/1.25 var(--txt); color: var(--vidrio-txt-s); }
+.r-etapa .r-acc .k-btn--plano { padding: 0; min-height: 28px; text-decoration: underline; text-underline-offset: 3px; }
+/* Lo que se puede hacer desde donde están parados */
+.r-cerca { position: fixed; left: calc((100vw - var(--k-division, 0vw)) / 2); bottom: 116px; transform: translateX(-50%); z-index: var(--z-hud); display: flex; align-items: center; gap: var(--e3); padding: 10px var(--e5) 10px var(--e3); border: 0; background: var(--amarillo); color: var(--tinta); font: 600 var(--t1)/1.15 var(--disp); clip-path: var(--placa); cursor: pointer; animation: r-llega var(--medio) var(--ease); }
+.r-cerca[hidden], .r-cine .r-cerca, .r-habla .r-cerca, .r-det .r-cerca, .r-limpio .r-cerca, .r-limpio .k-vistas { display: none; }
+.r-cerca:hover { background: var(--papel); }
+.r-cerca:focus-visible { outline: 3px solid var(--papel); outline-offset: -5px; }
+.r-cerca kbd, .r-teclas kbd { font: 600 var(--t-1)/1 var(--disp); padding: .4em .6em .34em; border-radius: var(--r-s); background: var(--tinta); color: var(--papel); white-space: nowrap; }
+@keyframes r-llega { from { transform: translate(-50%, 12px); opacity: 0; } }
+/* Quién maneja */
+.r-elenco { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--e2); }
+.r-elenco button { padding: 0; border: 0; border-bottom: 5px solid var(--concreto-o); background: linear-gradient(var(--concreto), var(--concreto-o)); cursor: pointer; overflow: hidden; transition: background var(--medio), border-color var(--medio); }
+.r-elenco img { display: block; width: 100%; height: auto; transition: transform var(--medio) var(--ease); }
+.r-elenco button:hover img { transform: translateY(-3px); }
+.r-elenco button[aria-pressed="true"] { background: var(--pizarra); border-color: var(--amarillo); }
+.r-elenco button:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+.r-teclas { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--e2) var(--e4); margin: 0; padding: var(--e3) 0 0; list-style: none; border-top: 1px solid var(--concreto-o); font-size: var(--t-1); color: var(--tinta-s); }
+.r-teclas li { display: flex; align-items: center; gap: var(--e2); }
+/* Trabajos en la mesa */
+.r-trab { display: grid; gap: var(--e3); max-width: 72rem; }
+.r-preg { font: 600 var(--t1)/1.2 var(--disp); margin: var(--e2) 0 0; }
+.r-nota { font: var(--t-1)/1.4 var(--txt); color: var(--tinta-s); max-width: 68ch; margin: 0; }
+.r-trab .k-campo { width: 100%; background: var(--papel); color: var(--tinta); border: 1.5px solid var(--pizarra-c); }
+.r-lectura { display: grid; gap: var(--e2); }
+.r-lectura p { margin: 0; padding: var(--e2) var(--e3); border-left: 6px solid var(--concreto-o); background: color-mix(in srgb, var(--concreto) 45%, var(--papel)); max-width: 72ch; }
+.r-lectura p[data-tono="ok"] { border-color: var(--verde); }
+.r-lectura p[data-tono="mal"] { border-color: var(--rojo); }
+.r-lectura p[data-tono="alerta"] { border-color: var(--amarillo); }
+.r-lectura p[data-tono="info"] { border-color: var(--azul); }
+.r-lectura b { display: block; font: 600 var(--t1)/1.25 var(--disp); }
+/* Evidencias y libreta a un lado de la mesa */
+.r-lado { display: grid; gap: var(--e3); }
+.r-lado h3 { font: 600 var(--t1)/1.2 var(--disp); }
+.r-lado h3:not(:first-child) { margin-top: var(--e3); }
+.r-lado ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.r-lado__ev button { display: grid; grid-template-columns: 2.6em 1fr; gap: var(--e2); width: 100%; padding: var(--e2) var(--e3); border: 0; border-radius: var(--r-s); background: var(--papel); color: inherit; font: var(--t-1)/1.35 var(--txt); text-align: left; cursor: pointer; }
+.r-lado__ev button b { font: 600 var(--t0)/1.2 var(--disp); }
+.r-lado__ev button[aria-pressed="true"] { background: var(--pizarra); color: var(--papel); }
+.r-lado__ev button:focus-visible { outline: 3px solid var(--amarillo); }
+.r-lado__notas li { padding: var(--e2) var(--e3); background: var(--papel); border-left: 5px solid var(--azul); font-size: var(--t-1); line-height: 1.4; }
+.r-lado__notas li[data-tipo="hecho"] { border-color: var(--verde); }
+.r-lado__notas b { display: block; font: 600 var(--t-1)/1.2 var(--disp); color: var(--tinta-s); }
+/* La división mueve lo que flota sobre la planta */
+:root[data-vista="mitad"] .r-etapa, :root[data-vista="mesa"] :is(.r-etapa, .r-mapa, .r-cerca) { display: none; }
+:root[data-vista="mitad"] .r-mapa { padding: 6px; }
+:root[data-vista="mitad"] .r-mapa button { min-width: 0; padding: 2px; }
+:root[data-vista="mitad"] .r-mapa button b { width: 1.75em; font-size: var(--t1); }
+:root[data-vista="mitad"] .r-mapa button span { display: none; }
+:root[data-vista="mitad"] .r-mapa button::before { display: none; }
+:root[data-vista="mitad"] .r-mapa button.r-fuera { margin-left: 4px; }
+:is(.r-habla, .r-det) .r-yo, .r-habla .k-punto { visibility: hidden; }
+/* La lista de lo que falta, por etapa */
+.r-etapa { max-height: calc(100vh - var(--k-barra-alto, 60px) - 130px); overflow: auto; }
+.r-pend ul { margin: 0 0 var(--e2); padding: 0; list-style: none; }
+.r-pend .r-pend__e > button { display: flex; justify-content: space-between; align-items: baseline; padding: 6px var(--e2); }
+.r-pend__e em { font: 600 var(--t-1)/1.2 var(--disp); color: var(--vidrio-txt-s); }
+.r-pend__e[data-hecho] > button em { color: var(--k-verde-claro, var(--concreto-o)); }
+.r-pend__e > button[aria-expanded="true"] b { color: var(--amarillo); }
+.r-pend__e + .r-pend__e { border-top: 1px solid var(--vidrio-borde); }
+.r-trab { grid-template-columns: minmax(0, 1fr); }
+.r-lectura small { display: block; margin-top: 2px; }
+:root[data-vista="mitad"] .k-muelle { gap: 4px; }
+:root[data-vista="mitad"] .k-muelle .k-btn { padding: 0 .6em; }
+:root[data-vista="mitad"] .k-avisos { width: 46vw; left: 50%; }
+@media (max-width: 1500px) { :root:not([data-vista="mitad"]) .k-muelle { gap: 6px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn { padding-inline: 10px; } :root:not([data-vista="mitad"]) .k-muelle .k-btn[data-id="maneja"] .k-btn__txt { display: none; } }
+.r-act :is(.r-etapa, .r-mapa, .r-cerca, .r-yo), :is(.r-act, .r-habla) .k-punto[data-fijo] { visibility: hidden; }
+:root[data-vista="planta"] :is(.r-act, .r-habla) .k-vistas { opacity: 0; pointer-events: none; }
+
+/* Hoja de trabajo de una escena */
+.r-hoja { gap: var(--e5); }
+.r-parte { display: grid; gap: var(--e3); }
+.r-parte + .r-parte { padding-top: var(--e4); border-top: 1px solid var(--concreto-o); }
+.r-parte:focus { outline: none; box-shadow: none; }
+.r-parte h3 { font: 600 var(--t2)/1.15 var(--disp); }
+.r-parte h4 { font: 600 var(--t1)/1.2 var(--disp); margin-top: var(--e2); }
+.r-hoja .r-lista li:last-child { border-bottom: 0; }
+.r-hoja .r-lista li[data-hecho] b::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; background: var(--verde) no-repeat center / 10px var(--k-chk); }
+.r-pregunta { font: 600 var(--t2)/1.25 var(--disp); max-width: 44ch; }
+.r-entregas { display: grid; gap: var(--e4); margin: 0; padding: 0; list-style: none; }
+.r-entregas li { display: grid; gap: var(--e1); max-width: 60rem; }
+.r-entregas label { font-weight: 600; }
+.r-entregas .r-papel { display: inline-flex; align-items: center; gap: var(--e2); justify-self: start; font: var(--t-1)/1.3 var(--txt); color: var(--tinta-s); min-height: 30px; cursor: pointer; }
+.r-papel input { width: 18px; height: 18px; accent-color: var(--verde); }
+/* Preguntar en la planta */
+.r-charla { max-width: 430px; }
+.r-charla .k-panel__placa { max-height: calc(100vh - var(--k-barra-alto, 60px) - 60px); overflow: auto; }
+.r-resp { display: grid; gap: var(--e3); margin-bottom: var(--e3); }
+.r-resp h4, .r-opciones h4 { font: 600 var(--t1)/1.25 var(--disp); margin: 0; color: var(--amarillo); }
+.r-resp > p { margin: 0; font-size: var(--t0); line-height: 1.4; }
+.r-opciones { display: grid; gap: 4px; padding-top: var(--e3); border-top: 1px solid var(--vidrio-borde); }
+.r-op { min-height: 40px; padding: var(--e2) var(--e3); border: 1.5px solid var(--vidrio-borde); border-radius: var(--r-s); background: none; color: var(--vidrio-txt); font: var(--t0)/1.3 var(--txt); text-align: left; cursor: pointer; transition: background var(--rapido), border-color var(--rapido); }
+.r-op:hover { border-color: var(--amarillo); background: var(--vidrio-borde); }
+.r-op:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.r-op[data-hecha] { color: var(--vidrio-txt-s); border-style: dashed; }
+/* La ficha de un lugar deja libre el selector de vista y ocupa el sitio del mapa */
+.r-ficha :is(.r-mapa, .r-cerca) { visibility: hidden; }
+:root[data-vista="planta"] .r-ficha .k-zona--der-arriba { padding-top: 56px; }
+/* a media pantalla la plática baja para no quedar bajo la misión */
+:root[data-vista="mitad"] :is(.r-habla, .r-ficha) .k-zona--der-arriba { padding-top: 44px; }
+:root[data-vista="mitad"] .r-charla .k-panel__placa { max-height: calc(100vh - var(--k-barra-alto, 60px) - 110px); }

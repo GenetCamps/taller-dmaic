@@ -101,7 +101,7 @@
     };
   }
   function mostrarEnlace(cfg) {
-    var url = SY.enlace(cfg);
+    var url = SY.enlace(cfg, "academia.html");
     $(".v-cuerpo").innerHTML = '<div class="v-form"><h2>Sesión lista</h2><p>Mándales este enlace a los equipos (Teams o proyectado). Al abrirlo entran directo a la sesión <b>' + esc(cfg.s) + "</b>.</p>" +
       '<textarea id="vf-url" readonly rows="4">' + esc(url) + "</textarea>" +
       (cfg.m === "gh" ? '<p class="ayuda alto">Este enlace lleva la llave dentro. Compártelo solo con los equipos del taller; vence a la hora que pusiste en GitHub.</p>' : '<p class="ayuda">Modo local: sirve para probar con varias pestañas de esta misma computadora.</p>') +
@@ -120,12 +120,13 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "vivo"; el.className = "vivo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Sesión en vivo");
-    el.innerHTML = '<header class="v-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Sesión en vivo</b><span class="v-estado"></span>' +
-      '<div class="v-acc"><button class="btn chico" data-a="proy" aria-pressed="false">Proyectar ranking</button><button class="btn chico" data-a="todas">Evidencias a todos…</button><button class="btn chico" data-a="ses">Sesión</button><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
+    el.innerHTML = '<header class="v-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Sesión en vivo</b><span class="v-estado"></span>' +
+      '<div class="v-acc"><button class="btn chico" data-a="proy" aria-pressed="false">Proyectar ranking</button><button class="btn chico" data-a="tab">Tablero de sellos</button><button class="btn chico" data-a="todas">Evidencias a todos…</button><button class="btn chico" data-a="ses">Sesión</button><button class="btn chico" data-a="x">Cerrar</button></div></header>' +
       '<div class="v-cuerpo"></div><aside class="v-detalle"></aside>';
     document.body.appendChild(el);
     $('[data-a="x"]').onclick = cerrar;
     $('[data-a="ses"]').onclick = function () { formulario(); };
+    $('[data-a="tab"]').onclick = function () { window.open("tablero.html", "dm_tablero"); }; /* la pestaña nueva hereda la sesión de esta */
     $('[data-a="proy"]').onclick = function () { proyectar = !proyectar; this.setAttribute("aria-pressed", proyectar); pintar(); };
     $('[data-a="todas"]').onclick = function () {
       if (!SY.sesion()) return;

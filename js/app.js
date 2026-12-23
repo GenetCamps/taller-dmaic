@@ -16,7 +16,7 @@
     if (!d.equipos[d.actual]) d.equipos[d.actual] = nuevoEstado();
     return d;
   }
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} pintarEquipo(); if (window.DM_SYNC) DM_SYNC.cambio(); }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) {} pintarEquipo(); if (window.DM_REG) DM_REG.observar(); if (window.DM_SYNC) DM_SYNC.cambio(); }
   function estado() { var s = datos.equipos[datos.actual]; if (!s) s = datos.equipos[datos.actual] = nuevoEstado(); s.flags = s.flags || {}; s.chats = s.chats || {}; return s; }
 
   function registrarEv(lista) {
@@ -258,7 +258,7 @@
     // Señales de ruta
     var a = MO.analizar(texto);
     if (r.culpa && (a.temas.beto || /beto|operador|rosa/.test(a.norm))) s.flags.culpa = (s.flags.culpa || 0) + 1;
-    if ((a.temas.vinil || a.temas.proveedor) && /cambi|regres|otro proveedor/.test(a.norm) && !/no cambi/.test(a.norm)) s.flags.vinil = (s.flags.vinil || 0) + 1;
+    if ((a.temas.vinil || a.temas.proveedor) && /cambi(ar|emos|amos|en\b)|regres(ar|emos|amos|en\b)|otro proveedor/.test(a.norm) && !/no cambi/.test(a.norm)) s.flags.vinil = (s.flags.vinil || 0) + 1;
     // Pensando…
     var log = $("#chat-log"), pz = document.createElement("div"); pz.className = "msg pj pensando";
     pz.innerHTML = '<span class="puntos"><i></i><i></i><i></i></span>' + (fac ? '<ol class="traza"></ol>' : "");
@@ -328,7 +328,7 @@
           if (!datos.equipos[n]) datos.equipos[n] = nuevoEstado(); datos.actual = n; guardar(); pintarEtapa(); cerrarModal(); aviso("Equipo activo: " + n);
         };
         var r = m.querySelector("#eq-reset"); if (r) r.onclick = function () {
-          if (confirm("¿Borrar todo el avance de " + datos.actual + "? No se puede deshacer.")) { datos.equipos[datos.actual] = nuevoEstado(); guardar(); pintarEtapa(); cerrarModal(); }
+          if (confirm("¿Borrar todo el avance de " + datos.actual + "? No se puede deshacer.")) { datos.equipos[datos.actual] = nuevoEstado(); if (window.DM_REG) DM_REG.reiniciar(); guardar(); pintarEtapa(); cerrarModal(); }
         };
       });
   }
@@ -379,7 +379,7 @@
     $(".dia").innerHTML = ETAPAS.map(function (e, i) {
       return '<button class="chev" data-etapa="' + e.id + '" style="--i:' + i + '"><span class="chev-h">' + e.h + "</span><b>" + e.n + "</b></button>";
     }).join("");
-    $$(".dia .chev").forEach(function (b) { b.onclick = function () { etapa = b.dataset.etapa; pintarEtapa(); if (window.DM_SYNC) DM_SYNC.cambio(); }; });
+    $$(".dia .chev").forEach(function (b) { b.onclick = function () { etapa = b.dataset.etapa; pintarEtapa(); if (window.DM_REG) DM_REG.observar(); if (window.DM_SYNC) DM_SYNC.cambio(); }; });
     $("#btn-equipo").onclick = elegirEquipo;
     $("#btn-fac").onclick = modoFac;
     $("#btn-exp").onclick = function () { pintarExpediente(); $("#exp").classList.toggle("ver"); };
@@ -390,6 +390,11 @@
     };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if ($("#modal").classList.contains("ver")) cerrarModal(); else if (chatPid) cerrarChat(); } });
     $("#hero-panel").innerHTML = '<svg viewBox="0 0 182 220" aria-hidden="true">' + A.panel({ burbuja: true }) + "</svg>";
+    /* Llegada desde la planta 3D: yellow.html abre el cuaderno en cuaderno.html#etapa=<id> */
+    var mh = /(?:^|[#&])etapa=([a-z]+)/.exec(location.hash || ""), vino = false;
+    if (mh && ETAPAS.some(function (e) { return e.id === mh[1]; })) { etapa = mh[1]; vino = true; }
+    try { if (vino) sessionStorage.setItem("dm_desde_planta", "1"); else vino = sessionStorage.getItem("dm_desde_planta") === "1"; } catch (e) {}
+    var bp = document.getElementById("btn-planta"); if (bp && vino) bp.hidden = false;
     pintarEtapa(); pintarEquipo();
   }
 
@@ -408,6 +413,8 @@
     var txt = st.red === "en vivo" ? (st.pendiente ? "Guardando…" : "En vivo · guardado") : st.red === "conectando" ? "Conectando…" : "Sin conexión · se reintenta";
     p.textContent = txt; p.className = "sync-pill " + (st.red === "en vivo" ? "ok" : st.red === "conectando" ? "" : "mal"); p.title = st.error || ("Sesión " + st.sesion);
   }
+  /* Registro de la mesa (personas, bitácora y sellos): viaja con la misma sincronización */
+  if (window.DM_REG) DM_REG.config({ caso: "yellow", conectar: false, mesa: function () { return datos.actual; }, estado: estado, etapa: function () { return etapa; } });
   DM_SYNC.alCambiarEstado(pintarSync);
   DM_SYNC.iniciarDesdeEnlace();
   DM_SYNC.conectarApp({

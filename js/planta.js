@@ -389,7 +389,7 @@
     var d = document.createElement("div"); d.className = "planta"; d.id = "planta"; d.dataset.turno = 2;
     d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Planta virtual");
     d.innerHTML = '<div class="p-vista"><div class="p-mundo"></div><div class="p-calor"></div></div>' +
-      '<div class="p-hud"><div class="p-arriba"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><div class="p-titulo"><b>Planta 3 · Línea L2</b><span>Recorrido al gemba</span></div>' +
+      '<div class="p-hud"><div class="p-arriba"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><div class="p-titulo"><b>Planta 3 · Línea L2</b><span>Recorrido al gemba</span></div>' +
       '<div class="p-turnos" role="group" aria-label="Turno"><button class="btn chico" data-turno-b="1">1.er turno</button><button class="btn chico" data-turno-b="2" aria-pressed="true">2.º turno</button><button class="btn chico" data-turno-b="3">3.er turno</button></div>' +
       '<div class="p-acc"><button class="btn chico" data-p="tour">Ver recorrido guiado (V2)</button><button class="btn chico" data-p="bit">Bitácora</button><button class="btn chico" data-p="coach">Coach</button><button class="btn chico" data-p="cerrar">Salir de la planta</button></div></div>' +
       '<div class="p-est"></div><div class="p-rotulo-tour"></div>' +

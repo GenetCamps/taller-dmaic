@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La caja de mesa. Taller DMAIC</title>
+<link rel="icon" href="../img/taller.svg">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="materiales.css">
+</head>
+<body data-pieza="indice">
+<main class="mt-indice" id="mt-indice">
+
+  <section class="in-hero">
+    <div class="in-hero-txt">
+      <p class="in-sobre">Taller DMAIC. Caja <span data-dato="nivel">Yellow</span>: <span data-dato="titulo">La burbuja del DP-220</span></p>
+      <h1>Lo físico cabe en una caja</h1>
+      <p class="in-bajada">Una caja por mesa con lo que se toca: tarjetas, piezas, fichas y un tablero. Lo demás vive en la pantalla.</p>
+      <dl class="in-cifras">
+        <div><dt>hojas carta</dt><dd class="cifra" data-dato="hojas">42</dd></div>
+        <div><dt>tableros A3</dt><dd class="cifra" data-dato="a3">3</dd></div>
+        <div class="foco"><dt>hojas se consumen en cada generación</dt><dd class="cifra" data-dato="consumo">24</dd></div>
+      </dl>
+      <p class="in-nota">Para <b data-dato="personas">12</b> personas en <b data-dato="mesas">3</b> mesas. <span data-dato="antes"></span></p>
+      <p class="in-acc">
+        <a class="mt-btn prim" data-ir="cartulina" href="cartulina.html">Abrir todo lo de cartulina</a>
+        <a class="mt-btn" href="#imprimir">Ver qué se imprime</a>
+      </p>
+    </div>
+    <div class="in-escena" aria-hidden="true">
+      <div id="mt-abanico" class="in-abanico"></div>
+      <div class="in-caja">
+        <div class="rev-franja"></div>
+        <div class="etq-placa"><span data-dato="etiqueta">Yellow: DP-220</span><b>Mesa 1</b></div>
+      </div>
+      <div id="mt-mini-piezas" class="in-piezas"></div>
+      <div id="mt-mini-fichas" class="in-fichas"></div>
+    </div>
+  </section>
+
+  <section class="in-sec" id="imprimir">
+    <header class="in-cab">
+      <h2>Qué se imprime</h2>
+      <label class="in-mesas" for="mt-mesas">Mesas
+        <select id="mt-mesas">
+          <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
+          <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+        </select>
+      </label>
+    </header>
+    <div class="in-dos">
+      <div class="in-placa">
+        <table id="mt-tabla" class="in-tabla">
+          <thead><tr><th scope="col">Pieza</th><th scope="col">Papel</th><th scope="col" class="n">Hojas</th><th scope="col" class="n">Páginas</th><th scope="col">¿Se vuelve a usar?</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="in-pie-tabla">Una hoja es un pliego de papel. Una página es una cara impresa. Cada mesa lleva <b data-dato="cartulinaMesa">5</b> hojas de cartulina y un tablero A3. En la siguiente generación solo imprimes las hojas personales y las constancias.</p>
+      </div>
+      <aside class="in-lado">
+        <h3>Para que salga bien</h3>
+        <ul>
+          <li><b>Tamaño real (100%).</b> Sin «ajustar a la página»: las piezas perderían su medida.</li>
+          <li><b>Dos caras, por el borde largo.</b> El tablero A3 se voltea por el borde corto. Sin encabezados ni pies de página del navegador.</li>
+          <li><b>Una hoja de prueba.</b> Mírala a contraluz: el código del reverso debe caer sobre su tarjeta.</li>
+          <li><b>Blanco y negro también sirve.</b> Los códigos y las formas no dependen del color.</li>
+          <li><b>¿Sin dos caras?</b> Abre <a href="cartulina.html?reversos=no">la cartulina sin reversos</a>.</li>
+          <li><b>¿Sin A3?</b> Abre <a href="tablero.html?papel=tabloide">el tablero en tabloide</a>.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="in-sec" id="piezas">
+    <header class="in-cab"><h2>Qué lleva cada caja</h2></header>
+    <ol class="in-piezas-lista">
+      <li>
+        <a class="in-mini" data-ir="evidencias" href="evidencias.html" data-mini="evidencia" aria-label="Abrir las tarjetas de evidencia"></a>
+        <div><h3><span class="cifra" data-dato="evidencias">18</span> tarjetas de evidencia</h3>
+          <p>Las pistas del caso. La pantalla dice cuál sacar. Al reverso llevan el código en grande para encontrarlas boca abajo.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="piezas" href="piezas.html" data-mini="pieza" aria-label="Abrir las piezas"></a>
+        <div><h3><span class="cifra" data-dato="piezas">6</span> piezas <span data-dato="pieza">DP-220</span> y una muestra límite</h3>
+          <p>Dos personas clasifican las piezas por separado y comparan. Luego repiten con la muestra límite sobre la mesa. Así se siente el kappa antes de calcularlo.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="piezas" href="piezas.html" data-mini="fichas" aria-label="Abrir las fichas"></a>
+        <div><h3><span class="cifra" data-dato="fichas">20</span> fichas</h3>
+          <p><span data-dato="marcadas">8</span> <span data-dato="marcada">manchadas</span> y <span data-dato="limpias">12</span> <span data-dato="limpia">buenas</span>. Se barajan boca abajo y se reparten en dos grupos para sentir si una diferencia pudo ser suerte.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="tablero" href="tablero.html" data-mini="tablero" aria-label="Abrir el tablero A3"></a>
+        <div><h3><span class="cifra">1</span> tablero A3</h3>
+          <p>1x1 de un lado, Ishikawa del otro. Enmicado, para escribir con plumón borrable y voltearlo cuando la etapa lo pide.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="actuar" href="actuar.html" data-mini="actuar" aria-label="Abrir las tarjetas para actuar"></a>
+        <div><h3><span class="cifra" data-dato="actuar">4</span> tarjetas para actuar</h3>
+          <p>Una persona actúa a alguien de la planta y solo suelta lo importante si la tratan con respeto. Otra entrevista. Otra observa con la rúbrica del reverso.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="finales" href="finales.html" data-mini="sobre" aria-label="Abrir los finales"></a>
+        <div><h3><span class="cifra">1</span> sobre sellado</h3>
+          <p>Guarda la tarjeta <span data-dato="sellado">E18</span>. En el cierre lo abres tú y lees el final que se ganó la mesa. Los <span data-dato="finales">8</span> finales van en tu juego.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="hoja" href="hoja.html" data-mini="hoja" aria-label="Abrir la hoja personal"></a>
+        <div><h3><span class="cifra">1</span> hoja personal por persona</h3>
+          <p>Los 7 sellos, las fórmulas y las respuestas de la prueba inicial y de la final. Es lo único de la caja que se llevan.</p></div>
+      </li>
+      <li>
+        <a class="in-mini" data-ir="constancia" href="constancia.html" data-mini="constancia" aria-label="Abrir la constancia"></a>
+        <div><h3><span class="cifra">1</span> constancia por persona</h3>
+          <p>Enlista lo que la persona demostró: sellos explicados, resultado de la prueba y 1x1 corroborado. Se llena sola con los datos del registro.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="in-sec" id="armar">
+    <header class="in-cab"><h2>Cómo se arma</h2></header>
+    <ol class="in-pasos">
+      <li><h3>Imprime</h3><p>Cartulina de 200 g o más para tarjetas, piezas y fichas. Bond para las hojas personales. Opalina para las constancias.</p></li>
+      <li><h3>Corta</h3><p>Con guillotina, de marca a marca. Las tarjetas llevan 5 mm entre una y otra. Las fichas van pegadas: un corte sirve a dos.</p></li>
+      <li><h3>Enmica</h3><p>El tablero A3, siempre. Las tarjetas y las piezas, si la caja va a servir para varias generaciones.</p></li>
+      <li><h3>Sella el sobre</h3><p>Mete la tarjeta <span data-dato="sellado">E18</span> en un sobre, ciérralo y pégale su etiqueta. Entra a la caja desde el inicio.</p></li>
+      <li><h3>Arma la caja</h3><p>La etiqueta de la mesa va en la tapa. La de contenido, por dentro: con ella la mesa cuenta que todo regresó.</p></li>
+      <li><h3>Guarda tu juego</h3><p>Los <span data-dato="finales">8</span> finales y la <a data-ir="facilitador" href="facilitador.html">hoja del facilitador</a> se quedan contigo. No llegan a las mesas.</p></li>
+    </ol>
+  </section>
+
+  <section class="in-sec in-niveles" id="niveles">
+    <header class="in-cab"><h2>Las otras cajas</h2></header>
+    <p>Green y Black usan estas mismas páginas con otros datos. Sus casos son reales, así que sus datos viven en <code>privado/</code> y no se copian aquí. La forma que deben tener está en <code>materiales/LEEME.md</code>.</p>
+    <p class="in-acc">
+      <a class="mt-btn n-y" href="index.html">Caja Yellow</a>
+      <a class="mt-btn n-g" href="index.html?caso=green">Caja Green</a>
+      <a class="mt-btn n-k" href="index.html?caso=black">Caja Black</a>
+    </p>
+    <p class="in-aviso" data-dato="aviso"></p>
+  </section>
+
+</main>
+<noscript><p>Esta página arma la caja con JavaScript. Ábrela en Edge o Chrome.</p></noscript>
+<script src="caja.js"></script>
+</body>
+</html>

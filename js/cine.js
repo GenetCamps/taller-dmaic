@@ -485,8 +485,8 @@
     if (el.raiz) return;
     var d = document.createElement("div"); d.id = "cine"; d.className = "cine"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Video del caso");
     d.innerHTML = '<div class="cine-marco"><div class="cine-lienzo"><svg class="cine-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet"><g class="cam"></g></svg>' +
-      '<div class="cine-capa"></div><img class="cine-logo" src="img/daimay_blanco.png" alt=""><div class="cine-rotulo"></div><div class="cine-sub" aria-live="polite"></div><div class="cine-cartela" aria-hidden="true"><span class="cc-id"></span><b class="cc-tit"></b><span class="cc-mom"></span></div><div class="cine-panel"></div></div>' +
-      '<div class="cine-barra"><span class="cine-izq"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><span class="cine-titulo"></span></span><div class="cine-ctrl">' +
+      '<div class="cine-capa"></div><img class="cine-logo" src="img/taller_blanco.svg" alt=""><div class="cine-rotulo"></div><div class="cine-sub" aria-live="polite"></div><div class="cine-cartela" aria-hidden="true"><span class="cc-id"></span><b class="cc-tit"></b><span class="cc-mom"></span></div><div class="cine-panel"></div></div>' +
+      '<div class="cine-barra"><span class="cine-izq"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><span class="cine-titulo"></span></span><div class="cine-ctrl">' +
       '<button class="btn chico" data-c="pausa" title="Pausa (barra espaciadora)">Pausa</button><button class="btn chico" data-c="saltar" title="Saltar a la siguiente línea">Saltar línea</button><button class="btn chico" data-c="reiniciar" title="Ver desde el principio">Reiniciar</button>' +
       '<button class="btn chico" data-c="subs" aria-pressed="true" title="Mostrar u ocultar subtítulos">Subtítulos</button><button class="btn chico solo-fac" data-c="grabar">Grabar respaldo</button><button class="btn chico" data-c="cerrar" title="Cerrar (Esc)">Cerrar</button></div></div></div>';
     document.body.appendChild(d);

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de medición. Taller DMAIC</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/medicion.css">
+<style>
+  /* Estilos solo de esta galería. Los componentes viven en css/medicion.css. */
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; background: var(--concreto); color: var(--tinta); font: var(--t0)/1.5 var(--txt); }
+  .km-barra { position: sticky; top: 0; z-index: var(--z-hud); display: flex; align-items: center; gap: var(--e5); padding: var(--e2) var(--e5); background: var(--noche); color: var(--vidrio-txt); border-top: var(--filo) solid var(--rojo); }
+  .km-barra b { font: 600 var(--t2)/1.1 var(--disp); white-space: nowrap; }
+  .km-barra nav { display: flex; gap: var(--e1); margin-left: auto; flex-wrap: wrap; }
+  .km-barra a { color: var(--vidrio-txt-s); text-decoration: none; font: 600 var(--t0) var(--disp); padding: var(--e2) var(--e3); border-radius: var(--r-s); }
+  .km-barra a:hover { color: var(--vidrio-txt); background: var(--vidrio-borde); }
+  .km-barra a:focus-visible, .km :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+  .km-sec { padding: var(--e6) var(--e5) var(--e7); max-width: 1680px; margin: 0 auto; }
+  .km-sec > header { display: flex; align-items: end; gap: var(--e5); flex-wrap: wrap; margin-bottom: var(--e5); }
+  .km-sec h2 { font: 600 var(--t4)/1.1 var(--disp); margin: 0; }
+  .km-sec > header p { margin: 0; max-width: 62ch; color: var(--tinta-s); }
+  .km-sec > header .km-acc { margin-left: auto; display: flex; gap: var(--e2); align-items: center; }
+  .km-oscura { background: var(--noche); color: var(--vidrio-txt); max-width: none; }
+  .km-oscura > * { max-width: 1632px; margin-left: auto; margin-right: auto; }
+  .km-oscura > header p { color: var(--vidrio-txt-s); }
+  .km-seg { display: inline-flex; border: 1px solid var(--pizarra-c); border-radius: var(--r); overflow: hidden; }
+  .km-seg button { border: 0; background: transparent; color: inherit; font: 600 var(--t0) var(--disp); padding: var(--e2) var(--e4); cursor: pointer; }
+  .km-seg button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .km-nota { font-size: var(--t-1); color: var(--tinta-s); }
+  .km-oscura .km-nota, .km-oscura .km-sub + p { color: var(--vidrio-txt-s); }
+  .km-oscura .km-seg button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+  .km-sub { font: 600 var(--t3)/1.15 var(--disp); margin: var(--e6) auto var(--e1); }
+  .km-sub + p { margin-top: 0; margin-bottom: var(--e4); color: var(--tinta-s); }
+  .km-i-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: var(--e4); align-items: start; }
+  .km-i-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px) minmax(0, 330px); gap: var(--e4); align-items: start; margin-bottom: var(--e5); padding: var(--e4); border: 1px solid var(--vidrio-borde); border-left: var(--filo) solid var(--rojo); }
+  .km-i-duo h3 { margin: 0 0 var(--e2); font: 600 var(--t3)/1.1 var(--disp); }
+  .km-i-duo p { margin: 0 0 var(--e3); max-width: 46ch; color: var(--vidrio-txt-s); }
+  .km-i-duo p.km-i-duo-r { margin: var(--e3) 0 0; min-height: 4.2em; font: 600 var(--t1)/1.35 var(--disp); color: var(--vidrio-txt); }
+  .km-i-escena { position: relative; height: 440px; overflow: hidden; background: var(--pizarra); border: 1px solid var(--vidrio-borde); }
+  .km-i-banda { position: absolute; left: 0; right: 0; top: 372px; height: 16px; background: var(--noche); }
+  .km-i-pieza { position: absolute; left: 0; top: 0; width: 110px; height: 44px; margin: -22px 0 0 -55px; border-radius: 6px; background: var(--concreto-o); border-bottom: 6px solid var(--pizarra-c); will-change: transform; }
+  .km-e-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: var(--e4); align-items: start; }
+  .km-p-cab { display: flex; align-items: baseline; gap: var(--e3); margin-bottom: var(--e4); }
+  .km-p-cab b { font-size: var(--t6); } .km-p-cab span { font: 600 var(--t2) var(--disp); color: var(--tinta-s); }
+  .km-p-grupos { display: grid; gap: var(--e2); }
+  .km-p-grupo { background: var(--papel); padding: var(--e1) var(--e4); border-left: var(--filo) solid var(--verde); }
+  .km-p-grupo.mal { border-left-color: var(--rojo); }
+  .km-p-grupo > summary { display: flex; align-items: baseline; gap: var(--e3); padding: var(--e2) 0; cursor: pointer; font: 600 var(--t1) var(--disp); }
+  .km-p-grupo > summary span { margin-left: auto; font: 600 var(--t0) var(--disp); color: var(--verde-o); }
+  .km-p-grupo.mal > summary span { color: var(--rojo-o); }
+  .km-p-grupo .med-tabla { margin-bottom: var(--e3); } .km-p-grupo td.mal { color: var(--rojo-o); font-weight: 600; }
+  @media (max-width: 1100px) { .km-i-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .km-i-duo > :first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body class="km">
+<header class="km-barra">
+  <b>Kit de medición</b>
+  <nav aria-label="Secciones">
+    <a href="#instrumentos">Instrumentos</a><a href="#plan">Plan de medición</a><a href="#graficas">Gráficas</a><a href="#pruebas">Pruebas de estadística</a>
+  </nav>
+</header>
+<main>
+  <!-- ══ INSTRUMENTOS Y PLAN (inicio) ══ -->
+  <section class="km-sec km-oscura" id="instrumentos">
+    <header>
+      <div>
+        <h2>Instrumentos</h2>
+        <p>Cada instrumento mide con su resolución, su sesgo y su ruido. Cambien cómo lo usan y quién mide: la pieza no cambia, la lectura sí.</p>
+      </div>
+      <div class="km-acc" data-med-tema="vidrio">
+        <span class="km-nota">Quién mide</span>
+        <div class="km-seg" role="group" aria-label="Quién mide" id="km-i-quien"></div>
+        <button class="med-btn" type="button" id="km-i-todos">Medir con todos</button>
+      </div>
+    </header>
+    <div class="km-i-duo" data-med-tema="vidrio">
+      <div>
+        <h3>El mismo punto, dos termómetros</h3>
+        <p>El de láser lee de lejos el promedio de un círculo. El de pantalla toca la pieza y tarda en llegar. Midan el mismo punto con los dos antes de creerle a uno.</p>
+        <button class="med-btn prim" type="button" id="km-duo-medir">Medir el mismo punto con los dos</button>
+        <p class="km-i-duo-r" id="km-duo-r" aria-live="polite"></p>
+      </div>
+      <div id="km-duo-a"></div>
+      <div id="km-duo-b"></div>
+    </div>
+    <div class="km-i-rejilla" id="km-i-rejilla"></div>
+    <h3 class="km-sub">Sobre la escena 3D</h3>
+    <p>La misma tarjeta puede seguir un ancla de la nave. Aquí el ancla es una pieza de ejemplo que va y viene.</p>
+    <div class="km-i-escena" id="km-i-escena"><div class="km-i-banda"></div><div class="km-i-pieza" id="km-i-pieza"></div></div>
+  </section>
+  <section class="km-sec" id="plan">
+    <header>
+      <div>
+        <h2>Plan de medición</h2>
+        <p>Antes de medir se decide dónde, con qué, cuántas piezas, quién y en qué orden. Luego el plan se ejecuta y enseña lo que dejó ver y lo que no.</p>
+      </div>
+    </header>
+    <div id="km-plan"></div>
+    <p class="km-nota">Escenario de ejemplo: una línea de envasado inventada. Los casos pasan sus propios datos como parámetros.</p>
+    <h3 class="km-sub">Estudios del sistema de medición</h3>
+    <p>Cuatro maneras de preguntar si se le puede creer a la medición. El veredicto va en palabras y la cuenta queda doblada.</p>
+    <div class="km-e-rejilla" id="km-estudios"></div>
+  </section>
+  <!-- ══ INSTRUMENTOS Y PLAN (fin) ══ -->
+
+  <!-- ══ GRÁFICAS (inicio) ══ -->
+  <section class="km-sec" id="graficas">
+    <header>
+      <div>
+        <h2>Gráficas</h2>
+        <p>Se dibujan cuando llegan los datos. Cada una dice su hallazgo en una oración, trae su tabla de respaldo y se recorre con las flechas del teclado.</p>
+      </div>
+      <div class="km-acc">
+        <span class="km-nota">Superficie</span>
+        <div class="km-seg" role="group" aria-label="Superficie de las gráficas" id="km-g-tema">
+          <button type="button" data-tema="papel" aria-pressed="true">Papel</button><button type="button" data-tema="vidrio" aria-pressed="false">Vidrio</button>
+        </div>
+      </div>
+    </header>
+    <div class="km-g-rejilla" id="km-g-rejilla"></div>
+    <p class="km-nota">Todos los datos de esta galería son de ejemplo.</p>
+  </section>
+  <!-- ══ GRÁFICAS (fin) ══ -->
+
+  <section class="km-sec" id="pruebas">
+    <header>
+      <div>
+        <h2>Pruebas de estadística</h2>
+        <p>Cada función se compara contra un valor publicado o calculado con otra herramienta. Se corren al abrir esta página y también con node js/kit/estad.js.</p>
+      </div>
+    </header>
+    <div id="km-pruebas" data-med-tema="papel"></div>
+  </section>
+</main>
+
+<!-- ══ MÓDULO INSTRUMENTOS Y PLAN (inicio) ══ -->
+<script type="module">
+  /* Galería de instrumentos, plan de medición, estudios y pruebas. Todo es de ejemplo: una línea de envasado inventada. */
+  import { crearInstrumento, crearPlan, crearEstudio } from './js/kit/instrumentos.js';
+  import * as E from './js/kit/estad.js';
+
+  const $ = (s) => document.querySelector(s);
+  const h = (tag, attrs = {}, ...hijos) => { const n = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => { if (k === 'text') n.textContent = v; else if (v != null) n.setAttribute(k, v); }); n.append(...hijos.flat().filter((x) => x != null)); return n; };
+  const fmt = (v, d = 1) => v.toFixed(d).replace('-', '\u2212');
+  const QUIENES = [{ id: 'lupita', nombre: 'Lupita', k: 0.9, ruido: 1 }, { id: 'chuy', nombre: 'Chuy', k: -1.1, ruido: 1.35 }, { id: 'tono', nombre: 'Toño', k: 0.15, ruido: 0.8 }];
+  /* El sesgo de cada persona se da en la unidad del instrumento: s es cuánto pesa en ese instrumento. */
+  const quienes = (s) => QUIENES.map((q) => ({ id: q.id, nombre: q.nombre, sesgo: q.k * s, ruido: q.ruido }));
+
+  /* ── 1. Banco de instrumentos ── */
+  const tunel = { nombre: 'Mordaza del túnel, zona 3', verdad: 148, ancho: 30, fondo: 110, ambiente: 27 };
+  const relieve = (u, v) => 0.75 * Math.exp(-((u - 0.72) ** 2 + (v - 0.4) ** 2) / 0.03) - 0.55 * Math.exp(-((u - 0.22) ** 2 + (v - 0.65) ** 2) / 0.02) + 0.12 * Math.sin(u * 9);
+  const BANCO = [
+    { id: 'cronometro', tipo: 'cronometro', s: 0.25, objetivo: { nombre: 'Cambio de formato', verdad: 94.6 }, montar: { enVivo: true } },
+    { id: 'pirometro', tipo: 'pirometro', s: 0.5, objetivo: tunel },
+    { id: 'termopar', tipo: 'termopar', s: 0.3, objetivo: tunel },
+    { id: 'termohigrometro', tipo: 'termohigrometro', s: 0.1, objetivo: { nombre: 'Junto a la llenadora', verdad: { temperatura: 27.4, humedad: 46 } } },
+    { id: 'dinamometro', tipo: 'dinamometro', s: 0.9, objetivo: { nombre: 'Sello de la bolsa', verdad: 38.2, modo: 'abre', modoTexto: 'abre el sello' } },
+    { id: 'vernier', tipo: 'vernier', s: 0.015, objetivo: { nombre: 'Altura de la tapa', verdad: 31.46 } },
+    { id: 'galgas', tipo: 'galgas', s: 0.02, objetivo: { nombre: 'Holgura de la guía', verdad: 0.34 } },
+    { id: 'calibre', tipo: 'galgas', s: 0.02, opciones: { nombre: 'Calibre pasa y no pasa', limites: { pasa: 0.3, noPasa: 0.5 } }, objetivo: { nombre: 'Holgura de la guía', verdad: 0.34 } },
+    { id: 'alturas', tipo: 'alturas', s: 0.006, objetivo: { nombre: 'Altura del cuello', verdad: 26.84 } },
+    { id: 'manometro', tipo: 'manometro', s: 0.08, opciones: { unidad: 'bar', rango: [0, 12], resolucion: 0.2, repetibilidad: 0.05, zonaRoja: [10, 12] }, objetivo: { nombre: 'Aire del cabezal', verdad: 5.3 } },
+    { id: 'flexometro', tipo: 'flexometro', s: 0.6, objetivo: { nombre: 'Largo de la banda', verdad: 742.4 } },
+    { id: 'visual', tipo: 'visual', s: 0.13, objetivo: { nombre: 'Burbujas en la etiqueta', verdad: 0.46, id: 'etq 7' } },
+    { id: 'escala', tipo: 'visual', s: 0.13, opciones: { nombre: 'Calificación visual de 0 a 3', escala: [0, 3] }, objetivo: { nombre: 'Burbujas en la etiqueta', verdad: 0.58, id: 'etq 12' } },
+    { id: 'pantalla', tipo: 'pantalla', s: 0, opciones: { titulo: 'Túnel de encogido', parametros: [{ id: 'temp', nombre: 'Temperatura', valor: 155, unidad: '°C', decimales: 0 }, { id: 'vel', nombre: 'Velocidad de banda', valor: 42, unidad: 'por min', decimales: 0 }, { id: 'aire', nombre: 'Aire del cabezal', valor: 5.5, unidad: 'bar', decimales: 1 }, { id: 'paso', nombre: 'Tiempo en el túnel', valor: 6.5, unidad: 's', decimales: 1 }] }, objetivo: { nombre: 'Temperatura del túnel', parametro: 'temp', verdad: 148 } },
+    { id: 'brazo', tipo: 'brazo', s: 0.01, objetivo: { nombre: 'Punto 4 del molde', verdad: 0.42, u: 0.62 } },
+    { id: 'escaner', tipo: 'escaner', s: 0, opciones: { tolerancia: 0.5 }, objetivo: { nombre: 'Cara de la tapa', verdad: relieve } }
+  ];
+  const rej = $('#km-i-rejilla'), I = {};
+  BANCO.forEach((b) => {
+    const ins = crearInstrumento(b.tipo, { ...(b.opciones || {}), operadores: quienes(b.s), operador: 'lupita', semilla: 'banco ' + b.id });
+    ins.objetivo(b.objetivo); ins.montar(rej, { tema: 'vidrio', conControles: true, conAyuda: true, ...(b.montar || {}) }); I[b.id] = ins;
+  });
+  const segQuien = $('#km-i-quien');
+  QUIENES.forEach((q, i) => segQuien.append(h('button', { type: 'button', 'data-id': q.id, 'aria-pressed': String(i === 0), text: q.nombre })));
+  segQuien.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; segQuien.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); [...Object.values(I), duoA, duoB].forEach((ins) => ins.operador(b.dataset.id)); });
+  const medirTodos = () => Promise.all(BANCO.map((b) => I[b.id].medir(b.objetivo)));
+  $('#km-i-todos').addEventListener('click', medirTodos);
+
+  /* ── 2. El mismo punto con dos termómetros ── */
+  const duoA = crearInstrumento('pirometro', { nombre: 'Termómetro de láser', operadores: quienes(0.5), operador: 'lupita', semilla: 'duo a', condiciones: { distancia: 55 } });
+  const duoB = crearInstrumento('termopar', { nombre: 'Termómetro de pantalla', operadores: quienes(0.3), operador: 'lupita', semilla: 'duo b' });
+  duoA.objetivo(tunel); duoB.objetivo(tunel); duoA.montar('#km-duo-a', { tema: 'vidrio', sinBoton: true, conControles: true }); duoB.montar('#km-duo-b', { tema: 'vidrio', sinBoton: true, conControles: true });
+  const medirDuo = async () => {
+    $('#km-duo-medir').disabled = true; const [a, b] = await Promise.all([duoA.medir(tunel), duoB.medir(tunel)]), d = a.valor - b.valor; $('#km-duo-medir').disabled = false;
+    $('#km-duo-r').textContent = `El de láser dio ${fmt(a.valor)} °C y el de pantalla ${fmt(b.valor)} °C: ${fmt(Math.abs(d))} °C de diferencia en el mismo punto. ` + (Math.abs(d) > 3 ? 'Ninguno está descompuesto: cada uno mide a su modo. Antes de comparar zonas, decidan con cuál y cómo.' : 'Así usados, los dos cuentan la misma historia.');
+    return [a, b];
+  };
+  $('#km-duo-medir').addEventListener('click', medirDuo);
+
+  /* ── 3. Tarjeta que sigue un ancla: un «mundo» de mentira con el mismo contrato que el motor ── */
+  const escena = $('#km-i-escena'), pieza = $('#km-i-pieza'), cuadros = new Set(), ancla = { x: 0, y: 350 };
+  const mundo = { lienzo: escena, proyectar: (a, sal = {}) => Object.assign(sal, { x: a.x, y: a.y, visible: true, dist: 6 }), alCuadro: (fn) => { cuadros.add(fn); return () => cuadros.delete(fn); } };
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cuadro = (t) => { const w = escena.clientWidth, k = quieto ? 0.35 : 0.5 + 0.5 * Math.sin(t / 2600); ancla.x = 90 + k * Math.max(0, w - 500); pieza.style.transform = `translate(${ancla.x.toFixed(1)}px, ${ancla.y}px)`; cuadros.forEach((f) => f(t)); requestAnimationFrame(cuadro); };
+  const sigue = crearInstrumento('termopar', { operadores: quienes(0.3), operador: 'chuy', semilla: 'escena' });
+  sigue.objetivo({ nombre: 'Pieza en la banda', verdad: 63.5, ambiente: 27 }); sigue.seguir(mundo, ancla, { capa: escena, dx: 44, dy: -34, accion: 'Tocar la pieza' }); requestAnimationFrame(cuadro);
+
+  /* ── 4. Plan de medición con un escenario inventado ── */
+  const sev = ({ azar }) => Math.min(1, Math.max(0, azar.normal(0.44, 0.2)));
+  const sesgos = { lupita: { vernier: -0.015, piro: 0.6, contacto: -0.3, ojo: 0.14, ojoMuestra: 0.14, escala: 0.12 }, chuy: { vernier: 0.02, piro: -0.9, contacto: 0.3, ojo: -0.13, ojoMuestra: -0.13, escala: -0.11 }, tono: { vernier: 0.004, piro: 0.1, contacto: 0, ojo: 0.02, ojoMuestra: 0.02, escala: 0.01 } };
+  const plan = crearPlan('#km-plan', {
+    titulo: 'Plan de medición, línea 3 de envasado', pregunta: '¿El cabezal 2 deja la tapa más alta que el cabezal 1?', semilla: 'línea 3', presupuestoMin: 25, cambioGrupoSeg: 40, maxPiezas: 15, maxRepeticiones: 3,
+    operadores: QUIENES.map((q) => ({ id: q.id, nombre: q.nombre, sesgos: sesgos[q.id], ruido: q.ruido })),
+    deriva: { porMedicion: 0.0012, texto: 'El vernier se fue calentando en la mano.' },
+    instrumentos: {
+      vernier: { tipo: 'vernier', segundos: 18 },
+      regla: { tipo: 'flexometro', nombre: 'Regla de acero', opciones: { resolucion: 0.5, repetibilidad: 0.15, visual: [0, 60] }, segundos: 8 },
+      flexo: { tipo: 'flexometro', opciones: { visual: [0, 60] }, segundos: 6 },
+      piro: { tipo: 'pirometro', nombre: 'Termómetro de láser', segundos: 8 },
+      contacto: { tipo: 'termopar', nombre: 'Termómetro de pantalla', segundos: 25 },
+      ojo: { tipo: 'visual', nombre: 'A ojo, sin muestra límite', condiciones: { muestra: 0 }, segundos: 5, nota: 'Cada quien decide qué tanto es mucho.' },
+      ojoMuestra: { tipo: 'visual', nombre: 'A ojo, con muestra límite', condiciones: { muestra: 1 }, segundos: 7, nota: 'Todos comparan contra la misma pieza.' },
+      escala: { tipo: 'visual', nombre: 'Escala visual de 0 a 3', opciones: { escala: [0, 3] }, condiciones: { muestra: 0 }, segundos: 6, nota: 'La calificación es un número, pero lo pone el ojo.' }
+    },
+    caracteristicas: [
+      { id: 'altura', nombre: 'Altura de la tapa cerrada', unidad: 'mm', tolerancia: { min: 31, max: 32 }, tecnica: 'Vernier sobre la tapa, con la botella parada en la mesa.', instrumentos: ['vernier', 'regla', 'flexo'],
+        grupos: [{ id: 'c1', nombre: 'Cabezal 1', corto: '1' }, { id: 'c2', nombre: 'Cabezal 2', corto: '2' }], nombreGrupo: 'Cabezal', verdad: { media: 31.45, desvPieza: 0.07, porGrupo: { c1: 0, c2: 0.11 } } },
+      { id: 'temp', nombre: 'Temperatura del túnel', unidad: '°C', tolerancia: { min: 140, max: 160 }, tecnica: 'Se mide la mordaza a la salida, zona por zona.', instrumentos: ['piro', 'contacto'], muestra: ['ciclo', 'ciclos'],
+        puntos: [{ id: 'z1', nombre: 'Zona 1' }, { id: 'z2', nombre: 'Zona 2' }, { id: 'z3', nombre: 'Zona 3' }, { id: 'z4', nombre: 'Zona 4' }], verdad: { media: 151, desvPieza: 1.4, porPunto: { z1: 0.5, z2: -0.8, z3: -9.5, z4: 0.3 } }, objetivo: () => ({ ancho: 30, fondo: 110, ambiente: 27 }) },
+      { id: 'burbuja', nombre: 'Burbujas en la etiqueta', tipo: 'atributo', tecnica: 'Se revisa la etiqueta contra la luz y se dice si pasa.', instrumentos: ['ojo', 'ojoMuestra'], verdad: sev },
+      { id: 'grado', nombre: 'Qué tan fuerte es la burbuja', tipo: 'escala', tecnica: 'Se califica de 0 a 3 contra la luz.', instrumentos: ['escala'], verdad: sev }
+    ]
+  });
+
+  /* ── 5. Estudios del sistema de medición, con datos de ejemplo ── */
+  const az = E.crearAzar('estudios de ejemplo'), est = $('#km-estudios'), nombres = QUIENES.map((q) => q.nombre);
+  const pzs = Array.from({ length: 10 }, () => az.normal(31.45, 0.09)), sOp = [-0.016, 0.004, 0.021], rr = [];
+  pzs.forEach((v, p) => nombres.forEach((o, j) => { for (let k = 0; k < 2; k++) rr.push({ pieza: p + 1, operador: o, valor: +(v + sOp[j] + az.normal(0, 0.012)).toFixed(2) }); }));
+  const sv = Array.from({ length: 30 }, () => Math.min(1, Math.max(0, az.normal(0.45, 0.2)))), juez = (s, r) => sv.map((v) => (v + s + az.normal(0, r) > 0.5 ? 'no pasa' : 'pasa'));
+  const sg = Array.from({ length: 12 }, () => Math.min(1, Math.max(0, az.normal(0.5, 0.24)))), califica = (s) => sg.map((v) => Math.min(3, Math.max(0, Math.round(3 * (v + s + az.normal(0, 0.07))))));
+  const cal = [califica(0.02), califica(-0.03), califica(0.05)], pd = Array.from({ length: 12 }, () => az.normal(31.45, 0.09));
+  const E4 = {
+    rr: crearEstudio(est, { tipo: 'rr', titulo: 'Altura de la tapa: 10 piezas, 3 personas, 2 veces', datos: rr, tolerancia: 1 }),
+    kappa: crearEstudio(est, { tipo: 'kappa', titulo: 'Burbujas: dos inspectores y el patrón', juicios: { Lupita: juez(0.13, 0.08), Chuy: juez(-0.12, 0.1) }, patron: sv.map((v) => (v > 0.5 ? 'no pasa' : 'pasa')) }),
+    icc: crearEstudio(est, { tipo: 'icc', titulo: 'Calificación de 0 a 3: 12 piezas, 3 evaluadores', calificaciones: sg.map((_, i) => cal.map((c) => c[i])), evaluadores: nombres }),
+    discriminacion: crearEstudio(est, { tipo: 'discriminacion', titulo: 'Vernier: 12 piezas medidas 3 veces', matriz: pd.map((v) => [0, 1, 2].map(() => +(v + az.normal(0, 0.03)).toFixed(2))), incremento: 0.01 })
+  };
+
+  /* ── 6. Pruebas de estadística ── */
+  const P = E.pruebas(), bien = P.filter((p) => p.ok).length, grupos = [...new Set(P.map((p) => p.grupo))];
+  const cifra = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(+v.toPrecision(7))) : Array.isArray(v) ? v.map(cifra).join(', ') : String(v));
+  $('#km-pruebas').append(
+    h('div', { class: 'km-p-cab' }, h('b', { class: 'cifra', text: `${bien} de ${P.length}` }), h('span', { text: bien === P.length ? 'pruebas pasan' : 'pruebas pasan: hay que revisar las que fallan' })),
+    h('div', { class: 'km-p-grupos' }, grupos.map((g) => { const L = P.filter((p) => p.grupo === g), ok = L.filter((p) => p.ok).length;
+      return h('details', { class: 'km-p-grupo' + (ok === L.length ? '' : ' mal') }, h('summary', {}, g, h('span', { text: `${ok} de ${L.length}` })),
+        h('table', { class: 'med-tabla' }, h('thead', {}, h('tr', {}, ['Prueba', 'Esperado', 'Obtenido', 'Fuente', 'Resultado'].map((t, i) => h('th', { scope: 'col', class: i === 1 || i === 2 ? 'num' : null, text: t })))),
+          h('tbody', {}, L.map((p) => h('tr', {}, h('th', { scope: 'row', text: p.nombre }), h('td', { class: 'num', text: cifra(p.esperado) }), h('td', { class: 'num', text: cifra(p.obtenido) }), h('td', { text: p.fuente || '' }), h('td', { class: p.ok ? null : 'mal', text: p.ok ? 'pasa' : 'falla' })))))); })));
+
+  window.__kmMedicion = { listo: true, instrumentos: I, duo: [duoA, duoB], medirDuo, medirTodos, sigue, plan, estudios: E4, pruebas: { total: P.length, bien } };
+</script>
+<!-- ══ MÓDULO INSTRUMENTOS Y PLAN (fin) ══ -->
+
+<!-- ══ MÓDULO GRÁFICAS (inicio) ══ -->
+<script type="module">
+  /* Galería de gráficas. Todos los datos son de ejemplo y salen de un generador con semilla fija. */
+  import { crearGrafica, componentesDeRR } from './js/kit/graficas.js';
+  import { crearAzar, rrCruzado } from './js/kit/estad.js';
+
+  const az = crearAzar('galería de gráficas'), r = (v, d = 1) => +v.toFixed(d), rej = document.getElementById('km-g-rejilla'), G = {}, barras = [];
+  const serie = (n, mu, s, d = 1) => Array.from({ length: n }, () => r(az.normal(mu, s), d));
+
+  function tarjeta(id, tipo, opciones, datos, extra = {}) {
+    const t = document.createElement('div'); t.className = 'km-g-tarjeta' + (extra.ancha ? ' ancha' : ''); rej.appendChild(t);
+    const g = crearGrafica(tipo, t, { ...opciones, datos });
+    const acc = document.createElement('div'); acc.className = 'km-g-acc'; acc.setAttribute('data-med-tema', 'papel'); barras.push(acc);
+    const boton = (texto, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'med-btn chico'; b.textContent = texto; b.addEventListener('click', fn); acc.appendChild(b); };
+    boton('Repetir animación', () => g.repetir());
+    if (extra.llega) boton(extra.textoLlega || 'Llega una medición', () => extra.llega(g));
+    t.appendChild(acc); G[id] = g; return g;
+  }
+
+  /* 1. Corrida */
+  tarjeta('corrida', 'corrida', { titulo: 'Espera del carrito entre estaciones', unidad: 'min', lse: 4, nombres: { lse: 'Máximo' }, nEsperado: 24 },
+    [3.4, 5.1, 6.2, 4.8, 3.9, 7.1, 5.6, 6.4, 3.2, 5.9, 6.8, 4.4, 7.4, 5.2], { llega: (g) => g.agregar(Math.max(1.8, r(az.normal(5.4, 1.3)))) });
+
+  /* 2. Carta I-MR: un punto lejano y un corrimiento al final */
+  const imr = [...serie(9, 62, 1.3), 68.9, ...serie(6, 62, 1.3), ...serie(10, 58.6, 1.1)];
+  tarjeta('imr', 'imr', { titulo: 'Torque de la tapa, botella por botella', unidad: 'N·cm', nEsperado: 32 }, imr, { ancha: true, llega: (g) => g.agregar(r(az.normal(58.6, 1.2))) });
+
+  /* 2b. Carta de promedios para validar el sistema de medición */
+  const piezas = [4.8, 9.6, 2.1, 12.4, 7.3, 15.2, 5.9, 10.8, 1.4, 13.7, 8.2, 6.1];
+  tarjeta('promedios', 'promedios', { titulo: 'Estudio de medición: 12 piezas, 3 mediciones', unidad: 'mm', fueraEsBueno: true }, piezas.map((p) => [0, 1, 2].map(() => r(p + az.normal(0, 0.7)))));
+
+  /* 3. Histograma */
+  tarjeta('histograma', 'histograma', { titulo: 'Altura de la tapa cerrada', unidad: 'mm', decimales: 2, lie: 31, lse: 32, objetivo: 31.5 }, serie(60, 31.56, 0.2, 2), { llega: (g) => g.agregar(r(az.normal(31.56, 0.2), 2)) });
+
+  /* 4. Pareto de tres niveles */
+  const defectos = ['Nivel bajo', 'Tapa floja', 'Etiqueta chueca', 'Golpe'], pesoM = [9, 34, 12, 27, 6], pesoZ = [0.07, 0.06, 0.41, 0.08, 0.07, 0.31];
+  const arbol = { nombre: 'Línea 3', hijos: pesoM.map((pm, i) => ({ nombre: 'Llenadora ' + (i + 1), hijos: pesoZ.map((pz, j) => {
+    const total = Math.max(1, Math.round(pm * pz * 4 * (0.8 + 0.4 * az.u()))), a = Math.round(total * (j === 2 ? 0.62 : 0.3)), b = Math.round((total - a) * 0.55), c = Math.round((total - a - b) * 0.6);
+    return { nombre: 'Boquilla ' + (j + 1), hijos: [a, b, c, total - a - b - c].map((v, q) => ({ nombre: defectos[(q + j) % 4], valor: Math.max(0, v) })).filter((d) => d.valor > 0) };
+  }) })) };
+  tarjeta('pareto', 'pareto', { titulo: 'Botellas rechazadas en el mes', unidad: 'botellas', niveles: ['Llenadora', 'Boquilla', 'Defecto'] }, arbol);
+
+  /* 5. Dispersión */
+  const encoge = () => { const x = r(130 + 40 * az.u()); return { x, y: r(0.21 * x - 21 + az.normal(0, 1.1)) }; };
+  tarjeta('dispersion', 'dispersion', { titulo: 'Temperatura contra encogido', ejeX: 'Temperatura del túnel', unidadX: '°C', ejeY: 'Encogido de la etiqueta', unidadY: '%' }, Array.from({ length: 28 }, encoge), { llega: (g) => g.agregar(encoge()) });
+
+  /* 6. Caja */
+  tarjeta('caja', 'caja', { titulo: 'Torque de la tapa por cabezal', unidad: 'N·cm', lie: 55, nombres: { lie: 'Mínimo' }, puntos: true },
+    [['Cabezal 1', 62, 2], ['Cabezal 2', 63.5, 1.5], ['Cabezal 3', 57.5, 3], ['Cabezal 4', 61, 2]].map(([nombre, mu, s]) => ({ nombre, valores: serie(14, mu, s) })));
+
+  /* 7. Efectos principales */
+  tarjeta('efectos', 'efectos', { titulo: 'Qué factor mueve el torque', unidad: 'N·cm' }, [
+    { factor: 'Aire del cabezal', bajo: { nivel: '3 bar', y: 56.1 }, alto: { nivel: '5 bar', y: 66.8 } }, { factor: 'Velocidad', bajo: { nivel: '40', y: 63.9 }, alto: { nivel: '60', y: 59.8 } },
+    { factor: 'Tipo de tapa', bajo: { nivel: 'A', y: 61.4 }, alto: { nivel: 'B', y: 62.3 } }, { factor: 'Temperatura', bajo: { nivel: '18 °C', y: 62.1 }, alto: { nivel: '30 °C', y: 61.6 } }]);
+
+  /* 8. Interacción */
+  tarjeta('interaccion', 'interaccion', { titulo: 'Aire del cabezal y velocidad', unidad: 'N·cm' }, { factorX: 'Aire del cabezal', nivelesX: ['3 bar', '5 bar'], factorLineas: 'Velocidad de la banda', lineas: [{ nombre: '40 por minuto', y: [54.8, 68.9] }, { nombre: '60 por minuto', y: [59.6, 61.7] }] });
+
+  /* 9. Cubo del DOE: dos esquinas llegan después */
+  const esquinas = [[[-1, -1, -1], 54], [[1, -1, -1], 66], [[-1, 1, -1], 58], [[1, 1, -1], 62], [[-1, -1, 1], 56], [[1, -1, 1], 70], [[-1, 1, 1], 59], [[1, 1, 1], 65]].map(([x, y]) => ({ x, y }));
+  const cuboBase = { factores: ['Aire', 'Velocidad', 'Temperatura'], niveles: [['3', '5'], ['40', '60'], ['18', '30']] };
+  let iCubo = 6;
+  tarjeta('cubo', 'cubo', { titulo: 'El experimento, esquina por esquina', unidad: 'N·cm', mejor: 'max' }, { ...cuboBase, esquinas: esquinas.slice(0, 6) },
+    { textoLlega: 'Corre otra esquina', llega: (g) => { if (iCubo >= 8) { iCubo = 6; g.datos({ ...cuboBase, esquinas: esquinas.slice(0, 6) }); } else g.agregar(esquinas[iCubo++]); } });
+
+  /* 10. Mapa de calor: una celda llega después */
+  const frio = [14, 3, 17, 7, 2], calor = { filas: [1, 2, 3, 4, 5].map((i) => 'Túnel ' + i), columnas: ['Zona 1', 'Zona 2', 'Zona 3', 'Zona 4', 'Zona 5', 'Zona 6'], valores: frio.map((f, i) => [0, 1, 2, 3, 4, 5].map((j) => Math.round(152 + az.normal(0, 3) - (j === 2 ? f + 6 : j === 5 ? f : 0)))) };
+  const faltante = calor.valores[3][2]; calor.valores[3][2] = null;
+  tarjeta('calor', 'calor', { titulo: 'Temperatura del túnel por zona', unidad: '°C', umbral: 140, nombres: { mal: 'Debajo del mínimo de 140 °C', bien: 'En el mínimo o arriba' } }, calor,
+    { llega: (g) => g.agregar({ fila: 'Túnel 4', columna: 'Zona 3', valor: faltante }) });
+
+  /* 11. Medidor de aguja */
+  tarjeta('aguja', 'aguja', { titulo: 'Capacidad del proceso', etiqueta: 'Cpk', min: 0, max: 2, zonas: [{ hasta: 1, nivel: 'mal', texto: 'el proceso no cabe en la especificación' }, { hasta: 1.33, nivel: 'alerta', texto: 'el proceso cabe apenas' }, { hasta: 2, nivel: 'ok', texto: 'el proceso cabe con holgura' }] }, 0.92,
+    { textoLlega: 'Llega otro cálculo', llega: (g) => g.agregar(r(0.7 + 1.1 * az.u(), 2)) });
+
+  /* 12. Componentes de variación, desde un R&R cruzado de ejemplo */
+  const base = serie(10, 25, 0.9, 3), sesgo = { Lupita: -0.22, Chuy: 0.05, Toño: 0.24 }, estudio = [];
+  base.forEach((v, p) => Object.keys(sesgo).forEach((o) => { for (let k = 0; k < 2; k++) estudio.push({ pieza: p + 1, operador: o, valor: r(v + sesgo[o] + az.normal(0, 0.2), 2) }); }));
+  const rr = rrCruzado(estudio);
+  tarjeta('componentes', 'componentes', { titulo: 'De dónde viene la variación', ndc: rr.ndc }, componentesDeRR(rr));
+
+  /* Interruptor de superficie: papel o vidrio */
+  document.querySelectorAll('#km-g-tema button').forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.tema; document.querySelectorAll('#km-g-tema button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rej.classList.toggle('vidrio', t === 'vidrio'); barras.forEach((a) => a.setAttribute('data-med-tema', t)); Object.values(G).forEach((g) => g.tema(t));
+  }));
+  window.__kmGraficas = { listo: true, graficas: G };
+</script>
+<!-- ══ MÓDULO GRÁFICAS (fin) ══ -->
+</body>
+</html>

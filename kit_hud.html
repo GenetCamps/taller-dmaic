@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de interfaz. Taller DMAIC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+  /* Estilos solo de esta galería (prefijo g-). Los componentes viven en css/kit.css. */
+  #escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-escena); }
+  .g-gal { position: fixed; right: 16px; bottom: 16px; z-index: calc(var(--z-aviso) + 10); display: grid; justify-items: end; gap: var(--e2); font: var(--t0)/1.35 var(--txt); color: var(--vidrio-txt); }
+  .g-gal[hidden] { display: none; }
+  .g-abre { display: inline-flex; align-items: center; gap: .5em; min-height: 40px; padding: 0 .9em; border: 1.5px solid var(--vidrio-borde); border-radius: var(--r); background: var(--vidrio-f); color: var(--vidrio-txt); font: 600 var(--t0)/1 var(--disp); cursor: pointer; }
+  .g-abre:hover { border-color: var(--amarillo); }
+  .g-abre i { width: 10px; height: 10px; border-radius: 50%; background: var(--amarillo); }
+  .g-abre kbd { font: 600 var(--t-1)/1 var(--disp); padding: .25em .45em; border-radius: var(--r-s); background: var(--vidrio-borde); }
+  .g-menu { width: min(660px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow: auto; padding: var(--e4) var(--e5) var(--e5); background: var(--papel); color: var(--tinta); border-top: var(--filo) solid var(--rojo); clip-path: var(--placa); }
+  .g-menu[hidden] { display: none; }
+  .g-menu h2 { margin: 0; font: 600 var(--t3)/1.1 var(--disp); }
+  .g-menu > p { margin: var(--e1) 0 var(--e3); color: var(--tinta-s); font-size: var(--t-1); max-width: 62ch; }
+  .g-grupo { display: grid; grid-template-columns: 108px 1fr; gap: var(--e2) var(--e3); align-items: start; padding: var(--e2) 0; border-top: 1px solid var(--concreto-o); }
+  .g-grupo h3 { margin: .45em 0 0; font: 600 var(--t-1)/1.2 var(--disp); color: var(--rojo); }
+  .g-grupo div { display: flex; flex-wrap: wrap; gap: var(--e1); }
+  .g-grupo button { min-height: 34px; padding: 0 .7em; border: 1.5px solid var(--concreto-o); border-radius: var(--r-s); background: var(--papel); color: var(--tinta); font: 600 var(--t-1)/1 var(--disp); cursor: pointer; }
+  .g-grupo button:hover { background: var(--concreto); }
+  .g-grupo button[aria-current="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+  .g-gal :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; box-shadow: 0 0 0 2px var(--tinta); }
+  /* Catálogo de piezas */
+  .g-piezas { position: absolute; inset: 0; overflow: auto; pointer-events: auto; background: var(--concreto); color: var(--tinta); padding: var(--e6) var(--e6) var(--e8); }
+  .g-piezas > header { max-width: 1500px; margin: 0 auto var(--e5); }
+  .g-piezas h1 { margin: 0; font: 600 var(--t5)/1.05 var(--disp); }
+  .g-piezas > header p { margin: var(--e2) 0 0; color: var(--tinta-s); max-width: 70ch; }
+  .g-rej { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e5); }
+  .g-caja { padding: var(--e5); clip-path: var(--placa); }
+  .g-caja.k-papel { border-top: var(--filo) solid var(--rojo); }
+  .g-caja > h2 { margin: 0 0 var(--e4); font: 600 var(--t2)/1.1 var(--disp); }
+  .g-caja > h2 small { display: block; margin-top: 2px; font: 400 var(--t-1)/1.3 var(--txt); opacity: .75; }
+  .g-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); margin-bottom: var(--e4); }
+  .g-fila:last-child { margin-bottom: 0; }
+  .g-ancha { grid-column: 1 / -1; }
+  .g-col2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e5); align-items: start; }
+  .g-evs { display: flex; flex-wrap: wrap; gap: var(--e5); align-items: flex-start; }
+  .g-evs > * { flex: 0 0 auto; }
+  @media (max-width: 1100px) { .g-rej, .g-col2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<canvas id="escena" role="img" aria-label="Nave simulada para probar la interfaz"></canvas>
+
+<div class="g-gal" id="galeria">
+  <div class="g-menu" id="g-menu" hidden>
+    <h2>Galería del kit de interfaz</h2>
+    <p>Cada botón arma un componente sobre una nave simulada. Los textos y las cifras son de muestra, con el caso Yellow, que es ficticio. Referencia del API en js/kit/LEEME_hud.md.</p>
+    <div id="g-grupos"></div>
+  </div>
+  <button class="g-abre" id="g-abre" type="button" aria-expanded="false" aria-controls="g-menu"><i></i>Galería <kbd>Alt G</kbd></button>
+</div>
+
+<!-- Caso Yellow (ficticio): presta sus evidencias y personajes como datos de muestra. Si no carga, la galería usa unos de relleno. -->
+<script src="datos/caso.js"></script>
+<script type="module">
+import { crearHud, boton, segmentos, deslizador, perilla, interruptor, pasos, tiraSellos, tarjetaEvidencia, vacio, ico, h, quieto, HERRAMIENTAS, TIPOS_PREGUNTA, ICONOS } from './js/kit/hud.js';
+import { azar } from './js/kit/datos.js';
+
+const Q = new URLSearchParams(location.search);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ───────────── Mundo simulado: una nave dibujada en 2D con perspectiva. Cumple lo que el HUD usa del motor. ───────────── */
+function crearMundoSimulado(lienzo) {
+  const ctx = lienzo.getContext('2d'), oyentes = new Set();
+  const C = Object.fromEntries(['noche', 'tinta', 'tinta-s', 'pizarra', 'pizarra-c', 'concreto', 'concreto-o', 'papel', 'amarillo', 'rojo', 'verde', 'azul'].map((k) => [k, css('--' + k)]));
+  const cam = { x: 0, y: 3.5, z: -11, f: 700 };
+  let W = 1, H = 1, dpr = 1, t = 0, pausado = false, turno = 2, tinte = 2;
+  const R = azar('nave-de-muestra');
+  function medir() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr); cam.f = Math.max(W * 0.52, H * 0.9); }
+  addEventListener('resize', medir); medir();
+  const P = (x, y, z) => { const d = Math.max(0.35, z - cam.z), k = cam.f / d; return [W / 2 + (x - cam.x) * k, H * 0.46 - (y - cam.y) * k, k]; };
+  const poli = (pts, color, a = 1) => { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; };
+  const linea = (a, b, color, ancho = 1, alfa = 1) => { ctx.globalAlpha = alfa; ctx.strokeStyle = color; ctx.lineWidth = ancho; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.globalAlpha = 1; };
+  /* Caja con tres caras a la vista: frente, techo y el costado que mira al pasillo. */
+  function caja(b) {
+    const { x0, x1, z0, z1, y0 = 0, y1, color, luz = 0 } = b;
+    const lado = (x0 + x1) / 2 < cam.x ? x1 : x0, otro = lado === x1 ? x0 : x1;
+    poli([P(lado, y0, z0), P(lado, y0, z1), P(lado, y1, z1), P(lado, y1, z0)], C.noche, 1); poli([P(lado, y0, z0), P(lado, y0, z1), P(lado, y1, z1), P(lado, y1, z0)], color, 0.42 + luz);
+    poli([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], C.noche, 1); poli([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], color, 0.9);
+    poli([P(otro, y0, z0), P(lado, y0, z0), P(lado, y1, z0), P(otro, y1, z0)], C.noche, 1); poli([P(otro, y0, z0), P(lado, y0, z0), P(lado, y1, z0), P(otro, y1, z0)], color, 0.66 + luz);
+  }
+  function persona(p) {
+    const [x, y, k] = P(p.x, 0, p.z), alto = 1.68 * k, an = 0.46 * k;
+    ctx.globalAlpha = 0.35; ctx.fillStyle = C.noche; ctx.beginPath(); ctx.ellipse(x, y, an * 0.9, an * 0.28, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = C.tinta; ctx.fillRect(x - an * 0.36, y - alto * 0.5, an * 0.72, alto * 0.5);
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.roundRect(x - an / 2, y - alto * 0.84, an, alto * 0.42, an * 0.22); ctx.fill();
+    ctx.fillStyle = p.piel || C.concreto; ctx.beginPath(); ctx.arc(x, y - alto * 0.92, an * 0.3, 0, 7); ctx.fill();
+    if (p.casco) { ctx.fillStyle = C.amarillo; ctx.beginPath(); ctx.arc(x, y - alto * 0.95, an * 0.32, Math.PI, 0); ctx.fill(); }
+  }
+  /* Lo que hay en la nave. Las anclas del HUD apuntan a estos objetos (tienen position, como un Object3D). */
+  const gente = {
+    rosa: { x: -4.4, z: 15.4, color: C.rojo, position: { x: -4.4, y: 1.95, z: 15.4 } },
+    chuy: { x: 4.3, z: 7.6, color: C.amarillo, casco: true, position: { x: 4.3, y: 1.95, z: 7.6 } },
+    lupita: { x: 4.4, z: 15.2, color: C.verde, position: { x: 4.4, y: 1.95, z: 15.2 } },
+  };
+  const carro = { position: { x: 0, y: 1.6, z: 20 } };
+  const lugares = {
+    adhesivo: { x: 7, y: 3.6, z: 7 }, extractor: { x: 7.4, y: 5.3, z: 6.2 }, laminadora2: { x: -7, y: 3.3, z: 16 }, laminadora1: { x: -7, y: 3.3, z: 8 },
+    inspeccion: { x: 6.4, y: 1.4, z: 15 }, almacen: { x: 7.2, y: 4.3, z: 23 }, reposo: { x: -2.6, y: 1.2, z: 10.5 }, porton: { x: 0, y: 3.2, z: 30 }, tablero: { x: -6.6, y: 2.5, z: 22.5 },
+  };
+  const cajas = [
+    { x0: -10, x1: -5.2, z0: 6, z1: 10, y1: 3, color: C.pizarra }, { x0: -9.4, x1: -6, z0: 6.6, z1: 9.4, y0: 3, y1: 3.7, color: C['pizarra-c'] },
+    { x0: -10, x1: -5.2, z0: 14, z1: 18, y1: 3, color: C.pizarra, luz: 0.08 }, { x0: -9.4, x1: -6, z0: 14.6, z1: 17.4, y0: 3, y1: 3.7, color: C['pizarra-c'] },
+    { x0: -8.4, x1: -5.4, z0: 21.6, z1: 23.2, y1: 3.4, color: C.concreto },
+    { x0: 5.2, x1: 9.6, z0: 5, z1: 9, y1: 3.4, color: C.tinta, luz: 0.1 }, { x0: 6.6, x1: 8.2, z0: 5.6, z1: 6.8, y0: 3.4, y1: 5.6, color: C['pizarra-c'] }, { x0: 5.9, x1: 8.9, z0: 5.9, z1: 6.5, y0: 5.6, y1: 6, color: C['pizarra-c'] },
+    { x0: 5.2, x1: 8, z0: 14, z1: 16.2, y1: 1, color: C.concreto },
+    { x0: 5.4, x1: 9.6, z0: 20, z1: 22, y1: 4.2, color: C.pizarra }, { x0: 5.4, x1: 9.6, z0: 23.4, z1: 25.4, y1: 4.2, color: C.pizarra },
+    { x0: -3.2, x1: -2, z0: 10, z1: 11.2, y1: 1.1, color: C.azul }, { x0: -3.2, x1: -2, z0: 12, z1: 13.2, y1: 1.1, color: C.azul },
+  ];
+  const motas = Array.from({ length: 70 }, () => ({ x: R.entre(-11, 11), y: R.entre(0.5, 7.5), z: R.entre(0, 28), f: R.entre(0, 6.28) }));
+  const LUZ = { 1: { ventana: C.papel, a: 0.9, aire: C.azul, aa: 0.1 }, 2: { ventana: C.amarillo, a: 0.75, aire: C.amarillo, aa: 0.07 }, 3: { ventana: C.azul, a: 0.25, aire: C.noche, aa: 0.34 } };
+  function pintar() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const L = LUZ[turno];
+    ctx.fillStyle = C.noche; ctx.fillRect(0, 0, W, H);
+    /* piso */
+    poli([P(-12, 0, -8), P(12, 0, -8), P(12, 0, 30), P(-12, 0, 30)], C.pizarra, 0.5);
+    for (let z = 0; z <= 30; z += 2) linea(P(-12, 0, z), P(12, 0, z), C.concreto, 1, 0.07);
+    for (let x = -12; x <= 12; x += 2) linea(P(x, 0, -8), P(x, 0, 30), C.concreto, 1, 0.07);
+    /* pasillo de seguridad */
+    for (const x of [-1.9, 1.9]) for (let z = -6; z < 30; z += 2) { const a = P(x - 0.09, 0, z), b = P(x + 0.09, 0, z), c = P(x + 0.09, 0, z + 1.25), d = P(x - 0.09, 0, z + 1.25); poli([a, b, c, d], C.amarillo, 0.78); }
+    /* muros laterales y fondo */
+    poli([P(-12, 0, -8), P(-12, 9, -8), P(-12, 9, 30), P(-12, 0, 30)], C.tinta, 0.9); poli([P(12, 0, -8), P(12, 9, -8), P(12, 9, 30), P(12, 0, 30)], C.tinta, 0.9);
+    poli([P(-12, 0, 30), P(12, 0, 30), P(12, 9, 30), P(-12, 9, 30)], C.tinta, 1); poli([P(-12, 0, 30), P(12, 0, 30), P(12, 9, 30), P(-12, 9, 30)], C.pizarra, 0.35);
+    for (let i = -5; i <= 5; i++) { if (Math.abs(i) < 2) continue; poli([P(i * 2 - 0.8, 5.6, 30), P(i * 2 + 0.8, 5.6, 30), P(i * 2 + 0.8, 7.6, 30), P(i * 2 - 0.8, 7.6, 30)], L.ventana, L.a); }
+    poli([P(-3, 0, 30), P(3, 0, 30), P(3, 5, 30), P(-3, 5, 30)], C.noche, 0.85);
+    for (let y = 0.5; y < 5; y += 0.5) linea(P(-3, y, 30), P(3, y, 30), C['pizarra-c'], 1, 0.35);
+    for (const z of [2, 10, 18, 26]) for (const x of [-11.6, 11.6]) { poli([P(x - 0.3, 0, z), P(x + 0.3, 0, z), P(x + 0.3, 9, z), P(x - 0.3, 9, z)], C.rojo, 0.55); }
+    /* armaduras y lámparas */
+    for (const z of [26, 18, 10, 2]) { linea(P(-12, 9, z), P(12, 9, z), C['pizarra-c'], Math.max(1, P(0, 9, z)[2] * 0.12), 0.8); linea(P(-12, 9, z), P(0, 10.2, z), C['pizarra-c'], 1.5, 0.5); linea(P(12, 9, z), P(0, 10.2, z), C['pizarra-c'], 1.5, 0.5); }
+    /* objetos, del fondo al frente */
+    const cosas = [...cajas.map((b) => ({ z: b.z0 + (b.y0 ? 0.01 : 0), d: () => caja(b) })), ...Object.values(gente).map((p) => ({ z: p.z, d: () => persona(p) })),
+      { z: carro.position.z, d: () => { const z = carro.position.z; caja({ x0: -0.8, x1: 0.8, z0: z, z1: z + 2.2, y0: 0.25, y1: 1.25, color: C.amarillo, luz: 0.2 }); caja({ x0: -0.7, x1: 0.7, z0: z + 1.3, z1: z + 2.1, y0: 1.25, y1: 2.3, color: C.tinta }); caja({ x0: -0.75, x1: 0.75, z0: z - 0.9, z1: z, y0: 0.2, y1: 0.95, color: C.concreto }); } }];
+    cosas.sort((a, b) => b.z - a.z).forEach((c) => c.d());
+    /* torretas: verde en marcha, roja el extractor apagado */
+    const torreta = (p, color, late) => { const [x, y, k] = P(p.x, p.y, p.z), r = Math.max(2, k * 0.16), a = late ? 0.55 + 0.45 * Math.sin(t * 5) : 1; const g = ctx.createRadialGradient(x, y, 0, x, y, r * 7); g.addColorStop(0, color); g.addColorStop(1, 'transparent'); ctx.globalAlpha = 0.5 * a; ctx.fillStyle = g; ctx.fillRect(x - r * 7, y - r * 7, r * 14, r * 14); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; };
+    torreta({ x: -5.6, y: 3.9, z: 6.2 }, C.verde); torreta({ x: -5.6, y: 3.9, z: 14.2 }, C.amarillo, true); torreta({ x: 7.4, y: 6.2, z: 6.2 }, C.rojo, true);
+    /* conos de luz y polvo */
+    for (const z of [4, 12, 20]) for (const x of [-5, 5]) {
+      const a = P(x, 8.6, z), b = P(x - 2.6, 0, z), c = P(x + 2.6, 0, z), g = ctx.createLinearGradient(a[0], a[1], a[0], b[1]);
+      g.addColorStop(0, C.papel); g.addColorStop(1, 'transparent'); ctx.globalAlpha = turno === 3 ? 0.13 : 0.07; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.papel; ctx.beginPath(); ctx.ellipse(a[0], a[1], a[2] * 0.5, a[2] * 0.14, 0, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = C.papel; for (const m of motas) { const [x, y, k] = P(m.x + Math.sin(t * 0.2 + m.f) * 0.5, m.y + Math.sin(t * 0.13 + m.f * 2) * 0.3, m.z); ctx.globalAlpha = 0.1 + 0.1 * Math.sin(t + m.f); ctx.fillRect(x, y, Math.max(1, k * 0.03), Math.max(1, k * 0.03)); } ctx.globalAlpha = 1;
+    /* aire del turno y viñeta */
+    ctx.globalAlpha = L.aa; ctx.fillStyle = L.aire; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    const v = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.75); v.addColorStop(0, 'transparent'); v.addColorStop(1, C.noche); ctx.globalAlpha = 0.85; ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  }
+  let previo = performance.now();
+  function cuadro(ahora) {
+    const dt = Math.min(0.1, (ahora - previo) / 1000); previo = ahora;
+    if (!pausado) {
+      t += dt;
+      const calma = quieto();
+      cam.x = calma ? 0 : Math.sin(t * 0.16) * 1.5; cam.y = 3.5 + (calma ? 0 : Math.sin(t * 0.11) * 0.18);
+      carro.position.z = 13 + Math.sin(t * 0.22) * 9;
+    }
+    pintar();
+    for (const fn of oyentes) fn(dt, t);
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  return {
+    lienzo, simulado: true, gente, carro, lugares,
+    alCuadro(fn) { oyentes.add(fn); return () => oyentes.delete(fn); },
+    /* { x, y, visible } en px CSS relativos al lienzo. Acepta { x, y, z }, [x, y, z] o un objeto con position. */
+    proyectar(a) { const p = Array.isArray(a) ? { x: a[0], y: a[1], z: a[2] } : a.position || a; const [x, y] = P(p.x, p.y, p.z); return { x, y, visible: p.z - cam.z > 0.4 }; },
+    pausar(on = true) { pausado = on; },
+    turno(n) { turno = n; },
+  };
+}
+
+const mundo = crearMundoSimulado(document.getElementById('escena'));
+
+/* ───────────── Datos de muestra ───────────── */
+const CASO = window.DM_CASO || {};
+const EVID = CASO.evidencias || {
+  E01: { titulo: 'Queja del cliente', origen: 'Cliente de muestra', texto: 'Tres devoluciones en tres semanas por burbuja en el vinil. Piden contención en 24 horas.' },
+  E02: { titulo: 'Pareto de scrap', origen: 'Calidad, últimos 35 días', texto: 'La línea 2 concentra la mayor parte del scrap.' },
+  E03: { titulo: 'Orden de trabajo', origen: 'Mantenimiento, pendiente', texto: 'Extractor del área de adhesivo con balero dañado y caudal bajo.' },
+};
+const COD = Object.keys(EVID), E_GANAR = EVID.E10 ? 'E10' : COD[COD.length - 1];
+const pj = (id, nombre, rol, color) => ({ id, nombre: CASO.personajes?.[id]?.nombre || nombre, rol: (CASO.personajes?.[id]?.rol || rol).replace(/\s+·\s+/g, ', '), color: CASO.personajes?.[id]?.look?.camisa || color });
+const ROSA = pj('rosa', 'Rosa', 'Operadora de laminado, 2.º turno', css('--rojo')), SALAZAR = pj('salazar', 'Ing. Salazar', 'Gerente de planta', css('--pizarra-c'));
+const MESA = { nombre: 'Mesa 2', personas: [{ nombre: 'Sofía', planta: 'Planta 1' }, { nombre: 'Luis', planta: 'Planta 4' }, { nombre: 'Marta', planta: 'Planta 6' }, { nombre: 'Iván', planta: 'Planta 8' }] };
+const REQ = {
+  gemba: [{ texto: 'Visitaron los 6 puntos de la planta', ok: true }, { texto: 'Cada hecho de la libreta tiene un punto ligado', ok: true }, { texto: 'Entrevistaron al menos a dos personas', ok: false }],
+};
+const PUNTOS = [
+  { id: 'adhesivo', n: 1, ancla: 'adhesivo', titulo: 'Área de adhesivo', estado: 'visto', lugar: 'estación 30', observacion: 'La pistola aplica una capa pareja. El área huele fuerte a solvente.', dice: { quien: 'Don Chuy, mantenimiento', texto: 'En el segundo turno apagan el extractor porque hace ruido.' }, correcta: 'opinion', porque: { opinion: 'Todavía es un dicho. Se vuelve hecho cuando lo ven apagado o cuando aparece en un registro.', hecho: 'Nadie lo ha comprobado. ¿Con qué registro lo confirmarían?' } },
+  { id: 'extractor', n: 2, ancla: 'extractor', titulo: 'Extractor', estado: 'importante', lugar: 'sobre la cabina de adhesivo', observacion: 'La torreta está en rojo y las aspas no giran. Hay una orden de trabajo pegada en el tablero.', correcta: 'hecho', porque: { hecho: 'Lo están viendo ahora mismo: cualquiera puede comprobarlo.', opinion: 'Se puede comprobar con solo mirar. Eso lo vuelve un hecho.' } },
+  { id: 'laminadora2', n: 3, ancla: 'laminadora2', titulo: 'Laminadora 2', estado: 'nuevo', lugar: 'estación 50', observacion: 'El rodillo pasa una vez por pieza. No hay reloj ni temporizador a la vista.', dice: { quien: 'Rosa, operadora', texto: 'Yo lamino cuando siento que el adhesivo ya está listo.' }, correcta: 'opinion', porque: { opinion: '«Sentir» que está listo no se puede medir. ¿Qué dato lo volvería hecho?', hecho: 'Es su criterio personal. Falta un dato que cualquiera pueda repetir.' } },
+  { id: 'inspeccion', n: 4, ancla: 'inspeccion', titulo: 'Mesa de inspección', estado: 'nuevo', lugar: 'estación 70', observacion: 'Dos inspectores revisan la misma pieza y no coinciden en si la burbuja pasa.' , correcta: 'hecho', porque: { hecho: 'Lo vieron pasar frente a ustedes. Además avisa que hay que revisar el sistema de medición.', opinion: 'Pasó frente a ustedes: es un hecho.' } },
+  { id: 'almacen', n: 5, ancla: 'almacen', titulo: 'Almacén de vinil', estado: 'nuevo', lugar: 'racks del fondo', observacion: 'Hay rollos de dos lotes distintos en el mismo rack.', correcta: 'hecho', porque: 'Las etiquetas de lote están a la vista.' },
+  { id: 'reposo', n: 6, ancla: 'reposo', titulo: 'Carritos de reposo', estado: 'nuevo', lugar: 'estación 40', observacion: 'Los carritos no tienen hora de entrada. Unos esperan poco y otros mucho.', correcta: 'hecho', porque: 'Se ve en los carritos: ninguno tiene hora anotada.' },
+];
+const NOTAS = [
+  { texto: 'La torreta del extractor está en rojo y las aspas no giran.', tipo: 'hecho', punto: { id: 'extractor', nombre: 'Extractor' }, quien: 'Luis', hora: '4:02 p.m.' },
+  { texto: '«En el segundo turno apagan el extractor porque hace ruido.» Don Chuy', tipo: 'opinion', punto: { id: 'adhesivo', nombre: 'Área de adhesivo' }, quien: 'Sofía', hora: '4:06 p.m.' },
+  { texto: 'Los carritos de reposo no tienen hora de entrada.', tipo: null, punto: { id: 'reposo', nombre: 'Carritos de reposo' }, quien: 'Marta', hora: '4:09 p.m.' },
+];
+const DECISION = {
+  id: 'lote', sobre: 'Decisión 2 de 5', quien: { nombre: SALAZAR.nombre, color: SALAZAR.color, linea: 'El cliente quiere respuesta hoy. ¿Qué hacemos con el lote?' },
+  pregunta: '¿Qué hacen con el lote que ya está en el almacén?',
+  opciones: [
+    { id: 'a', titulo: 'Inspeccionar todo el lote', texto: 'Dos inspectores revisan pieza por pieza antes de embarcar.', costo: { gasto: 18, dias: 2, confianza: 6, riesgo: -10 }, consecuencia: { calidad: 'media', titulo: 'Contienen, pero a ciegas', texto: 'El lote sale limpio y el cliente respira. La causa sigue viva en la línea: mañana habrá otro lote igual.' } },
+    { id: 'b', titulo: 'Embarcar y avisar al cliente', texto: 'El lote sale hoy con una carta de desviación.', costo: { confianza: -12, riesgo: 15 }, consecuencia: { calidad: 'mala', titulo: 'El cliente encuentra otra burbuja', texto: 'La carta no alcanzó. El cliente pide inspección en su planta, con cargo a ustedes.' } },
+    { id: 'c', titulo: 'Detener y buscar la causa', texto: 'Nada sale de la línea 2 hasta entender qué cambió.', costo: { gasto: 40, dias: 4, confianza: 2, riesgo: -20 }, consecuencia: { calidad: 'buena', titulo: 'Duele hoy, sirve mañana', texto: 'Pierden cuatro días de embarques, pero salen a la planta a buscar hechos. El cliente lo sabe y espera.' } },
+  ],
+};
+const PREGUNTAS = [
+  { id: 'q1', texto: '¿Cómo preparas el adhesivo al empezar el turno?', tipo: 'abierta' },
+  { id: 'q2', texto: '¿El extractor estaba prendido ayer?', tipo: 'cerrada' },
+  { id: 'q3', texto: '¿Quién dejó pasar las piezas con burbuja?', tipo: 'culpa' },
+  { id: 'q4', texto: '¿Me enseñas dónde anotas la temperatura?', tipo: 'evidencia' },
+];
+const RESPUESTA = {
+  abierta: { lineas: ['Llego, reviso la mezcla y espero a que la máquina caliente.', 'Hay tardes que el área se siente más cargada. Esos días batallo más.'], d: 1, lectura: { tono: 'ok', titulo: 'Se abrió', texto: 'Una pregunta abierta deja que cuente lo que ve todos los días.' } },
+  cerrada: { lineas: ['Sí.'], d: 0, lectura: { titulo: 'Respuesta corta', texto: 'Las preguntas de sí o no dan poco. Prueben con qué, cómo o cuánto.' } },
+  culpa: { lineas: ['Yo hago lo que dice la hoja. Pregúntenle al supervisor.'], d: -1, lectura: { tono: 'mal', titulo: 'Se cerró', texto: 'Sonó a que buscan culpable. La gente deja de contar lo que sabe.' } },
+  evidencia: { lineas: ['Claro, aquí está la bitácora. Miren cómo sube en las tardes.'], d: 1, lectura: { tono: 'ok', titulo: 'Les enseñó el dato', texto: 'Pedir verlo convierte un dicho en un hecho.' } },
+};
+
+/* ───────────── Demos ───────────── */
+let hud = null, vivos = {}, tics = [];
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const ancla = (n) => mundo.lugares[n];
+function reiniciar(nivel) {
+  tics.forEach(clearInterval); tics = [];
+  document.getElementById('g-piezas')?.remove();
+  if (hud) hud.destruir();
+  mundo.pausar(false); mundo.turno(2);
+  hud = crearHud(mundo, { nivel: nivel || vivos.nivel || 'yellow' });
+  vivos = { nivel: hud.nivel() };
+  hud.pausa.config({ alPausar: (on) => mundo.pausar(on), caso: 'Yellow, la burbuja del DP-220', sonido: { valor: true }, voz: { valor: true }, salirA: 'kit_hud.html' });
+  if (window.DM_REG) hud.sellos.config({ alPausar: (on) => mundo.pausar(on) }); /* con ?registro=1 manda el registro real: personas, estados y revisiones salen de ahí */
+  else {
+    hud.sellos.config({ mesa: MESA, requisitos: REQ, alPausar: (on) => mundo.pausar(on) });
+    for (const [id, e, quien] of [['llamada', 'sellado', 'Sofía'], ['junta', 'sellado', 'Luis'], ['gemba', 'curso']]) hud.sellos.poner(id, e, { explica: quien, silencio: true });
+  }
+  return hud;
+}
+/* La base de casi todas las demos: barra, misión, expediente, libreta, tablero y medidores. */
+function base({ puntos = true, medidores = true, mision = true } = {}) {
+  reiniciar();
+  const niv = hud.nivel(), nombre = { yellow: 'La burbuja del DP-220', green: 'La visera que suena', black: 'El gasket que se mueve' }[niv];
+  vivos.barra = hud.barra({ nivel: niv, caso: nombre, lugar: 'Gemba, línea 2', reloj: { hora: '16:12' }, mesa: window.DM_REG ? undefined : MESA, salirA: 'kit_hud.html', mision: mision ? { sobre: 'Misión', texto: 'Caminen la planta y revisen los 6 puntos', hecho: 2, total: 6 } : null });
+  vivos.exp = hud.expediente({ evidencias: EVID, ganadas: COD.slice(0, 3), caja: { yellow: 'Yellow', green: 'Green', black: 'Black' }[niv],
+    grupos: COD.length > 12 ? [{ nombre: 'Definir y medir', ids: COD.slice(0, 6) }, { nombre: 'Analizar', ids: COD.slice(6, 12) }, { nombre: 'Mejorar y controlar', ids: COD.slice(12) }] : null });
+  vivos.lib = hud.libreta({ notas: NOTAS, alIr: (p) => { vivos.lib.cerrar(); vivos.puntos?.find((x) => x.id === p.id)?.enfocar(); hud.aviso({ tono: 'info', texto: 'El punto «' + p.nombre + '» queda enfocado en la planta.' }); } });
+  vivos.som = hud.sombras({ dominadas: HERRAMIENTAS[niv].slice(0, 2).map((x) => x.id) });
+  if (medidores) vivos.med = hud.medidoresCaso({ cliente: 'Aurora', valores: { gasto: 12, dias: 3, confianza: 55, riesgo: 30 } });
+  if (puntos) vivos.puntos = PUNTOS.map((p) => hud.punto({ id: p.id, ancla: ancla(p.ancla), n: p.n, titulo: p.titulo, estado: p.estado, al: (c) => abrirPunto(p, c) }));
+  return hud;
+}
+async function abrirPunto(p, c) {
+  const r = await hud.hallazgo({ n: p.n, lugar: p.lugar, titulo: p.titulo, observacion: p.observacion, dice: p.dice, correcta: p.correcta, porque: p.porque, punto: { id: p.id, nombre: p.titulo } });
+  if (c.estado() !== 'visto' && r.respuesta) {
+    c.estado('visto');
+    const vistos = vivos.puntos.filter((x) => x.estado() === 'visto').length;
+    vivos.barra.mision({ hecho: vistos });
+    if (vistos === PUNTOS.length) hud.aviso({ tono: 'ok', titulo: 'Misión cumplida', texto: 'Ya pueden pedir el sello de Gemba.', accion: { texto: 'Pedir sello', al: () => hud.sellos.pedir() } });
+  }
+}
+function etiquetasBase() {
+  vivos.etqs = [
+    hud.etiqueta({ ancla: ancla('extractor'), texto: 'Extractor apagado', sub: 'OT pendiente', tono: 'rojo' }),
+    hud.etiqueta({ ancla: ancla('laminadora2'), texto: '61 °C', sub: 'Laminadora 2', cifra: true }),
+    hud.etiqueta({ ancla: mundo.carro, texto: 'Montacargas', sub: 'Lote nuevo de vinil', lado: 'encima' }),
+  ];
+}
+const DEMOS = {
+  planta() { base(); etiquetasBase(); hud.panel({ zona: 'izq-arriba', acento: 'amarillo', sobre: 'Pista del coach', titulo: 'Busquen qué cambia en el 2.º turno', texto: 'Cada punto guarda algo que se ve y algo que alguien dice. No es lo mismo.', cerrable: true }); },
+  etiquetas() {
+    base({ medidores: false }); etiquetasBase();
+    const extra = [['adhesivo', 'Cabina de adhesivo', 'Estación 30'], ['inspeccion', 'Inspección final', 'Dos criterios distintos', 'amarillo'], ['almacen', 'Vinil', 'Dos lotes mezclados'], ['reposo', 'Reposo', 'Sin hora de entrada', 'papel'], ['laminadora1', 'Laminadora 1', 'En marcha', 'verde'], ['porton', 'Embarques'], ['tablero', 'Tablero del turno', 'Sin actualizar']];
+    for (const [a, texto, sub, tono] of extra) vivos.etqs.push(hud.etiqueta({ ancla: ancla(a), texto, sub, tono }));
+    vivos.etqs.push(hud.etiqueta({ ancla: mundo.gente.rosa, texto: 'Rosa', sub: 'Operadora', lado: 'encima' }), hud.etiqueta({ ancla: mundo.gente.chuy, texto: 'Don Chuy', sub: 'Mantenimiento', lado: 'encima' }));
+    hud.panel({ zona: 'der-arriba', titulo: 'Etiquetas ancladas', texto: 'Doce etiquetas siguen su lugar en la nave. Se acomodan solas para no encimarse, no tapan los paneles y no se salen de la pantalla.', acciones: [{ texto: 'Cambiar un valor', al: () => { vivos.etqs[1].texto((58 + Math.round(Math.random() * 9)) + ' °C', 'Laminadora 2').golpe(); } }] });
+  },
+  hallazgo() { base(); const p = PUNTOS[2]; abrirPunto(p, vivos.puntos[2]); },
+  medidores() {
+    base({ puntos: false });
+    hud.panel({ zona: 'izq-arriba', titulo: 'Medidores de recursos', texto: 'Cada decisión mueve gasto, días, confianza del cliente y riesgo de que el defecto regrese.', acciones: [
+      { texto: 'Dos días más', al: () => vivos.med.cambiar({ dias: 2 }) }, { texto: 'Gastar en inspección', al: () => vivos.med.cambiar({ gasto: 18, riesgo: -10, confianza: 6 }) }, { texto: 'El cliente se molesta', al: () => vivos.med.cambiar({ confianza: -12, riesgo: 15 }) }] });
+    setTimeout(() => vivos.med?.cambiar({ dias: 2, confianza: -8 }), 900);
+  },
+  async decision() {
+    base({ puntos: false });
+    const r = await hud.decision({ ...DECISION, votantes: MESA.personas.map((p) => p.nombre), medidores: vivos.med, alPausar: (on) => mundo.pausar(on) });
+    hud.aviso({ tono: 'info', titulo: 'La decisión quedó en el registro', texto: 'Eligieron «' + r.opcion.titulo + '»' + (r.unanime ? ', por unanimidad.' : '.') });
+  },
+  async decision2() {
+    base({ puntos: false });
+    await hud.decision({ id: 'contencion', sobre: 'Decisión rápida', pregunta: '¿Avisan hoy al cliente o esperan a tener la causa?', voto: false, medidores: vivos.med, alPausar: (on) => mundo.pausar(on),
+      opciones: [{ id: 'hoy', titulo: 'Avisar hoy', texto: 'Con lo que saben y lo que todavía no.', costo: { confianza: 8 }, consecuencia: { calidad: 'buena', titulo: 'El cliente agradece saberlo', texto: 'No tienen la causa, pero sí un plan con fechas.' } },
+        { id: 'esperar', titulo: 'Esperar a tener la causa', texto: 'Para no dar información incompleta.', costo: { dias: 3, confianza: -10 }, consecuencia: { calidad: 'mala', titulo: 'El silencio se lee mal', texto: 'El cliente se entera por una devolución más.' } }] });
+  },
+  entrevista() {
+    base({ puntos: false, medidores: false });
+    let confianza = 1;
+    vivos.ent = hud.entrevista({ personaje: { ...ROSA, ancla: mundo.gente.rosa }, confianza: { valor: confianza, max: 4, umbral: 3 }, mesa: MESA.nombre, opciones: PREGUNTAS,
+      apertura: { titulo: 'Rosa está en su estación', texto: 'Lleva ocho años en laminado. Si confía en ustedes, cuenta lo que ve.' },
+      async alPreguntar(q) {
+        await espera(650);
+        const r = RESPUESTA[q.tipo] || RESPUESTA.cerrada; confianza = Math.max(0, Math.min(4, confianza + r.d));
+        return { lineas: r.lineas, confianza, lectura: r.lectura, evidencias: q.tipo === 'evidencia' && EVID.E07 && !vivos.exp.tiene('E07') ? ['E07'] : [], por: 'al pedirle a Rosa que les enseñara el registro' };
+      } });
+  },
+  async cine() {
+    base();
+    let saltar = false;
+    hud.cine.entrar({ rotulo: 'Planta 3, línea 2', sub: 'Martes, 4:12 p.m.', alSaltar: () => { saltar = true; fin(); } });
+    const fin = () => { hud.cine.salir(); hud.aviso({ tono: 'info', texto: saltar ? 'Saltaron la escena. El caso sigue donde iba.' : 'Terminó la escena.' }); };
+    await hud.cine.titulo({ sobre: 'Yellow', titulo: 'La burbuja del DP-220', sub: 'Tres devoluciones en tres semanas', dur: 3400 }); if (saltar) return;
+    for (const [quien, texto, color] of [[SALAZAR.nombre, 'Tercera devolución en tres semanas. El cliente ya no quiere explicaciones.', SALAZAR.color], [ROSA.nombre, 'Aquí siempre lo hemos hecho igual, ingeniero.', ROSA.color], [SALAZAR.nombre, 'Entonces vamos a la línea. Quiero hechos, no historias.', SALAZAR.color]]) { await hud.subtitulo({ quien, texto, color }); if (saltar) return; }
+    fin();
+  },
+  evidencia() { base(); hud.evidencia.ganar(E_GANAR, { por: 'al preguntarle a Don Chuy por el extractor', hora: '4:12 p.m.' }); },
+  expediente() { base(); vivos.exp.ganar(COD[4]); vivos.exp.ganar(COD[6] || COD[1]); vivos.exp.abrir(); },
+  'expediente-tarjeta'() { base(); vivos.exp.ganar(E_GANAR); vivos.exp.abrir(E_GANAR); },
+  libreta() { base(); vivos.lib.abrir(); setTimeout(() => vivos.lib.anotar({ texto: 'Dos inspectores no coinciden en si la burbuja pasa.', tipo: 'hecho', punto: { id: 'inspeccion', nombre: 'Mesa de inspección' }, quien: 'Iván' }), 900); },
+  sombras() { base(); vivos.som.abrir(); },
+  colgar() { base(); const falta = HERRAMIENTAS[hud.nivel()].find((x) => !vivos.som.dominadas().includes(x.id)); setTimeout(() => vivos.som.colgar(falta.id), 500); },
+  tablero3() { base(); hud.sombras({ niveles: ['yellow', 'green', 'black'], dominadas: ['hechos', 'pareto', 'ishikawa', 'kappa', 'rr'], muelle: false }).abrir(); },
+  sellos() { base(); hud.sellos.pedir(); },
+  'sello-pedido'() { base(); hud.sellos.poner('gemba', 'pidio', { explica: 'Marta' }); hud.sellos.abrir(); },
+  'sello-cae'() { base(); hud.sellos.poner('gemba', 'pidio', { explica: 'Marta' }); setTimeout(() => hud.sellos.poner('gemba', 'sellado', { explica: 'Marta', por: 'su facilitador' }), 1200); },
+  'sello-devuelto'() { base(); hud.sellos.poner('gemba', 'pidio', { explica: 'Marta' }); setTimeout(() => hud.sellos.poner('gemba', 'devuelto', { explica: 'Marta', hora: '4:31 p.m.', nota: 'Dos notas de la libreta son opiniones marcadas como hecho. Revísenlas y vuelvan a pedirlo.' }), 1200); },
+  'sellos-completos'() { base(); for (const [id, q] of [['gemba', 'Marta'], ['dm', 'Iván'], ['analyze', 'Sofía'], ['ic', 'Luis']]) hud.sellos.poner(id, 'sellado', { explica: q, silencio: true }); hud.sellos.poner('cierre', 'pidio', { explica: 'Marta', silencio: true }); const corre = hud; setTimeout(() => corre === hud && hud.sellos.poner('cierre', 'sellado', { explica: 'Marta', por: 'su facilitador' }), 700); setTimeout(() => corre === hud && hud.sellos.abrir('cierre'), 3900); },
+  avisos() {
+    base();
+    hud.aviso({ tono: 'ok', titulo: 'Anotado en la libreta', texto: 'El hecho quedó ligado al extractor.' });
+    setTimeout(() => hud.aviso({ tono: 'alerta', titulo: 'Les quedan 10 minutos de gemba', texto: 'Faltan 4 puntos por revisar.' }), 500);
+    setTimeout(() => hud.aviso({ tono: 'mal', titulo: 'Gemba regresó con nota', texto: 'Su facilitador dejó una nota.', dur: 0, accion: { texto: 'Ver la nota', al: () => DEMOS['sello-devuelto']() } }), 1000);
+  },
+  modal() { base(); hud.modal({ titulo: '¿Cerrar el gemba?', texto: 'Les faltan 4 puntos por revisar. Si cierran ahora, esos hallazgos ya no entran a su libreta.', acciones: [{ texto: 'Seguir en la planta', tipo: 'prim' }, { texto: 'Cerrar el gemba' }] }); },
+  pausa() { base(); etiquetasBase(); hud.pausa.abrir(); },
+  async carga() {
+    reiniciar();
+    const c = hud.carga({ titulo: 'La burbuja del DP-220', pista: 'Abriendo la nave' });
+    const pasosC = [[0.18, 'Abriendo la nave'], [0.42, 'Encendiendo las laminadoras'], [0.67, 'Llamando al segundo turno'], [0.9, 'Repartiendo el expediente']];
+    for (const [v, txt] of pasosC) { await espera(Q.has('fijo') ? 60 : 520); c.avance(v, txt); }
+    if (Q.has('fijo')) return;
+    await espera(450); await c.lista(); DEMOS.planta();
+  },
+  vacio() { base({ puntos: false, medidores: false }); hud.libreta({ notas: [], muelle: false }).abrir(); hud.expediente({ evidencias: {}, ganadas: [] }).abrir(); },
+  error() { reiniciar(); hud.error({ detalle: 'No se pudo leer privado/historia.json', salirA: 'kit_hud.html' }); },
+  reloj() {
+    base(); etiquetasBase();
+    let m = 13 * 60 + 40;
+    hud.panel({ zona: 'izq-arriba', titulo: 'Reloj de planta', texto: 'La hora avanza con el caso. Al cambiar el turno cambia el color del reloj y la luz de la nave.' });
+    vivos.barra.reloj(m);
+    tics.push(setInterval(() => { m = (m + 5) % 1440; vivos.barra.reloj(m); const hh = Math.floor(m / 60); mundo.turno(hh >= 6 && hh < 14 ? 1 : hh >= 14 && hh < 22 ? 2 : 3); }, 420));
+  },
+  mision() {
+    base(); let n = 2;
+    tics.push(setInterval(() => { n++; if (n <= 6) { vivos.barra.mision({ hecho: n }); vivos.puntos[n - 1]?.estado('visto'); } else if (n === 8) vivos.barra.mision({ sobre: 'Misión', texto: 'Entrevisten a dos personas de la línea', hecho: 0, total: 2 }); }, 1500));
+  },
+  ajustes() {
+    base({ medidores: false });
+    const lectura = h('b', { class: 'k-panel__cifra', text: '0 %' });
+    const calc = () => { const t = temp.valor(), p = pres.valor(), s = tiempo.valor(); const malo = Math.max(0, Math.abs(t - 62) * 1.1 + Math.abs(p - 4.2) * 6 + Math.abs(s - 90) * 0.12 + (extr.valor() ? 0 : 9)); lectura.textContent = malo.toFixed(1) + ' %'; lectura.dataset.tono = malo < 3 ? 'ok' : malo < 8 ? '' : 'mal'; };
+    const temp = deslizador({ etiqueta: 'Temperatura de platina', min: 40, max: 80, paso: 1, valor: 68, unidad: '°C', zona: { de: 58, a: 66 }, marcas: [40, 50, 60, 70, 80], al: calc });
+    const tiempo = deslizador({ etiqueta: 'Tiempo abierto', min: 30, max: 180, paso: 5, valor: 140, unidad: 's', zona: { de: 75, a: 105 }, marcas: [30, 90, 180], al: calc });
+    const pres = perilla({ etiqueta: 'Presión del rodillo', min: 2, max: 6, paso: 0.1, valor: 4.8, unidad: 'bar', al: calc });
+    const extr = interruptor({ etiqueta: 'Extractor', sub: 'Área de adhesivo', valor: false, al: calc });
+    const modo = segmentos({ etiqueta: 'Turno de la corrida', opciones: [{ id: '1', texto: '1.er turno' }, { id: '2', texto: '2.º turno' }], valor: '2', al: (v) => mundo.turno(+v) });
+    const flujo = pasos({ pasos: ['Ajustar', 'Correr 10 piezas', 'Medir', 'Decidir'], actual: 0 });
+    hud.panel({ zona: 'der-arriba', sobre: 'Laminadora 2', titulo: 'Ajustes de la corrida', nodo: h('div', { style: { display: 'grid', gap: 'var(--e4)' } }, flujo.el, temp.el, tiempo.el, h('div', { style: { display: 'flex', gap: 'var(--e4)', alignItems: 'center' } }, pres.el, extr.el), modo.el),
+      acciones: [{ texto: 'Correr 10 piezas', tipo: 'prim', icono: 'seguir', al: () => { flujo.ir(Math.min(3, flujo.actual() + 1)); hud.aviso({ tono: 'info', texto: 'Aquí el caso corre la máquina y entrega las piezas a medir.' }); } }] });
+    hud.panel({ zona: 'izq-arriba', sobre: 'Burbuja esperada', nodo: lectura, texto: 'Cifra de muestra: se mueve con los ajustes para probar los controles.' });
+    calc();
+  },
+  piezas() { reiniciar(); piezas(); },
+};
+
+/* Catálogo de piezas sueltas, en papel y en vidrio */
+function piezas() {
+  const caja = (sup, titulo, sub, ...hijos) => h('section', { class: 'g-caja k-' + sup }, h('h2', null, titulo, sub && h('small', { text: sub })), hijos);
+  const fila = (...x) => h('div', { class: 'g-fila' }, x);
+  const juego = (sup) => [
+    caja(sup, 'Botones', 'Dicen lo que hacen. Radio pequeño: se oprimen.', fila(boton({ texto: 'Pedir sello', tipo: 'prim', icono: 'sello' }), boton({ texto: 'Expediente', icono: 'expediente', cuenta: '4 de 18' }), boton({ texto: 'Anotar', icono: 'libreta' }), boton({ icono: 'pausa', titulo: 'Pausa' })),
+      fila(boton({ texto: 'Tomar esta decisión', tipo: 'prim', tam: 'grande' }), boton({ texto: 'Sellado', tipo: 'ok', icono: 'check' }), boton({ texto: 'Saltar la escena', icono: 'saltar', tecla: 'Esc' })), fila(boton({ texto: 'Todavía no', tam: 'chico' }), boton({ texto: 'Ver la nota', tam: 'chico', tipo: 'plano' }), boton({ texto: 'No disponible', inactivo: true }))),
+    caja(sup, 'Segmentos, interruptor y pasos', 'Elegir una de varias, prender o apagar, saber en qué paso van.', fila(segmentos({ etiqueta: 'Turno', opciones: [{ id: 1, texto: '1.er turno' }, { id: 2, texto: '2.º turno' }, { id: 3, texto: '3.er turno' }], valor: 2 }).el),
+      fila(interruptor({ etiqueta: 'Extractor', sub: 'Área de adhesivo', valor: true }).el, interruptor({ etiqueta: 'Reducir movimiento', valor: false }).el), fila(pasos({ pasos: ['Ajustar', 'Correr', 'Medir', 'Decidir'], actual: 2 }).el)),
+    caja(sup, 'Deslizador y perilla', 'Para ajustes de máquina. El valor va en cifra grande; la zona verde es la ventana del proceso.',
+      h('div', { class: 'g-col2' }, h('div', { style: { display: 'grid', gap: 'var(--e4)' } }, deslizador({ etiqueta: 'Temperatura de platina', min: 40, max: 80, valor: 61, unidad: '°C', zona: { de: 58, a: 66 }, marcas: [40, 50, 60, 70, 80] }).el, deslizador({ etiqueta: 'Tiempo abierto', min: 30, max: 180, paso: 5, valor: 150, unidad: 's', zona: { de: 75, a: 105 }, marcas: [30, 90, 180] }).el),
+        h('div', { class: 'g-fila' }, perilla({ etiqueta: 'Presión del rodillo', min: 2, max: 6, paso: 0.1, valor: 4.2, unidad: 'bar' }).el, perilla({ etiqueta: 'Velocidad', min: 0, max: 100, paso: 5, valor: 65, unidad: '%' }).el))),
+    caja(sup, 'Chips, lista y campo', 'Estado en una palabra, lista de revisión y entrada de texto.', fila(...[['ok', 'Hecho'], ['alerta', 'Opinión'], ['mal', 'Devuelto'], ['info', 'Pide evidencia'], ['neutro', 'Cerrada'], ['nivel', 'Yellow']].map(([tono, t]) => h('span', { class: 'k-chip', data: { tono }, text: t })), h('span', { class: 'k-chip', text: 'Sin clasificar' })),
+      h('ul', { class: 'k-lista', style: { marginBottom: 'var(--e4)' } }, h('li', { data: { ok: 'si' }, text: 'Visitaron los 6 puntos de la planta' }), h('li', { data: { ok: 'no' }, text: 'Entrevistaron al menos a dos personas' }), h('li', { text: 'Explican por qué con sus palabras' })),
+      h('input', { class: 'k-campo', type: 'text', placeholder: 'Escriban su pregunta', 'aria-label': 'Campo de muestra' })),
+  ];
+  const el = h('div', { class: 'g-piezas', id: 'g-piezas' },
+    h('header', null, h('h1', { text: 'Piezas del kit' }), h('p', { text: 'Los controles sueltos en las dos superficies: papel para leer y capturar, vidrio para flotar sobre la escena. Todo se usa con teclado y el foco se ve en amarillo.' })),
+    h('div', { class: 'g-rej' }, juego('papel').flatMap((c, i) => [c, juego('vidrio')[i]]),
+      h('section', { class: 'g-caja k-vidrio g-ancha' }, h('h2', null, 'Tarjeta de evidencia', h('small', { text: 'La misma anatomía que la tarjeta de papel de la caja: franja roja con el código, título, origen en gris, texto corto, esquina cortada y pie.' })),
+        h('div', { class: 'g-evs' }, h('span', { class: 'k-ev-sombra' }, tarjetaEvidencia({ codigo: E_GANAR, ...EVID[E_GANAR], caja: 'Yellow', n: COD.indexOf(E_GANAR) + 1, total: COD.length })), h('span', { class: 'k-ev-sombra' }, tarjetaEvidencia({ codigo: COD[2], ...EVID[COD[2]], caja: 'Yellow', n: 3, total: COD.length })),
+          h('span', { class: 'k-ev-sombra' }, tarjetaEvidencia({ codigo: COD[0], ...EVID[COD[0]], caja: 'Yellow', n: 1, total: COD.length }, { tam: 'mini' })), h('span', { class: 'k-ev-sombra' }, tarjetaEvidencia({ codigo: COD[1], falta: true }, { tam: 'mini' })))),
+      h('section', { class: 'g-caja k-vidrio' }, h('h2', null, 'Sellos', h('small', { text: 'Pendiente, en curso, pidió sello, sellado y devuelto con nota.' })), tiraSellos({ llamada: { estado: 'sellado', explica: 'Sofía' }, junta: { estado: 'sellado', explica: 'Luis' }, gemba: { estado: 'devuelto', explica: 'Marta' }, dm: { estado: 'pidio', explica: 'Iván' }, analyze: 'curso' }, { grande: true })),
+      h('section', { class: 'g-caja k-papel' }, h('h2', null, 'Sellos sobre papel', h('small', { text: 'La misma tira para hojas y reportes.' })), tiraSellos({ llamada: { estado: 'sellado', explica: 'Sofía' }, junta: { estado: 'sellado', explica: 'Luis' }, gemba: { estado: 'devuelto', explica: 'Marta' }, dm: { estado: 'pidio', explica: 'Iván' }, analyze: 'curso' }, { grande: true })),
+      h('section', { class: 'g-caja k-papel g-ancha' }, h('h2', null, 'Tablero de sombras', h('small', { text: 'Cada herramienta es una silueta hasta que la mesa la domina. Entonces se cuelga con el color de su nivel.' })), hud.sombras({ niveles: ['yellow', 'green', 'black'], dominadas: ['hechos', 'pareto', 'ishikawa', 'rr', 'cpk', 'perdidas'], muelle: false }).tablero()),
+      h('section', { class: 'g-caja k-vidrio g-ancha' }, h('h2', null, 'Iconos', h('small', { text: 'Dibujados en trazo, sin emojis. ico(nombre) devuelve el SVG.' })), h('div', { class: 'g-fila', style: { gap: 'var(--e4)' } }, ICONOS.map((n) => h('span', { style: { display: 'grid', justifyItems: 'center', gap: '4px', width: '76px', font: 'var(--t-1)/1.1 var(--txt)', opacity: '.9' } }, h('span', { style: { fontSize: '1.7rem', display: 'flex' } }, ico(n)), n)))),
+      h('section', { class: 'g-caja k-papel g-ancha' }, h('h2', null, 'Estado vacío', h('small', { text: 'Para paneles y cajones que todavía no tienen nada.' })), vacio({ icono: 'libreta', titulo: 'La libreta está vacía', texto: 'Anoten lo que ven en cada punto de la planta.', accion: { texto: 'Ir a la planta', tipo: 'prim' } }))));
+  hud.capas.panel.append(el);
+}
+
+/* ───────────── Menú de la galería ───────────── */
+const GRUPOS = [
+  ['La planta', [['planta', 'Vista de planta'], ['etiquetas', 'Etiquetas ancladas'], ['hallazgo', 'Tarjeta de hallazgo'], ['ajustes', 'Controles de máquina'], ['reloj', 'Reloj y turno'], ['mision', 'Misión que avanza'], ['medidores', 'Medidores']]],
+  ['Momentos', [['decision', 'Decisión con voto secreto'], ['decision2', 'Decisión directa'], ['entrevista', 'Entrevista'], ['cine', 'Cinemática']]],
+  ['Lo que ganan', [['evidencia', 'Ganar una evidencia'], ['expediente', 'Expediente'], ['expediente-tarjeta', 'Tarjeta abierta'], ['libreta', 'Libreta de gemba'], ['sombras', 'Tablero de sombras'], ['colgar', 'Colgar una herramienta'], ['tablero3', 'Tablero de los tres niveles']]],
+  ['Sellos', [['sellos', 'Pedir sello'], ['sello-pedido', 'Sello pedido'], ['sello-cae', 'Sello que cae'], ['sello-devuelto', 'Devuelto con nota'], ['sellos-completos', 'Los siete sellos']]],
+  ['Sistema', [['avisos', 'Avisos'], ['modal', 'Modal'], ['pausa', 'Menú de pausa'], ['carga', 'Pantalla de carga'], ['vacio', 'Estado vacío'], ['error', 'Sin datos del caso']]],
+  ['Piezas', [['piezas', 'Catálogo de controles']]],
+];
+const gal = document.getElementById('galeria'), menu = document.getElementById('g-menu'), abre = document.getElementById('g-abre'), grupos = document.getElementById('g-grupos');
+let actual = '';
+function correr(nombre) {
+  if (!DEMOS[nombre]) nombre = 'planta';
+  actual = nombre; abrirMenu(false);
+  for (const b of grupos.querySelectorAll('button[data-demo]')) b.setAttribute('aria-current', b.dataset.demo === nombre);
+  try { history.replaceState(null, '', '?' + new URLSearchParams({ ...Object.fromEntries(Q), demo: nombre })); } catch (e) { /* archivo local */ }
+  return DEMOS[nombre]();
+}
+function abrirMenu(on) { menu.hidden = !on; abre.setAttribute('aria-expanded', on); if (on) menu.querySelector('[aria-current="true"]')?.focus(); }
+for (const [nombre, lista] of GRUPOS) grupos.append(h('div', { class: 'g-grupo' }, h('h3', { text: nombre }), h('div', null, lista.map(([id, t]) => h('button', { type: 'button', data: { demo: id }, text: t, onclick: () => correr(id) })))));
+grupos.append(h('div', { class: 'g-grupo' }, h('h3', { text: 'Nivel' }), h('div', null, ['yellow', 'green', 'black'].map((n) => h('button', { type: 'button', text: n[0].toUpperCase() + n.slice(1), onclick: () => { vivos.nivel = n; correr(actual); } })))));
+abre.addEventListener('click', () => abrirMenu(menu.hidden));
+document.addEventListener('keydown', (e) => { if (e.altKey && e.key.toLowerCase() === 'g') { e.preventDefault(); abrirMenu(menu.hidden); } else if (e.key === 'Escape' && !menu.hidden) { abrirMenu(false); abre.focus(); } });
+if (Q.has('limpio')) gal.hidden = true;
+if (Q.get('nivel')) vivos.nivel = Q.get('nivel');
+if (Q.has('quieto')) document.documentElement.classList.add('k-quieto');
+
+/* Con ?registro=1 carga el registro real, para probar la conversación entre los dos módulos. */
+if (Q.has('registro')) {
+  /* La galería no deja rastro: al salir regresa el registro de este navegador a como estaba. */
+  const LLAVE = 'dm_registro_v1', previo = localStorage.getItem(LLAVE);
+  await new Promise((res) => { const sc = document.createElement('script'); sc.src = 'js/registro.js'; sc.onload = sc.onerror = res; document.head.append(sc); });
+  const regresar = () => { try { previo == null ? localStorage.removeItem(LLAVE) : localStorage.setItem(LLAVE, previo); } catch (e) { /* sin almacenamiento no hay nada que regresar */ } };
+  addEventListener('pagehide', regresar); addEventListener('beforeunload', regresar);
+  if (window.DM_REG) {
+    DM_REG.config({ caso: 'yellow', mesa: 'Mesa de ensayo', conectar: false });
+    DM_REG.definirMesa({ nombre: 'Mesa de ensayo', personas: MESA.personas });
+    DM_REG.etapa('gemba');
+  }
+}
+
+window.__kit = { listo: false, demo: correr, get hud() { return hud; }, get vivos() { return vivos; }, mundo };
+try { const p = correr(Q.get('demo') || 'planta'); p?.catch?.((e) => console.error(e)); } catch (e) { console.error(e); }
+window.__kit.listo = true;
+</script>
+</body>
+</html>

@@ -101,7 +101,7 @@
   }
   function firma(t) { return JSON.stringify(Object.keys(t).sort().map(function (k) { return [k, t[k].loc || "", (t[k].sop || []).slice().sort()]; })); }
   function guardar() { try { app.guardar(); } catch (e) {} }
-  function decir(t) { var v = $(".cz-sr"); if (v) { v.textContent = ""; setTimeout(function () { v.textContent = t; }, 30); } }
+  function decir(t) { if (!raiz) return; var v = $(".cz-sr"); if (v) { v.textContent = ""; setTimeout(function () { v.textContent = t; }, 30); } }
 
   /* ---------- Validación del tablero ---------- */
   function validar(tab) {
@@ -450,19 +450,24 @@
       decir(id + " sostiene ahora: " + CARTAS[k].t);
     } else return false;
     sel = null; guardar(); pintar();
+    if (!raiz) return true;
     var el = raiz.querySelector('[data-cz-drop="' + (CARTAS[id] ? (t[id].loc || "pool") : dest) + '"]');
     if (el && !RM.matches) { el.classList.add("cz-cae"); setTimeout(function () { el.classList.remove("cz-cae"); }, 520); }
     return true;
   }
 
-  function hacerValidar() {
+  /* Valida lo que hay en el tablero y lo deja guardado con su firma. La usan el cuaderno y la planta 3D. */
+  function registrarValidacion() {
     var z = cz(), s = app.estado(), v = validar(z.tablero);
     v.firma = firma(z.tablero); v.ts = Date.now();
     z.validado = v;
     z.intentos = (z.intentos || 0) + 1; nuevo.res = true;
     if (v.personaEnCadena && !z.marcas.culpa_tablero) { z.marcas.culpa_tablero = true; s.flags = s.flags || {}; s.flags.culpa = (s.flags.culpa || 0) + 1; }
     guardar(); pintar();
-    var r = $(".cz-res"); if (r && r.scrollIntoView) r.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" });
+    return v;
+  }
+  function hacerValidar() {
+    var v = registrarValidacion(), r = $(".cz-res"); if (r && r.scrollIntoView) r.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" });
     decir((v.raiz ? "Causa raíz demostrada. " : v.directa ? "Solo la causa directa. " : "Aún no hay causa demostrada. ") + v.demostrados + " de 8 eslabones. " + v.trampas.length + " trampas.");
   }
 
@@ -720,5 +725,8 @@
   }
   function conectar(a) { app = a; }
 
-  window.DM_CAUSA = { abrir: abrir, cerrar: cerrar, conectar: conectar, ruta: ruta, rutaLocal: rutaLocal, validar: validar, CARTAS: CARTAS };
+  window.DM_CAUSA = { abrir: abrir, cerrar: cerrar, conectar: conectar, ruta: ruta, rutaLocal: rutaLocal, validar: validar, CARTAS: CARTAS,
+    /* Reglas y datos sin pantalla, para la mesa de trabajo de la planta 3D (js/yellow/) */
+    _t: { RAMAS: RAMAS, PREG: PREG, ESL: ESL, ORDEN: ORDEN, DECS: DECS, INI: INI, estado: cz, firma: firma, evs: evs, gVistos: gVistos, tituloSop: tituloSop, colocar: colocar, registrarValidacion: registrarValidacion,
+      disponible: disponible, siguiente: siguiente, medidores: medidores, efecto: efecto, decidir: decidir, reiniciarDecisiones: reiniciarDecisiones } };
 })();

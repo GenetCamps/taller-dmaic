@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sala de pruebas del kit 3D. Taller DMAIC</title>
+<meta name="description" content="Sala de pruebas del kit 3D de la academia: nave, piezas, personajes, cámara, cine, sonido y voz.">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  /* Interfaz mínima de la sala de pruebas. El HUD definitivo es de otro módulo: aquí solo hay lo necesario para probar el kit. */
+  html, body { height: 100%; margin: 0; background: var(--noche); color: var(--vidrio-txt); font: var(--t0)/1.45 var(--txt); overflow: hidden; }
+  #escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-escena); outline: none; }
+  #escena:focus-visible { outline: 3px solid var(--amarillo); outline-offset: -3px; }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+  .ks-salto { position: fixed; left: var(--e4); top: -80px; z-index: var(--z-aviso); background: var(--amarillo); color: var(--tinta); padding: var(--e2) var(--e4); font: 600 var(--t0) var(--disp); border-radius: var(--r-s); }
+  .ks-salto:focus { top: var(--e4); }
+
+  .ks-placa { background: var(--vidrio-f); border-top: var(--filo) solid var(--rojo); clip-path: var(--placa); }
+  .ks-titulo { position: fixed; left: var(--e4); top: var(--e4); z-index: var(--z-hud); padding: var(--e3) var(--e6) var(--e3) var(--e4); max-width: 46ch; }
+  .ks-titulo h1 { margin: 0; font: 600 var(--t3)/1.1 var(--disp); }
+  .ks-titulo p { margin: var(--e1) 0 0; color: var(--vidrio-txt-s); font-size: var(--t-1); }
+
+  .ks-medidor { position: fixed; right: var(--e4); top: var(--e4); z-index: var(--z-hud); padding: var(--e3) var(--e6) var(--e3) var(--e4); display: grid; grid-template-columns: auto auto; gap: 0 var(--e4); align-items: end; }
+  .ks-medidor .cifra { font-size: var(--t5); }
+  .ks-medidor small { color: var(--vidrio-txt-s); font-size: var(--t-1); display: block; }
+  .ks-medidor .ks-linea { grid-column: 1 / -1; color: var(--vidrio-txt-s); font-size: var(--t-1); margin-top: var(--e1); }
+
+  .ks-barra { position: fixed; left: var(--e4); right: var(--e4); bottom: var(--e4); z-index: var(--z-hud); display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); padding: var(--e3) var(--e5) var(--e3) var(--e4); align-items: end;
+    transition: opacity var(--medio) var(--ease), transform var(--medio) var(--ease); }
+  .ks-grupo { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; }
+  .ks-corte { flex-basis: 100%; height: 0; }
+  .ks-grupo > span, .ks-grupo > label { color: var(--vidrio-txt-s); font-size: var(--t-1); }
+  .ks-fila { display: flex; gap: var(--e1); flex-wrap: wrap; align-items: center; }
+  .ks-bt { border: 1px solid var(--vidrio-borde); background: transparent; color: var(--vidrio-txt); font: 600 var(--t0)/1.1 var(--disp); padding: var(--e2) var(--e3); border-radius: var(--r-s); cursor: pointer; white-space: nowrap;
+    transition: background var(--rapido) var(--ease), color var(--rapido) var(--ease), transform var(--rapido) var(--ease); }
+  .ks-bt:hover { background: var(--vidrio-borde); }
+  .ks-bt:active { transform: translateY(1px); }
+  .ks-bt[aria-pressed="true"] { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+  .ks-bt.ks-pri { background: var(--rojo); border-color: var(--rojo); }
+  .ks-bt.ks-pri:hover { background: var(--rojo-o); }
+  .ks-barra select { background: var(--noche); border: 1px solid var(--vidrio-borde); border-radius: var(--r-s); padding: var(--e2) var(--e2); font: 600 var(--t0)/1.1 var(--disp); }
+  .ks-barra input[type="range"] { width: 96px; accent-color: var(--amarillo); }
+  .ks-nota { color: var(--vidrio-txt-s); font-size: var(--t-1); }
+
+  /* Etiquetas que siguen a los personajes (decorativas: la selección por teclado está en la barra) */
+  .ks-etq { position: fixed; left: 0; top: 0; z-index: var(--z-ancla); pointer-events: none; white-space: nowrap; font: 600 var(--t-1)/1 var(--disp); padding: var(--e1) var(--e2); background: var(--vidrio-f); border-left: 3px solid var(--pizarra-c);
+    opacity: 0; transition: opacity var(--medio) var(--ease); will-change: transform; }
+  .ks-etq.ks-ve { opacity: 1; }
+  .ks-etq[data-rol="operador"] { border-left-color: var(--rojo); }
+  .ks-etq[data-rol="calidad"] { border-left-color: var(--verde); }
+  .ks-etq[data-rol="supervisor"] { border-left-color: var(--azul); }
+  .ks-etq.ks-sel { background: var(--papel); color: var(--tinta); }
+
+  /* Cine: rótulo, subtítulo, decisión y botón de saltar */
+  .ks-rotulo { position: fixed; left: var(--e7); top: 17%; z-index: var(--z-cine); max-width: 30ch; border-left: var(--filo) solid var(--rojo); padding-left: var(--e4);
+    opacity: 0; transform: translateX(-16px); transition: opacity var(--lento) var(--ease), transform var(--lento) var(--ease); pointer-events: none; }
+  .ks-rotulo.ks-ve { opacity: 1; transform: none; }
+  .ks-rotulo b { display: block; font: 600 var(--t5)/1.05 var(--disp); text-shadow: 0 2px 14px var(--noche); }
+  .ks-rotulo span { display: block; margin-top: var(--e2); font-size: var(--t1); color: var(--vidrio-txt-s); text-shadow: 0 1px 8px var(--noche); }
+  .ks-sub { position: fixed; left: 50%; bottom: 4.2%; z-index: var(--z-cine); transform: translate(-50%, 8px); width: min(880px, 86vw); text-align: center; opacity: 0;
+    transition: opacity var(--medio) var(--ease), transform var(--medio) var(--ease); pointer-events: none; }
+  .ks-sub.ks-ve { opacity: 1; transform: translate(-50%, 0); }
+  .ks-sub b { display: inline-block; font: 600 var(--t0)/1 var(--disp); color: var(--amarillo); margin-bottom: var(--e1); }
+  .ks-sub p { margin: 0; font: 500 var(--t2)/1.3 var(--txt); text-shadow: 0 1px 6px var(--noche), 0 0 2px var(--noche); }
+  .ks-saltar { position: fixed; right: var(--e5); top: var(--e5); z-index: var(--z-cine); display: none; background: var(--vidrio-f); }
+  .ks-decision { position: fixed; left: 50%; top: 50%; z-index: var(--z-modal); transform: translate(-50%, -46%); width: min(680px, 92vw); padding: var(--e5) var(--e6) var(--e5) var(--e5);
+    opacity: 0; visibility: hidden; transition: opacity var(--medio) var(--ease), transform var(--medio) var(--ease), visibility 0s linear var(--medio); }
+  .ks-decision.ks-ve { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition-delay: 0s; }
+  .ks-decision h2 { margin: 0 0 var(--e4); font: 600 var(--t3)/1.15 var(--disp); }
+  .ks-decision ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }
+  .ks-op { width: 100%; text-align: left; border: 1px solid var(--vidrio-borde); background: transparent; border-radius: var(--r); padding: var(--e3) var(--e4); cursor: pointer; display: grid; gap: 2px;
+    transition: background var(--rapido) var(--ease), border-color var(--rapido) var(--ease); }
+  .ks-op:hover { background: var(--vidrio-borde); border-color: var(--amarillo); }
+  .ks-op b { font: 600 var(--t1)/1.2 var(--disp); }
+  .ks-op span { color: var(--vidrio-txt-s); font-size: var(--t-1); }
+
+  body.ks-cine .ks-barra, body.ks-cine .ks-titulo, body.ks-cine .ks-medidor { opacity: 0; pointer-events: none; transform: translateY(8px); }
+  body.ks-cine .ks-saltar { display: block; }
+  body.ks-cine .ks-etq { opacity: 0; }
+  body.ks-limpio .ks-barra, body.ks-limpio .ks-titulo, body.ks-limpio .ks-medidor, body.ks-limpio .ks-etq { display: none; }
+
+  .ks-carga { position: fixed; inset: 0; z-index: var(--z-aviso); display: grid; place-items: center; background: var(--noche); transition: opacity var(--lento) var(--ease), visibility 0s linear var(--lento); }
+  .ks-carga.ks-fuera { opacity: 0; visibility: hidden; }
+  .ks-carga div { padding: var(--e4) var(--e7) var(--e4) var(--e5); }
+  .ks-carga b { font: 600 var(--t3)/1.1 var(--disp); display: block; }
+  .ks-carga span { color: var(--vidrio-txt-s); font-size: var(--t0); }
+  @media (max-width: 1100px) { .ks-titulo p { display: none; } .ks-medidor .ks-linea { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+</script>
+</head>
+<body>
+<a class="ks-salto" href="#ks-barra">Ir a los controles</a>
+<canvas id="escena" role="img" aria-label="Nave de práctica con una línea corta: carga, prensa e inspección. Con el lienzo enfocado, las flechas caminan, Q y E giran, más y menos acercan."></canvas>
+
+<header class="ks-titulo ks-placa">
+  <h1>Sala de pruebas del kit 3D</h1>
+  <p>Una línea de práctica para probar nave, piezas, personajes, cámara, cine, sonido y voz. No es ninguno de los casos.</p>
+</header>
+
+<aside class="ks-medidor ks-placa" aria-label="Rendimiento">
+  <div><small>Milisegundos por cuadro</small><b class="cifra" id="ks-ms">0.0</b></div>
+  <div><small>Cuadros por segundo</small><b class="cifra" id="ks-fps">0</b></div>
+  <div class="ks-linea" id="ks-info">Midiendo</div>
+</aside>
+
+<div id="ks-etqs" aria-hidden="true"></div>
+
+<div class="ks-rotulo" id="ks-rotulo" aria-live="polite"><b></b><span></span></div>
+<div class="ks-sub" id="ks-sub" aria-live="polite"><b></b><p></p></div>
+<button type="button" class="ks-bt ks-saltar" id="ks-saltar">Saltar la escena</button>
+<section class="ks-decision ks-placa" id="ks-decision" role="dialog" aria-modal="true" aria-labelledby="ks-pregunta">
+  <h2 id="ks-pregunta"></h2>
+  <ol id="ks-opciones"></ol>
+</section>
+
+<nav class="ks-barra ks-placa" id="ks-barra" aria-label="Controles de la sala de pruebas">
+  <div class="ks-grupo" role="group" aria-label="Cambiar de turno">
+    <span>Cambiar de turno</span>
+    <div class="ks-fila" id="ks-turnos">
+      <button type="button" class="ks-bt" data-turno="1" aria-pressed="true">Primero</button>
+      <button type="button" class="ks-bt" data-turno="2" aria-pressed="false">Segundo</button>
+      <button type="button" class="ks-bt" data-turno="3" aria-pressed="false">Tercero</button>
+    </div>
+  </div>
+  <div class="ks-grupo" role="group" aria-label="Volar a una vista">
+    <span>Volar a</span>
+    <div class="ks-fila" id="ks-vistas">
+      <button type="button" class="ks-bt" data-vista="general">Toda la línea</button>
+      <button type="button" class="ks-bt" data-vista="carga">Carga</button>
+      <button type="button" class="ks-bt" data-vista="prensa">Prensa</button>
+      <button type="button" class="ks-bt" data-vista="inspeccion">Inspección</button>
+      <button type="button" class="ks-bt" data-vista="arriba">Desde arriba</button>
+      <button type="button" class="ks-bt" data-vista="pasillo">Pasillo</button>
+    </div>
+  </div>
+  <div class="ks-grupo">
+    <span>Escena con decisión</span>
+    <div class="ks-fila"><button type="button" class="ks-bt ks-pri" id="ks-cine">Ver el paro en la prensa</button></div>
+  </div>
+  <div class="ks-grupo">
+    <label for="ks-calidad">Calidad de imagen</label>
+    <div class="ks-fila">
+      <select id="ks-calidad">
+        <option value="auto">Automática</option>
+        <option value="alta">Alta</option>
+        <option value="media">Media</option>
+        <option value="baja">Baja</option>
+      </select>
+    </div>
+  </div>
+  <span class="ks-corte" aria-hidden="true"></span>
+  <div class="ks-grupo" role="group" aria-label="Pedir un gesto">
+    <label for="ks-quien">Pedir un gesto a</label>
+    <div class="ks-fila">
+      <select id="ks-quien">
+        <option value="carga">Operadora</option>
+        <option value="inspeccion">Inspector</option>
+        <option value="supervision">Supervisora</option>
+      </select>
+      <span class="ks-fila" id="ks-gestos">
+        <button type="button" class="ks-bt" data-gesto="asentir">Asentir</button>
+        <button type="button" class="ks-bt" data-gesto="negar">Negar</button>
+        <button type="button" class="ks-bt" data-gesto="hombros">Encoger hombros</button>
+        <button type="button" class="ks-bt" data-gesto="senalar">Señalar la prensa</button>
+        <button type="button" class="ks-bt" data-gesto="bajarMirada">Bajar la mirada</button>
+        <button type="button" class="ks-bt" data-gesto="saludar">Saludar</button>
+      </span>
+    </div>
+  </div>
+  <div class="ks-grupo" role="group" aria-label="Sonido y voz">
+    <span>Sonido y voz</span>
+    <div class="ks-fila">
+      <button type="button" class="ks-bt" id="ks-sonido" aria-pressed="false">Activar el sonido</button>
+      <label class="ks-nota" for="ks-vol">Volumen</label><input type="range" id="ks-vol" min="0" max="1" step="0.05" value="0.6">
+      <button type="button" class="ks-bt" id="ks-voz" aria-pressed="true">Voz del sistema</button>
+    </div>
+  </div>
+</nav>
+
+<div class="ks-carga" id="ks-carga" role="status"><div class="ks-placa"><b>Armando la nave</b><span id="ks-carga-txt">Cargando modelos y luces</span></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { crearMundo, hayWebGL2 } from './js/kit/motor.js';
+import { crearNave } from './js/kit/nave.js';
+import * as P from './js/kit/piezas.js';
+import { mat, pintado, plastico, mate, DISP } from './js/kit/materiales.js';
+import { crearActor } from './js/kit/personajes.js';
+import { crearCine } from './js/kit/cine.js';
+import { crearSonido } from './js/kit/sonido.js';
+import { crearVoz } from './js/kit/voz.js';
+
+const $ = s => document.querySelector(s), PI = Math.PI;
+const T = { modulos: Math.round(performance.now()) }, marca = k => { T[k] = Math.round(performance.now()); };   // tiempos de arranque, para pruebas
+const q = new URLSearchParams(location.search);
+if (q.has('limpio')) document.body.classList.add('ks-limpio');
+
+if (!hayWebGL2()) {
+  $('#ks-carga b').textContent = 'Este equipo no puede mostrar la planta en 3D';
+  $('#ks-carga-txt').textContent = 'Abran la página en Edge o Chrome actualizado.';
+  throw new Error('sin WebGL 2');
+}
+
+/* ───────────── mundo, nave, sonido y voz ───────────── */
+const turno0 = +q.get('turno') || 1;
+const mundo = crearMundo({ lienzo: '#escena', calidad: q.get('calidad') || 'auto', reducido: q.has('reducido') ? true : undefined,
+  camara: { p: [2.2, 4.4, 11.8], t: [.2, 1.15, -.4], polar: [.25, 1.52] } });
+const cam = mundo.cam;
+const zL = -.35, ALTO = .86;                       // eje de la línea y altura de trabajo
+
+const nave = crearNave(mundo, {
+  ancho: 48, fondo: 34, centroZ: 1, turno: turno0,
+  zonaActiva: { x0: -11.5, x1: 10.5, z0: -3.3, z1: 6 },
+  ventanas: { muros: ['fondo', 'izq', 'der'] },
+  columnas: { cada: 16, desfase: -4 },
+  portones: [{ muro: 'izq', pos: 3.3, ancho: 4.6, alto: 4.6, abierto: .8, rotulo: 'Andén 2' }, { muro: 'der', pos: 3.3, ancho: 4.6, alto: 4.6, abierto: .2, rotulo: 'Andén 3' }],
+  pasillos: [{ centro: 3.3, ancho: 2.6, de: -23, a: 23, color: '#2E9461', opacidad: .42 }],
+  zonas: [
+    { x0: -8.9, z0: -2.3, x1: -5.3, z1: 1.25, rotulo: '10' },
+    { x0: -1.95, z0: -1.7, x1: 2.6, z1: 1.45, rotulo: '20', achurado: { x0: -1.95, z0: 1.15, x1: 2.6, z1: 1.45 } },
+    { x0: 5.2, z0: -2.3, x1: 8.7, z1: 1.25, rotulo: '30' },
+    { x0: 7.05, z0: .02, x1: 8.05, z1: .9, color: 'rojo', relleno: 'rojo', opacidad: .22 }
+  ],
+  letreros: [
+    { num: '10', nombre: 'Carga', sub: 'Material al ritmo de la línea', x: -6.3, z: zL, y: 3.95 },
+    { num: '20', nombre: 'Prensa', sub: 'Formado en caliente', x: 0, z: zL, y: 4.45, activo: true },
+    { num: '30', nombre: 'Inspección', sub: 'Revisión al cien por ciento', x: 6.15, z: zL, y: 3.95 }
+  ]
+});
+
+marca('nave');
+const sonido = crearSonido({ volumen: .6, ambiente: { nave: .7, extractor: .55, banda: .5 } });
+const voz = crearVoz({ personajes: { carga: { genero: 'f' }, inspeccion: { genero: 'm' }, supervision: { genero: 'f', tono: .92 } } });
+
+/* ───────────── la línea de práctica ───────────── */
+const planta = P.grupo('planta', mundo.scene);
+const pon = (obj, x, z, ry = 0, y = 0) => { obj.position.set(x, y, z); obj.rotation.y = ry; return mundo.agregar(obj, planta); };
+
+// muro de respaldo con extractor, reloj, termómetro y tablero de hora por hora
+const muro = pon(P.muroBlock({ largo: 17.6, alto: 3.7 }), 0, -3.05);
+const zM = -3.05 + muro.userData.frente;
+const extractor = pon(P.extractor({ ducto: 5.9 }), 4.9, zM, 0, 2.75);
+const reloj = pon(P.reloj({ r: .27, hora: nave.turnos[turno0].hora }), -3.55, zM + .03, 0, 3.0);
+const termo = pon(P.caratula({ r: .21, titulo: 'Ambiente', valor: 22 }), -4.5, zM + .03, 0, 2.98);
+const pizarra = pon(P.monitor({ ancho: 1.5, alto: .86, brillo: .95, marco: .045 }), -2.55, zM + .03, 0, 1.95);
+// ayuda visual: la pieza buena y la pieza con marca, lado a lado
+const ayuda = pon(P.monitor({ ancho: 1.24, alto: .8, brillo: .9, marco: .045, pintar: (x, w, h) => {
+  x.fillStyle = '#f4f5f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#D42A2F'; x.fillRect(0, 0, w, 86); x.fillStyle = '#fff'; x.font = `700 50px ${DISP}`; x.textBaseline = 'middle'; x.fillText('Ayuda visual, prensa 20', 30, 45);
+  const pieza = (cx, ok) => { x.fillStyle = '#27425f'; x.beginPath(); x.roundRect(cx - 150, 150, 300, 200, 34); x.fill(); if (!ok) { x.strokeStyle = '#e7d6ae'; x.lineWidth = 12; x.beginPath(); x.moveTo(cx + 40, 300); x.lineTo(cx + 120, 250); x.stroke(); x.strokeStyle = '#D42A2F'; x.lineWidth = 8; x.beginPath(); x.arc(cx + 80, 275, 62, 0, 7); x.stroke(); }
+    x.fillStyle = ok ? '#2E9461' : '#D42A2F'; x.beginPath(); x.arc(cx - 118, 420, 26, 0, 7); x.fill(); x.fillStyle = '#1F2630'; x.font = `700 44px ${DISP}`; x.fillText(ok ? 'Pasa' : 'No pasa', cx - 78, 422); };
+  pieza(w * .27, true); pieza(w * .73, false); x.fillStyle = '#59616D'; x.font = `500 30px ${DISP}`; x.fillText('Revisen la esquina a contraluz', 30, h - 34);
+} }), 2.75, zM + .03, 0, 2.0);
+pon(P.anaquel({ ancho: 1.9, semilla: 4 }), -7.9, -2.62);
+pon(P.anaquel({ ancho: 1.6, semilla: 9, colores: ['#2e9461', '#2f5c8f', '#f3c318'] }), 8.0, -2.62);
+
+// estación 10: mesa de carga y carrito con material
+const mesaCarga = pon(P.mesa({ ancho: 1.5, fondo: .9, alto: ALTO }), -6.3, zL);
+const carroMaterial = pon(P.carrito({ tipo: 'peine', ranuras: 7, ancho: .9, largo: .62, alto: .95 }), -7.95, -.15, .25);
+// bandas y prensa
+const L1 = 3.8, L2 = 3.6, X1 = -3.4, X2 = 3.3;
+const banda1 = pon(P.banda({ largo: L1, alto: ALTO, vel: .42 }), X1, zL);
+const banda2 = pon(P.banda({ largo: L2, alto: ALTO, vel: .42 }), X2, zL);
+const prensa = pon(P.prensa({}), 0, zL);
+P.caja(.74, .03, .54, mat.aceroOsc, 0, .015, 0, prensa.userData.cama);
+P.caja(.76, .09, .56, pintado('#c9772a', { rugosidad: .4, metal: .6 }), 0, -.045, 0, prensa.userData.herramental);
+const torre = pon(P.torre({ alto: .34 }), 1.0, zL + .35, 0, 2.75);
+const tablero = pon(P.tablero({ giro: -.35 }), 2.05, .95);
+const andon = pon(P.andon({ ancho: 1.75, titulo: 'Línea de práctica', cuelga: 4.9, filas: [['Meta de la hora', 60], ['Buenas', 0, '#4fd18b'], ['Scrap', 0, '#ff6b62']] }), 3.35, -1.25, 0, 3.85);
+// estación 30: mesa con lámpara, scrap y carrito de producto
+const mesaInsp = pon(P.mesa({ ancho: 1.7, fondo: .95, alto: ALTO, lampara: true, tapete: '#dfe3e7' }), 6.15, zL);
+const scrap = pon(P.contenedor({ ancho: .72, fondo: .52, alto: .46, etiqueta: 'Scrap' }), 7.55, .45);
+const carroProducto = pon(P.carrito({ tipo: 'plataforma', ancho: .8, largo: .95, alto: .9 }), 7.8, -1.05, PI / 2);
+// alrededor
+pon(P.tambo({ etiqueta: ['Adhesivo', 'Lote de práctica'] }), 9.3, -2.35); pon(P.tambo({ color: '#2e9461' }), 9.95, -2.1, .6);
+pon(P.tarima({ cajas: 3, semilla: 4 }), -10.2, -2.1, .12); pon(P.tarima({ cajas: 2, semilla: 8 }), -11.6, -1.7, -.08);
+pon(P.rack({ modulos: 2, niveles: 3, semilla: 6 }), 13.4, -.9, PI / 2); pon(P.rack({ modulos: 2, niveles: 3, semilla: 2 }), -14.6, -.9, PI / 2);
+pon(P.barandal({ largo: 3.4 }), -9.55, -.55, PI / 2); pon(P.barandal({ largo: 3.4 }), 9.2, -.55, PI / 2);
+pon(P.poste({ texto: 'Línea de práctica', sub: 'Celda 2' }), -9.55, 1.55);
+const aviso = P.marcador({ color: 'amarillo', tam: .5 }); aviso.position.set(0, 3.45, zL); aviso.visible = false; mundo.agregar(aviso);
+
+// material en el carrito: paneles de pie
+const mCruda = plastico('#b9af9c', { rugosidad: .82 }), mPiel = pintado('#27425f', { rugosidad: .5, metal: .05 }), mMarca = mate('#e7d6ae', { rugosidad: .7 });
+for (let i = 0; i < 6; i++) { const p = P.caja(.028, .36, .52, mCruda, 0, 0, 0); p.geometry.translate(0, .18, 0); carroMaterial.userData.poner(p, i); }
+
+/* piezas que recorren la línea */
+const gBase = P.extruir(P.formaRedonda(.52, .36, .06), .024, .004).rotateX(-PI / 2).translate(0, .004, 0);
+const gPiel = P.extruir(P.formaRedonda(.5, .34, .055), .006, .003).rotateX(-PI / 2).translate(0, .034, 0);
+const gMarca = new THREE.BoxGeometry(.17, .004, .022).rotateY(.6).translate(.13, .047, .07);
+const piezas = P.grupo('piezas', mundo.scene, { din: true });
+let nPieza = 0;
+function nuevaPieza(defecto = null) {
+  const g = P.grupo('pieza', piezas, { din: true }), n = ++nPieza;
+  const base = new THREE.Mesh(gBase, mCruda); base.castShadow = true; base.receiveShadow = true; g.add(base);
+  const piel = new THREE.Mesh(gPiel, mPiel); piel.castShadow = true; piel.visible = false; g.add(piel);
+  const marca = new THREE.Mesh(gMarca, mMarca); marca.visible = false; g.add(marca);
+  Object.assign(g.userData, { largo: .56, n, defecto: defecto ?? (n % 4 === 3), piel, marca, formada: false });
+  return g;
+}
+function formar(p) { p.userData.formada = true; p.userData.piel.visible = true; p.userData.marca.visible = p.userData.defecto; }
+
+const cuenta = { buenas: 0, scrap: 0, ciclos: 0 };
+const linea = { corre: true, prensaOcupada: false, inspOcupado: false, enMesa: null };
+const tope1 = banda1.userData.tope(L1 / 2 - .42, () => alimentarPrensa());
+const tope2 = banda2.userData.tope(L2 / 2 - .42, () => inspeccionar());
+const CICLO = { bajar: .8, sostener: 1.05, subir: .8 };
+const pintarAndon = (estado = null) => andon.userData.poner({ titulo: `Línea de práctica, turno ${nave.turno}`, franja: estado ? '#F5A623' : '#D42A2F',
+  filas: [[estado ? 'Estado' : 'Meta de la hora', estado || 60, estado ? '#F5A623' : null], ['Buenas', cuenta.buenas, '#4fd18b'], ['Scrap', cuenta.scrap, '#ff6b62']] });
+
+async function cargar() {
+  for (;;) {
+    await mundo.esperar(3.5);
+    if (!linea.corre || banda1.userData.cargas.length >= 4 || !actores.carga) continue;
+    const p = nuevaPieza(), a = actores.carga, de = new THREE.Vector3(-7.75, 1.12, -.1), mesa = new THREE.Vector3(-6.3, ALTO + .002, zL + .04);
+    p.position.copy(de); p.rotation.z = PI / 2;
+    a.anim('trabajarIzq');
+    await mundo.animar({ dur: .7, curva: 'io', paso: e => { p.position.lerpVectors(de, mesa, e); p.position.y += Math.sin(PI * e) * .28; p.rotation.z = PI / 2 * (1 - e); } });
+    sonido.tocar('pop', { vol: .5 });
+    await mundo.esperar(.55);
+    a.anim('trabajar');
+    await mundo.mover(p, [X1 - L1 / 2 + .42, ALTO, zL], { dur: .6, arco: .2 });
+    banda1.userData.poner(p, -L1 / 2 + .42);
+    await mundo.esperar(.35); a.anim('reposo');
+  }
+}
+async function alimentarPrensa() {
+  if (linea.prensaOcupada || !linea.corre || !tope1.obj) return;
+  linea.prensaOcupada = true;
+  const p = tope1.obj; banda1.userData.quitar(p); piezas.attach(p);
+  await mundo.mover(p, [0, ALTO + .03, zL], { dur: .7, arco: .24 });
+  tablero.userData.piloto('verde', true, { parpadeo: true });
+  sonido.tocar('prensa', CICLO);
+  prensa.userData.alCerrar = () => { cam.sacudir(.014, .3); formar(p); };
+  await prensa.userData.ciclo(CICLO);
+  tablero.userData.piloto('verde', true); cuenta.ciclos++;
+  await mundo.mover(p, [X2 - L2 / 2 + .42, ALTO, zL], { dur: .7, arco: .24 });
+  banda2.userData.poner(p, -L2 / 2 + .42);
+  linea.prensaOcupada = false; alimentarPrensa();
+}
+const pilaProducto = [];
+async function inspeccionar() {
+  if (linea.inspOcupado || !tope2.obj || !actores.inspeccion) return;
+  linea.inspOcupado = true;
+  const p = tope2.obj, a = actores.inspeccion; banda2.userData.quitar(p); piezas.attach(p);
+  await mundo.mover(p, [6.15, ALTO + .002, zL + .05], { dur: .6, arco: .2 });
+  linea.enMesa = p; a.anim('trabajar'); sonido.tocar('escaner', { vol: .5, en: .5 });
+  await mundo.esperar(1.5);
+  while (linea.retener) await mundo.esperar(.2);
+  await despachar(p); a.anim('reposo');
+  linea.inspOcupado = false; inspeccionar();
+}
+async function despachar(p) {
+  linea.enMesa = null;
+  if (p.userData.defecto) {
+    sonido.tocar('mal', { vol: .6 }); torre.userData.poner('ambar'); cuenta.scrap++;
+    await mundo.mover(p, [7.55, .5, .45], { dur: .7, arco: .55 }); p.removeFromParent();
+    scrap.userData.nivel(Math.min(1, cuenta.scrap * .09)); if (linea.corre) torre.userData.poner('verde');
+  } else {
+    sonido.tocar('bien', { vol: .35 }); cuenta.buenas++;
+    const i = pilaProducto.length % 9;
+    if (i === 0) for (const v of pilaProducto.splice(0)) v.removeFromParent();   // el carrito lleno «se va» y vuelve vacío
+    await mundo.mover(p, [7.8, .345 + i * .036, -1.05], { dur: .75, arco: .5, ry: PI / 2 }); pilaProducto.push(p);
+  }
+  pintarAndon(linea.corre ? null : 'Paro');
+}
+
+// pizarra de hora por hora: se repinta con la cuenta
+function pintarPizarra() {
+  pizarra.userData.pintar((x, w, h) => {
+    x.fillStyle = '#f4f5f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1F2630'; x.font = `700 58px ${DISP}`; x.fillText('Hora por hora', 36, 78);
+    x.fillStyle = '#D42A2F'; x.fillRect(36, 98, w - 72, 8);
+    const filas = ['Meta', 'Buenas', 'Scrap'], v = [60, cuenta.buenas, cuenta.scrap], col = ['#59616D', '#2E9461', '#D42A2F'];
+    filas.forEach((f, i) => { const y = 190 + i * 104; x.fillStyle = '#59616D'; x.font = `500 44px ${DISP}`; x.fillText(f, 40, y); x.fillStyle = col[i]; x.fillRect(250, y - 40, Math.max(6, (w - 420) * Math.min(1, v[i] / 60)), 46); x.fillStyle = '#1F2630'; x.font = `700 52px ${DISP}`; x.textAlign = 'right'; x.fillText(String(v[i]), w - 36, y + 2); x.textAlign = 'left'; });
+  });
+}
+setInterval(pintarPizarra, 4000); pintarPizarra();
+
+marca('linea');
+/* ───────────── vistas de cámara ───────────── */
+cam.definir('general', { p: [2.2, 4.4, 11.8], t: [.2, 1.15, -.4] });
+cam.definir('carga', { p: [-4.3, 2.15, 3.3], t: [-5.7, 1.05, -.6] });
+cam.definir('prensa', { p: [2.4, 2.35, 4.3], t: [0, 1.3, -.4] });
+cam.definir('inspeccion', { p: [8.5, 2.25, 3.2], t: [6.4, 1.1, -.5] });
+cam.definir('arriba', { p: [-9.5, 9.2, 9.5], t: [0, .6, -.6] });
+cam.definir('pasillo', { p: [-12.4, 2.0, 3.5], t: [0, 1.1, 1.3] });
+cam.definir('dialogo', { p: [8.7, 1.8, 3.0], t: [5.75, 1.2, -.35], fov: 36 });
+cam.obstaculo(prensa); cam.obstaculo(muro);
+
+/* ───────────── personajes ───────────── */
+const actores = {};
+const FICHA = {
+  carga: { modelo: 'female-e', rol: 'operador', nombre: 'Operadora', x: -6.3, z: -1.32 },
+  inspeccion: { modelo: 'male-a', rol: 'calidad', nombre: 'Inspector', x: 6.15, z: -1.32 },
+  supervision: { modelo: 'female-d', rol: 'supervisor', nombre: 'Supervisora', x: -8, z: 2.7 }
+};
+const RONDA = [[-8, 2.7], [7.6, 2.7]];
+const etqs = {};
+
+/* ───────────── cine ───────────── */
+const elRot = $('#ks-rotulo'), elSub = $('#ks-sub'), elDec = $('#ks-decision');
+const cine = crearCine(mundo, {
+  voz, sonido,
+  alInicio() { document.body.classList.add('ks-cine'); },
+  alFin() { document.body.classList.remove('ks-cine'); elDec.classList.remove('ks-ve'); $('#ks-cine').focus({ preventScroll: true }); },
+  alRotulo(r) { if (r) { elRot.querySelector('b').textContent = r.titulo; elRot.querySelector('span').textContent = r.sub; } elRot.classList.toggle('ks-ve', !!r); },
+  alLinea(l) { if (l) { elSub.querySelector('b').textContent = l.nombre; elSub.querySelector('p').textContent = l.texto; } elSub.classList.toggle('ks-ve', !!l); },
+  alDecision(d) {
+    return new Promise(ok => {
+      $('#ks-pregunta').textContent = d.pregunta; const ol = $('#ks-opciones'); ol.textContent = '';
+      for (const op of d.opciones) {
+        const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'ks-op'; b.dataset.op = op.id;
+        const t = document.createElement('b'); t.textContent = op.texto; const n = document.createElement('span'); n.textContent = op.nota || ''; b.append(t, n);
+        b.addEventListener('click', () => { sonido.tocar('clic'); elDec.classList.remove('ks-ve'); ok(op.id); }); li.append(b); ol.append(li);
+      }
+      elDec.classList.add('ks-ve'); setTimeout(() => { const b = ol.querySelector('button'); if (b) b.focus({ preventScroll: true }); }, 60);
+    });
+  }
+});
+// el foco no sale del diálogo mientras se decide
+elDec.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const bs = [...elDec.querySelectorAll('button')], i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus(); });
+$('#ks-saltar').addEventListener('click', () => cine.saltar());
+addEventListener('keydown', e => { if (e.key === 'Escape' && cine.activa) cine.saltar(); });
+
+function pararLinea(on) {
+  linea.corre = !on; linea.retener = on; aviso.visible = on;
+  torre.userData.poner(on ? 'ambar' : 'verde', { parpadeo: on }); tablero.userData.piloto('ambar', on, { parpadeo: true }); tablero.userData.piloto('verde', !on);
+  banda1.userData.vel = banda2.userData.vel = on ? 0 : .42; sonido.ambiente('banda', on ? 0 : .5, { seg: .6 });
+  pintarAndon(on ? 'Paro' : null); if (!on) { alimentarPrensa(); inspeccionar(); }
+}
+const ESCENA = [
+  { accion: ({ saltando }) => { pararLinea(true); actores.supervision.detener(); if (!linea.enMesa) { const p = nuevaPieza(true); formar(p); p.position.set(6.15, ALTO + .002, zL + .05); linea.enMesa = p; linea.suelta = p; } actores.inspeccion.anim('reposo'); },
+    sonido: { nombre: 'alarma', veces: 2 }, camara: { de: 'general', a: 'prensa', dur: 3.2 }, rotulo: { titulo: 'Paro en la prensa', sub: 'Tercera pieza marcada en esta hora', dur: 3.2 } },
+  { camara: { a: 'dialogo', dur: 2.6 }, caminar: { quien: 'supervision', ruta: [[5.2, 2.7], [5.15, 1.05]], vel: 1.5, mirar: 'inspeccion' }, mirar: { quien: 'inspeccion', a: 'supervision', cabeza: true } },
+  { linea: { quien: 'inspeccion', texto: 'Otra con la marca en la esquina. Ya van tres en esta hora.', gesto: 'senalar', hacia: [6.15, ALTO, zL] } },
+  { linea: { quien: 'supervision', texto: '¿Qué cambió desde la última pieza buena?', gesto: 'explicar' } },
+  { camara: { a: 'carga', corte: true }, mirar: { quien: 'carga', a: [-4.3, 3.3] }, linea: { quien: 'carga', texto: 'Aquí nada. El material es del mismo lote y lo cargo igual.', gesto: 'hombros' } },
+  { camara: { a: 'dialogo', corte: true }, linea: { quien: 'inspeccion', texto: 'Salen juntas, casi siempre después de un paro.' }, gesto: { quien: 'supervision', gesto: 'pensar', dur: 2.6 } },
+  { decision: { id: 'primer_paso', pregunta: '¿Qué hacen primero?', opciones: [
+    { id: 'ajustar', texto: 'Subir la presión y seguir', nota: 'Es lo que se ha hecho las otras veces.', pasos: [
+      { linea: { quien: 'supervision', texto: 'Súbanle a la presión y arrancamos.' }, gesto: { quien: 'inspeccion', gesto: 'negar' } },
+      { camara: { a: 'prensa', dur: 2.2 }, rotulo: { titulo: 'Ajustar sin medir es adivinar', sub: 'El defecto puede volver y no sabrán por qué', dur: 3.4 } }] },
+    { id: 'medir', texto: 'Medir diez ciclos y anotar qué pasa antes de cada defecto', nota: 'Toma unos minutos y deja un dato.', pasos: [
+      { linea: { quien: 'supervision', texto: 'Antes de mover nada, midamos diez ciclos.' }, gesto: { quien: 'inspeccion', gesto: 'asentir' } },
+      { linea: { quien: 'inspeccion', texto: 'Traigo el cronómetro y la hoja de registro.' }, sonido: 'tic' },
+      { camara: { a: 'prensa', dur: 2.2 }, rotulo: { titulo: 'Primero el dato, luego el ajuste', sub: 'Lo que se anota se puede comparar', dur: 3.4 } }] },
+    { id: 'persona', texto: 'Cambiar a la persona de carga', nota: 'Tal vez alguien más lo hace mejor.', pasos: [
+      { camara: { a: 'carga', corte: true }, linea: { quien: 'carga', texto: 'Con otra persona en mi lugar va a salir igual.', gesto: 'bajarMirada' } },
+      { camara: { a: 'prensa', dur: 2.2 }, rotulo: { titulo: 'Busquen la causa en el proceso', sub: 'Cambiar a la persona no cambia la máquina', dur: 3.4 } }] }
+  ] } },
+  { accion: () => { actores.inspeccion.verA(null); actores.carga.mirar(0); pararLinea(false); actores.supervision.patrullar([[5.15, 1.05], [5.2, 2.7], ...RONDA], { pausa: 2.5 }); if (linea.suelta) { const p = linea.suelta; linea.suelta = null; if (linea.enMesa === p && !linea.inspOcupado) despachar(p); } },
+    camara: { a: 'general', dur: 2.8 } }
+];
+async function verEscena() { if (cine.activa) return; const r = await cine.reproducir(ESCENA, { id: 'paro' }); window.__kit.ultimaEscena = r; return r; }
+
+/* ───────────── turnos ───────────── */
+const AMBIENTE = { 1: { temp: 22, ext: .55, tono: .9 }, 2: { temp: 31, ext: .8, tono: 1.2 }, 3: { temp: 17, ext: .35, tono: .7 } };
+function cambiarTurno(n, { transicion = 2.6, campana = true } = {}) {
+  n = +n; const a = AMBIENTE[n];
+  for (const b of document.querySelectorAll('#ks-turnos button')) b.setAttribute('aria-pressed', String(+b.dataset.turno === n));
+  let h = nave.turnos[n].hora; while (h < reloj.userData.objetivo - .01) h += 24; reloj.userData.poner(h);
+  termo.userData.poner(a.temp); extractor.userData.vel = 7.5 * a.tono; sonido.ambiente('extractor', a.ext, { seg: 2, tono: a.tono });
+  if (campana) sonido.tocar('campana');
+  const p = nave.ponerTurno(n, { transicion }); pintarAndon(linea.corre ? null : 'Paro'); return p;
+}
+
+/* ───────────── interfaz ───────────── */
+for (const b of document.querySelectorAll('#ks-turnos button')) b.addEventListener('click', () => cambiarTurno(b.dataset.turno));
+for (const b of document.querySelectorAll('#ks-vistas button')) b.addEventListener('click', () => { sonido.tocar('vuelo', { vol: .6 }); cam.ir(b.dataset.vista, { dur: b.dataset.vista === 'arriba' || b.dataset.vista === 'pasillo' ? 2.6 : 1.9 }); });
+let elegido = 'carga';
+const elegir = id => { elegido = id; $('#ks-quien').value = id; for (const k in etqs) etqs[k].classList.toggle('ks-sel', k === id); };
+$('#ks-quien').addEventListener('change', e => elegir(e.target.value));
+for (const b of document.querySelectorAll('#ks-gestos button')) b.addEventListener('click', () => { const a = actores[elegido]; if (!a) return; sonido.tocar('clic'); a.gesto(b.dataset.gesto, b.dataset.gesto === 'senalar' ? { hacia: prensa.userData.platina } : {}); });
+$('#ks-cine').addEventListener('click', () => { sonido.activar(); verEscena(); });
+const bSon = $('#ks-sonido');
+const pintaSonido = () => { const on = sonido.activo && !sonido.silencio; bSon.setAttribute('aria-pressed', String(on)); bSon.textContent = on ? 'Silenciar el sonido' : 'Activar el sonido'; };
+bSon.addEventListener('click', () => { if (!sonido.activo) { sonido.activar(); sonido.silencio = false; } else sonido.silencio = !sonido.silencio; pintaSonido(); });
+sonido.alCambiar(pintaSonido);
+$('#ks-vol').addEventListener('input', e => { sonido.volumen = +e.target.value; voz.volumen = Math.min(1, +e.target.value * 1.4); });
+const bVoz = $('#ks-voz');
+bVoz.addEventListener('click', () => { voz.activa = !voz.activa; if (!voz.activa) voz.cancelar(); bVoz.setAttribute('aria-pressed', String(voz.activa)); });
+voz.lista.then(() => { bVoz.title = voz.describir(); });
+const selCal = $('#ks-calidad'); if (q.get('calidad')) selCal.value = q.get('calidad');
+selCal.addEventListener('change', () => mundo.ponerCalidad(selCal.value));
+const NOMBRE_CAL = { alta: 'alta', media: 'media', baja: 'baja' };
+setInterval(() => {
+  const i = mundo.info();
+  $('#ks-ms').textContent = i.ms.toFixed(1); $('#ks-fps').textContent = Math.round(i.fps);
+  $('#ks-info').textContent = `Calidad ${NOMBRE_CAL[i.nivel]}, resolución ${i.pr.toFixed(2)}, ${i.calls} llamadas de dibujo`;
+}, 500);
+
+/* ───────────── arranque ───────────── */
+(async () => {
+  nave.listo.then(() => marca('naveLista'));
+  const lista = await Promise.all(Object.entries(FICHA).map(async ([id, f]) => { const a = await crearActor(mundo, { id, ...f }); marca('actor_' + id); return [id, a]; }));
+  marca('actores'); await nave.listo; marca('relleno');
+  for (const [id, a] of lista) {
+    actores[id] = a; cine.registrar(id, a);
+    const e = document.createElement('div'); e.className = 'ks-etq'; e.dataset.rol = a.rol; e.textContent = a.nombre; $('#ks-etqs').append(e); etqs[id] = e;
+    mundo.alClic(a.g, () => { elegir(id); sonido.tocar('clic'); a.gesto('saludar'); a.verA(mundo.camera); setTimeout(() => a.verA(null), 2600); });
+  }
+  actores.supervision.patrullar(RONDA, { pausa: 3 });
+  elegir('carga');
+  P.fusionarEstaticos(planta);
+  // etiquetas que siguen a cada personaje
+  const s = {};
+  mundo.alCuadro(() => { for (const id in etqs) { const r = mundo.proyectar(actores[id].ancla, s), e = etqs[id], ve = r.visible && r.dist < 15; e.classList.toggle('ks-ve', ve); if (ve) e.style.transform = `translate(${Math.round(r.x)}px, ${Math.round(r.y - 6)}px) translate(-50%, -100%)`; } });
+  cambiarTurno(turno0, { transicion: 0, campana: false });
+  if (q.get('vista')) cam.poner(cam.vistas[q.get('vista')] || cam.vistas.general);
+  cargar();
+  mundo.listo(); mundo.paso(2); marca('primerCuadro');
+  $('#ks-carga').classList.add('ks-fuera');
+  window.__kit.listo = true;
+})().catch(e => { console.error(e); $('#ks-carga b').textContent = 'No se pudo armar la nave'; $('#ks-carga-txt').textContent = String(e.message || e); });
+
+// para pruebas y capturas
+window.__kit = { listo: false, t: T, THREE, mundo, nave, cam, cine, sonido, voz, actores, linea, cuenta, piezas: P, prensa, banda1, banda2, extractor, torre, andon, cambiarTurno, verEscena, pararLinea };
+</script>
+</body>
+</html>

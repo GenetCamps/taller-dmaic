@@ -35,7 +35,7 @@ window.DM_CASO = {
   "E15": {"titulo": "Piloto 1 · solo temporizador", "origen": "L2 · 5 días · 200 piezas", "texto": "Temporizador con alarma fijo a 6 min en todos los turnos, sin ventana por temperatura, sin extractor. Burbujas: 18 de 200 = 9.0%. Criterio acordado antes: < 6% → NO pasa."},
   "E16": {"titulo": "Piloto 2 · ventana + extractor", "origen": "L2 · 5 días · 200 piezas", "texto": "Ventana por temperatura (E06) en la ODS, temporizador con la ventana, extractor reparado. Burbujas: 7 de 200 = 3.5%. Criterio < 6% → pasa."},
   "E17": {"titulo": "Semanas de control", "origen": "Scrap de burbuja L2 · miles USD por semana", "texto": "Antes (5 sem): 2.1, 2.3, 2.2, 2.3, 2.1 · base 2.20. Después (8 sem): 1.0, 0.9, 1.1, 1.0, 1.5, 1.3, 0.9, 0.8. Promedio 1.06 (−52%). S5 y S6 > meta 1.10 → plan de reacción."},
-  "E18": {"titulo": "Lo que pasó después", "origen": "Sellado · lo abre el facilitador", "texto": "Depende de la ruta de tu equipo: cerrar en la causa directa, culpar a una persona o llegar a la causa raíz del sistema. El facilitador reproduce el final que les corresponde."}
+  "E18": {"titulo": "Lo que pasó después", "origen": "Sellado · lo abre el facilitador", "texto": "Depende de la ruta de su equipo: cerrar en la causa directa, culpar a una persona o llegar a la causa raíz del sistema. El facilitador reproduce el final que les corresponde."}
 },
 "personajes": {
   "villarreal": {"nombre": "Sr. Villarreal", "rol": "Calidad de proveedores · Automotores Aurora", "genero": "m", "voz": {"pitch": 0.85, "rate": 0.95}, "look": {"piel": "#E2B48F", "pelo": "#3A2A20", "peinado": "corto", "camisa": "#2F3A56", "extras": ["lentes", "saco", "corbata"], "corbata": "#2A6CB0"}},
@@ -47,7 +47,7 @@ window.DM_CASO = {
   "paty": {"nombre": "Ing. Paty", "rol": "Ingeniería de proceso", "genero": "f", "voz": {"pitch": 1.05, "rate": 1.0}, "look": {"piel": "#E9C09C", "pelo": "#2A1E1A", "peinado": "chongo", "camisa": "#2F5C8F", "extras": ["lentes"]}},
   "beto": {"nombre": "Beto", "rol": "Operador nuevo · 2.º turno (3 semanas)", "genero": "m", "voz": {"pitch": 1.15, "rate": 1.05}, "look": {"piel": "#C78D62", "pelo": "#231A16", "peinado": "corto", "camisa": "#D8343A", "extras": ["casco"]}},
   "ana": {"nombre": "Ana", "rol": "Compras", "genero": "f", "voz": {"pitch": 1.0, "rate": 1.05}, "look": {"piel": "#E2B48F", "pelo": "#5A3A26", "peinado": "largo", "camisa": "#8556A8", "extras": []}},
-  "coach": {"nombre": "Coach OPEX", "rol": "Mejora Continua · te guía, no te da la respuesta", "genero": "f", "voz": {"pitch": 1.0, "rate": 1.0}, "look": {"piel": "#D9A47E", "pelo": "#2A1E1A", "peinado": "corto_f", "camisa": "#3E4652", "extras": ["lentes"]}}
+  "coach": {"nombre": "Coach del taller", "rol": "Mejora Continua · te guía, no te da la respuesta", "genero": "f", "voz": {"pitch": 1.0, "rate": 1.0}, "look": {"piel": "#D9A47E", "pelo": "#2A1E1A", "peinado": "corto_f", "camisa": "#3E4652", "extras": ["lentes"]}}
 },
 "estaciones": [
   {"id": "e30", "num": "30", "nombre": "Adhesivo", "desc": "Aquí se aplica el adhesivo con pistola, una capa, sobre el sustrato.", "pregunta": "¿Qué tiene que pasar entre aplicar el adhesivo y laminar? ¿Quién lo sabe aquí?"},
@@ -71,14 +71,14 @@ window.DM_CASO = {
   {"n": 12, "quien": "salazar", "frase": "El cliente exagera; fueron solo 3 piezas.", "tipo": "O", "sirve": null, "porque": "Opinión. Son 3 devoluciones con un 8D abierto y 10 piezas devueltas."}
 ],
 "consecuencias": {
-  "C1": {"titulo": "Cerraste en la causa directa", "texto": "Pusieron inspección 100% y el scrap bajó 2 semanas. A la 3.ª, el cliente vuelve a llamar: el problema no se fue, solo se vio menos."},
-  "C2": {"titulo": "Culpaste a Beto", "texto": "Beto renuncia. El 2.º turno ya no hace propuestas. Dos semanas después, el defecto sigue igual con otro operador."},
-  "C3": {"titulo": "Saltaste el MSA", "texto": "Mediste con un sistema que no se repite. La “mejora” era ruido: dos inspectores volvieron a discrepar. Hay que repetir todo."},
+  "C1": {"titulo": "Cerraron en la causa directa", "texto": "Pusieron inspección 100% y el scrap bajó 2 semanas. A la 3.ª, el cliente vuelve a llamar: el problema no se fue, solo se vio menos."},
+  "C2": {"titulo": "Culparon a Beto", "texto": "Beto renuncia. El 2.º turno ya no hace propuestas. Dos semanas después, el defecto sigue igual con otro operador."},
+  "C3": {"titulo": "Se saltaron el MSA", "texto": "Midieron con un sistema que no se repite. La “mejora” era ruido: dos inspectores volvieron a discrepar. Hay que repetir todo."},
   "C4": {"titulo": "Piloto sin criterio", "texto": "Probaron cinco días y “se ve mejor”. Nadie sabe si 9% es éxito o fracaso. El gerente ya anunció la mejora al cliente."},
-  "C5": {"titulo": "Cambiaste de proveedor de vinil", "texto": "Costó 22% más y el defecto no cambió (p = 1.0 en E14). Se pagó un cambio que no tocaba la causa."},
-  "C6": {"titulo": "Ajustaste “sobre la marcha”", "texto": "Cambiaron tres cosas a la vez. Bajó, pero nadie sabe cuál funcionó ni si volverá. Sin control, vuelve."},
-  "C7": {"titulo": "Cerraste con una buena semana", "texto": "La semana 1 salió en 1.0. La semana 5 subió a 1.5 y nadie lo vio: no había plan de reacción."},
-  "C8": {"titulo": "Llegaste a la causa raíz", "texto": "ODS corregida, ventana por temperatura, extractor reparado, dueño de control de cambios. 8 semanas de control y B/C ≈ 10:1. El cliente cierra el 8D."}
+  "C5": {"titulo": "Cambiaron de proveedor de vinil", "texto": "Costó 22% más y el defecto no cambió (p = 1.0 en E14). Se pagó un cambio que no tocaba la causa."},
+  "C6": {"titulo": "Ajustaron “sobre la marcha”", "texto": "Cambiaron tres cosas a la vez. Bajó, pero nadie sabe cuál funcionó ni si volverá. Sin control, vuelve."},
+  "C7": {"titulo": "Cerraron con una buena semana", "texto": "La semana 1 salió en 1.0. La semana 5 subió a 1.5 y nadie lo vio: no había plan de reacción."},
+  "C8": {"titulo": "Llegaron a la causa raíz", "texto": "ODS corregida, ventana por temperatura, extractor reparado, dueño de control de cambios. 8 semanas de control y B/C ≈ 10:1. El cliente cierra el 8D."}
 },
 "biblia": {
   "cadena": [

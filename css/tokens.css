@@ -1,0 +1,43 @@
+/* Academia DMAIC · tokens de diseño (fuente única de color, tipografía, forma y movimiento).
+   Todas las páginas nuevas enlazan este archivo antes que cualquier otro. No definir colores sueltos en otros CSS.
+   Mundo visual: la planta. Rojo de línea, pizarra de estación, concreto epóxico, amarillo de seguridad.
+   Dos superficies: «papel» (clara, para leer y capturar) y «vidrio» (oscura, flota sobre la escena 3D). */
+:root {
+  /* Color base */
+  --rojo: #D42A2F; --rojo-o: #A91F24; --rojo-c: #F6D9DA;
+  --tinta: #1F2630; --tinta-s: #4A525E; --pizarra: #3E4652; --pizarra-c: #59616D;
+  --concreto: #E4E8EC; --concreto-o: #CDD3DA; --papel: #FFFFFF; --noche: #14191F;
+  --amarillo: #F3C318; --amarillo-o: #8A6A00; --verde: #2E9461; --verde-o: #1F6B45; --azul: #2F5C8F;
+  /* Nivel: solo marca el nivel, nunca un estado */
+  --nivel-y: #F3C318; --nivel-g: #2E9461; --nivel-k: #0C0E11;
+  /* Estado: bien, atención, mal, dato neutro */
+  --ok: var(--verde); --alerta: var(--amarillo); --mal: var(--rojo); --info: var(--azul);
+  /* Vidrio (paneles sobre la escena) */
+  --vidrio: rgba(20, 25, 32, .78); --vidrio-f: rgba(20, 25, 32, .92); --vidrio-borde: rgba(255, 255, 255, .13);
+  --vidrio-txt: #FFFFFF; --vidrio-txt-s: rgba(255, 255, 255, .74);
+
+  /* Tipografía: Bahnschrift (rotulación de planta) para títulos, cifras y botones; Segoe UI para leer */
+  --disp: "Bahnschrift", "DIN Alternate", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+  --txt: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --t-1: .8125rem; --t0: .9375rem; --t1: 1.0625rem; --t2: 1.25rem; --t3: 1.5rem; --t4: 1.875rem; --t5: 2.375rem; --t6: 3rem; --t7: 4rem;
+  /* Cifras de instrumento: Bahnschrift condensada, tabular */
+  --cifra: 600 var(--t5)/1 var(--disp);
+
+  /* Espacio (base 4) */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 64px;
+
+  /* Forma: «placa» con esquina cortada para lo que informa; radio pequeño para lo que se oprime */
+  --r: 6px; --r-s: 4px; --corte: 12px;
+  --placa: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%);
+  --filo: 4px; /* regla roja superior de las superficies principales */
+  --sombra: 0 10px 30px rgba(8, 12, 18, .28); --sombra-s: 0 2px 8px rgba(8, 12, 18, .18);
+
+  /* Movimiento: sale rápido y frena. Lo grande (cámara, escenas) usa --lento y --cine */
+  --ease: cubic-bezier(.2, .7, .2, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); --rebote: cubic-bezier(.3, 1.4, .5, 1);
+  --rapido: 120ms; --medio: 240ms; --lento: 480ms; --cine: 900ms;
+
+  /* Capas */
+  --z-escena: 0; --z-ancla: 10; --z-hud: 20; --z-panel: 30; --z-modal: 50; --z-cine: 60; --z-aviso: 80;
+}
+.cifra { font: var(--cifra); font-stretch: 75%; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { :root { --rapido: 1ms; --medio: 1ms; --lento: 1ms; --cine: 1ms; } }

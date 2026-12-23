@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller DMAIC</title>
+<link rel="icon" href="img/taller.svg">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/kit.css">
+<link rel="stylesheet" href="css/umbral.css?v=1">
+<link rel="stylesheet" href="css/certificacion.css?v=1">
+<link rel="stylesheet" href="css/academia.css?v=4">
+<script>
+/* Antes de pintar: ¿toca la intro? Una vez por sesión de navegador, y nunca al volver de una planta ni al pedir el modo facilitador. */
+(function () {
+  var q = new URLSearchParams(location.search), vista = "1", sale = null;
+  try { vista = sessionStorage.getItem("dm_intro"); sale = sessionStorage.getItem("dm_umbral_sale"); } catch (e) {}
+  if (!vista && !sale && !q.has("fac") && !q.has("certificar") && !q.has("sinintro") && location.hash !== "#facilitador") document.documentElement.dataset.intro = "1";
+  try { sessionStorage.setItem("dm_intro", "1"); } catch (e) {}
+})();
+</script>
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }</script>
+</head>
+<body class="ac">
+<script src="js/kit/umbral.js?v=1" data-portal></script>
+<a class="ac-salto" href="#herramientas">Saltar al tablero de herramientas</a>
+
+<div class="ac-intro" id="ac-intro" aria-hidden="true">
+  <div class="ac-intro__marca">
+    <div class="ac-intro__esc"><i>D</i><i>M</i><i>A</i><i>I</i><i>C</i></div>
+    <p>Taller DMAIC</p>
+  </div>
+</div>
+
+<main>
+  <section class="ac-carrera" id="carrera" aria-labelledby="ac-h1">
+    <h1 class="k-sr" id="ac-h1">Taller DMAIC. Tres niveles, tres casos</h1>
+    <ol class="ac-niveles" id="ac-niveles" aria-label="Los tres niveles"></ol>
+    <canvas class="ac-escena" id="ac-escena" aria-hidden="true"></canvas>
+  </section>
+
+  <div class="ac-barra" id="ac-barra">
+    <a class="ac-marca" href="#carrera"><img src="img/taller.svg" alt="" width="26" height="26">Taller DMAIC</a>
+    <nav class="ac-nav" aria-label="Secciones">
+      <a href="#carrera">Maquetas</a>
+      <a href="#herramientas">Herramientas</a>
+      <a href="#mesa">La mesa</a>
+      <a href="#accesos">Accesos</a>
+    </nav>
+    <a class="ac-chip" href="#mesa" id="ac-chip"></a>
+    <button type="button" class="ac-fac" id="ac-fac" data-abre-fac>Modo facilitador</button>
+  </div>
+
+  <section class="ac-sec ac-tab" id="herramientas" aria-labelledby="ac-h2-herr">
+    <div class="ac-sec__cab">
+      <h2 id="ac-h2-herr">El tablero de herramientas</h2>
+      <p>Como un tablero de sombras de planta: la silueta vacía dice qué falta. Cada herramienta se cuelga cuando la usan bien en el caso, y se gana su etiqueta cuando la usan con sus propios datos.</p>
+    </div>
+    <div class="ac-tab__cuerpo">
+      <div class="ac-pegboard" id="ac-pegboard"></div>
+      <aside class="ac-ficha" id="ac-ficha" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="ac-sec ac-mesa" id="mesa" aria-labelledby="ac-h2-mesa">
+    <div class="ac-sec__cab">
+      <h2 id="ac-h2-mesa">La mesa</h2>
+      <p id="ac-mesa-sub"></p>
+    </div>
+    <div class="ac-mesa__cuerpo">
+      <div class="ac-gente" id="ac-gente"></div>
+      <div class="ac-sellos" id="ac-sellos"></div>
+    </div>
+  </section>
+
+  <section class="ac-sec ac-acc" id="accesos" aria-labelledby="ac-h2-acc">
+    <div class="ac-sec__cab"><h2 id="ac-h2-acc">Accesos</h2></div>
+    <ul class="ac-acc__lista" id="ac-accesos"></ul>
+    <p class="ac-pie" id="ac-pie"></p>
+  </section>
+</main>
+
+<div class="ac-aviso" id="ac-aviso" role="status" aria-live="polite"></div>
+
+<dialog class="ac-clave" id="ac-clave" aria-labelledby="ac-clave-t">
+  <form id="ac-clave-f" novalidate>
+    <h2 id="ac-clave-t">Modo facilitador</h2>
+    <p>Aquí están las respuestas de los tres casos. Si eres de una mesa, regresa a tu caso.</p>
+    <label for="ac-pin">Tu clave</label>
+    <input id="ac-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="20">
+    <p class="ac-clave__error" id="ac-clave-error" role="alert" hidden></p>
+    <div class="ac-clave__pie"><button type="submit" class="ac-bot ac-bot--prim" id="ac-clave-ok">Entrar</button><button type="button" class="ac-bot" id="ac-clave-no">Regresar</button></div>
+  </form>
+</dialog>
+
+<script src="js/puntos.js?v=1"></script>
+<script src="js/registro.js?v=4"></script>
+<script type="module" src="js/kit/certificacion.js?v=1"></script>
+<script type="module" src="js/academia/principal.js?v=5"></script>
+</body>
+</html>

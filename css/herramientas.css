@@ -1,0 +1,62 @@
+/* Fichas de herramientas del facilitador (js/tablero/herramientas.js). Todo cuelga de .hr, así que no toca el portal ni las demás hojas. */
+.hoja.hr { height: 92vh; }
+.hr-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.hr-lado { min-height: 0; display: flex; flex-direction: column; gap: var(--e3); padding: var(--e4) var(--e3) 0 var(--e5); border-right: 1px solid var(--concreto-o); }
+.hr-lado .campo { flex: none; }
+#hr-lista { flex: 1; min-height: 0; overflow: auto; padding: 2px var(--e2) var(--e4) 2px; }
+.hr #hr-lista h3 { font: 600 var(--t-1) var(--disp); color: var(--tinta-s); margin: var(--e3) 0 var(--e1); }
+.hr #hr-lista h3:first-child { margin-top: 0; }
+#hr-lista ul { list-style: none; margin: 0; padding: 0; }
+.hr-it { width: 100%; display: flex; align-items: center; gap: var(--e2); min-height: 40px; padding: var(--e1) var(--e2); border: 0; border-radius: var(--r-s); background: none; color: var(--tinta); font: 600 var(--t0)/1.25 var(--disp); text-align: left; cursor: pointer; }
+.hr-it:hover { background: var(--concreto); }
+.hr-it[aria-current="true"] { background: var(--tinta); color: var(--papel); }
+.hr-it:focus-visible { outline: 3px solid var(--azul); outline-offset: -1px; }
+.hr-pts { margin-left: auto; flex: none; display: flex; gap: 3px; }
+.hr-pts i { width: 9px; height: 9px; border-radius: 50%; background: var(--nivel-y); box-shadow: 0 0 0 1px var(--papel); }
+.hr-pts i.green { background: var(--nivel-g); } .hr-pts i.black { background: var(--nivel-k); }
+
+#hr-ficha { min-height: 0; overflow: auto; padding: var(--e4) var(--e5) var(--e6); }
+#hr-ficha > * { max-width: 832px; }
+#hr-ficha header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); }
+#hr-ficha header h3 { font-size: var(--t3); margin: 0; }
+#hr-ficha header h3:focus { outline: none; }
+#hr-ficha header div { display: flex; gap: var(--e1); }
+#hr-ficha header .tb-nivel.black, .hr-caso .tb-nivel.black { outline: 0; }
+.hr-para { margin: var(--e2) 0 var(--e4); font-size: var(--t1); color: var(--tinta-s); line-height: 1.4; }
+.hr-di { background: var(--concreto); border-left: var(--filo) solid var(--rojo); padding: var(--e3) var(--e4); }
+.hr-di h4, .hr-mesa h4 { font: 600 var(--t-1) var(--disp); color: var(--tinta-s); margin: 0 0 var(--e1); }
+.hr-di p { margin: 0; font-size: var(--t2); line-height: 1.5; }
+.hr-mesa { border-left: var(--filo) solid var(--amarillo); padding: var(--e2) var(--e4); margin: var(--e3) 0 var(--e4); }
+.hr-mesa p { margin: 0; font: 600 var(--t1)/1.4 var(--disp); }
+.hr-mas summary { min-height: 44px; align-items: center; }
+.hr-mas summary:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.hr-in { padding: 0 0 var(--e4) var(--e4); line-height: 1.5; }
+.hr-in p { margin: 0 0 var(--e2); } .hr-in p:last-child { margin-bottom: 0; }
+.hr-in ul, .hr-in ol { margin: 0; padding-left: 1.3em; display: grid; gap: var(--e2); }
+.hr-tabla { width: 100%; border-collapse: collapse; }
+.hr-tabla th, .hr-tabla td { text-align: left; vertical-align: top; padding: var(--e2) var(--e3) var(--e2) 0; border-top: 1px solid var(--concreto-o); }
+.hr-tabla thead th { border-top: 0; font: 600 var(--t-1) var(--disp); color: var(--tinta-s); padding-bottom: var(--e1); }
+.hr-tabla tbody th { width: 40%; font: 600 var(--t0)/1.4 var(--disp); }
+.hr-qa { margin: 0; } .hr-qa dt { font: 600 var(--t1)/1.3 var(--disp); }
+.hr-qa dd { margin: var(--e1) 0 var(--e3); } .hr-qa dd:last-child { margin-bottom: 0; }
+.hr-caso { padding: var(--e2) 0 var(--e3); border-top: 1px solid var(--concreto-o); }
+.hr-caso:first-child { border-top: 0; padding-top: 0; }
+.hr-in .hr-de { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin-bottom: var(--e1); font-size: var(--t-1); }
+.hr-marca { padding: .1em .5em; border: 1px solid var(--concreto-o); border-radius: var(--r-s); color: var(--tinta-s); }
+.hr-caso.real .hr-marca { border-color: var(--verde-o); color: var(--verde-o); }
+.hr-caso.pendiente .hr-marca { border-color: var(--amarillo-o); color: var(--amarillo-o); }
+.hr-ver { margin: var(--e4) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); font-size: var(--t-1); color: var(--tinta-s); }
+.hr-ver .lnk { min-height: 32px; }
+.hr-volver { display: none; }
+.proyecta .hoja.hr { display: none; }
+
+/* Tableta o ventana angosta: primero la lista, luego la ficha */
+@media (max-width: 860px) {
+  .hr .hoja-cab { flex-wrap: wrap; gap: var(--e2); }
+  .hr-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .hr-lado { padding-right: var(--e5); border-right: 0; }
+  #hr-ficha { display: none; }
+  .hr-ve-ficha .hr-lado { display: none; }
+  .hr-ve-ficha #hr-ficha { display: block; }
+  .hr-volver { display: inline-block; min-height: 40px; margin-bottom: var(--e2); }
+}

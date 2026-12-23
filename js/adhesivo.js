@@ -358,7 +358,7 @@
     h += '<aside class="adh-tablero"><div class="adh-kpi"><b>' + (semanas ? "S" + semanas : "—") + '</b><span>semanas vistas de 8</span></div><div class="adh-kpi' + (semanas && DESPUES[semanas - 1] > META ? " mal" : "") + '"><b>' + (semanas ? f1(DESPUES[semanas - 1]) : "—") + '</b><span>última semana (meta 1.10)</span></div><div class="adh-kpi"><b>' + (prom === null ? "—" : f2(prom)) + "</b><span>promedio después</span></div>";
     h += '<div class="adh-acc"><button class="btn" id="adh-sig"' + (semanas >= DESPUES.length || (c && c.ok) ? " disabled" : "") + ">Ver la siguiente semana</button><button class=\"btn prim\" id=\"adh-cerrar\"" + (!semanas || (c && c.ok) ? " disabled" : "") + ">Cerrar el proyecto aquí</button></div>";
     if (semanas && DESPUES[semanas - 1] > META && !(c && c.ok)) h += '<p class="adh-reaccion">Semana sobre la meta: se activa el <b>plan de reacción</b> (revisar ventana, temporizador y extractor de ese turno).</p>';
-    if (c) h += '<div class="adh-veredicto ' + (c.ok ? "ok" : "mal") + '"><b>' + (c.ok ? "Cierre con evidencia" : c.sem < 5 ? "C7 · Cerraste con una buena semana" : "Cierre prematuro") + "</b><p>" + (c.ok ? "8 semanas de control, promedio 1.06 (−52%). S5 y S6 pasaron la meta y el plan de reacción las atendió. Ahora sí: B/C ≈ 10:1 y el cliente cierra el 8D." : "Cerraron en la semana " + c.sem + ". " + (c.sem < 5 ? "La semana 5 subió a 1.5 y nadie la vio: no había plan de reacción." : "Faltaban " + (DESPUES.length - c.sem) + " semanas de control. S5 y S6 ya mostraron que, sin plan de reacción, el defecto regresa.") + " Sigan viendo semanas.") + "</p></div>";
+    if (c) h += '<div class="adh-veredicto ' + (c.ok ? "ok" : "mal") + '"><b>' + (c.ok ? "Cierre con evidencia" : c.sem < 5 ? "C7 · Cerraron con una buena semana" : "Cierre prematuro") + "</b><p>" + (c.ok ? "8 semanas de control, promedio 1.06 (−52%). S5 y S6 pasaron la meta y el plan de reacción las atendió. Ahora sí: B/C ≈ 10:1 y el cliente cierra el 8D." : "Cerraron en la semana " + c.sem + ". " + (c.sem < 5 ? "La semana 5 subió a 1.5 y nadie la vio: no había plan de reacción." : "Faltaban " + (DESPUES.length - c.sem) + " semanas de control. S5 y S6 ya mostraron que, sin plan de reacción, el defecto regresa.") + " Sigan viendo semanas.") + "</p></div>";
     return h + "</aside></div>";
   }
 
@@ -415,7 +415,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "adh"; el.className = "doe adh-capa"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Laboratorio del adhesivo");
-    el.innerHTML = '<header class="doe-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Laboratorio del adhesivo</b><span class="doe-modo">Yellow Belt · DP-220</span><div class="v-acc"><button class="btn chico" data-a="x">Cerrar</button></div></header><nav class="doe-tabs" aria-label="Pasos"></nav><div class="doe-cuerpo"></div>';
+    el.innerHTML = '<header class="doe-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Laboratorio del adhesivo</b><span class="doe-modo">Yellow Belt · DP-220</span><div class="v-acc"><button class="btn chico" data-a="x">Cerrar</button></div></header><nav class="doe-tabs" aria-label="Pasos"></nav><div class="doe-cuerpo"></div>';
     document.body.appendChild(el);
     $('[data-a="x"]').onclick = cerrar;
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && el.classList.contains("abierto")) cerrar(); });
@@ -432,5 +432,6 @@
   function cerrar() { limpiar(); if (el) { D.ultima = tab; guardar(); el.classList.remove("abierto"); document.body.classList.remove("con-doe"); } if (app && app.alCerrarAdhesivo) app.alCerrarAdhesivo(); }
 
   window.DM_ADH = { abrir: abrir, cerrar: cerrar, conectar: function (a) { app = a; },
-    _t: { fisher: fisher, dif: dif, ventana: ventana, ventanaFicha: ventanaFicha, prob: probBurbuja, DIAS: DIAS, PAR: PAR, QS: QS } };
+    _t: { fisher: fisher, dif: dif, ventana: ventana, ventanaFicha: ventanaFicha, prob: probBurbuja, DIAS: DIAS, PAR: PAR, QS: QS,
+      QC1: QC1, FICHA: FICHA, TURNOS: TURNOS, AB: AB, ANTES: ANTES, DESPUES: DESPUES, BASE: BASE, META: META, NOM_DIA: NOM_DIA } };
 })();

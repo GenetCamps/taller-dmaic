@@ -119,7 +119,7 @@
       it("Adhesivo", "Ante el piloto fallido, regresar a Analyze (pregunta)", aa.a6);
       it("Adhesivo", "No cerró el proyecto con una buena semana", !!(ad.cierre && ad.cierre.ok) && aa.cierre !== false);
     }
-    var gr = window.DM_GEMBA ? DM_GEMBA.resumen(s) : null;
+    var gr = window.DM_HALLAZGOS ? gemba(s) : null;
     if (gr && gr.vistos) {
       it("Gemba", "Observó al menos 8 de los 11 puntos antes de concluir", gr.vistos >= 8);
       it("Gemba", "Encontró los 7 hallazgos reales", gr.reales === 7);
@@ -156,7 +156,10 @@
       else if (s.pilotoDecision === "analyze") r.push(["C8", "Regresaron a Analyze con el piloto fallido y no culparon a nadie."]);
       else r.push(["C1", "Todavía no llegan a Improve: si hoy se quedan en la contención, este es su final."]);
     }
-    return { final: r[0][0], razones: r };
+    /* La mesa puede regresar a corregir después de ver su final: escribe qué haría distinto y ese motivo deja de contar. */
+    var cor = s.corrige || {}, vivas = r.filter(function (x) { return x[0] === "C8" || !cor[x[0]]; });
+    if (!vivas.length) return { final: "C8", razones: [["C8", "Regresaron a corregir el rumbo y explicaron qué harían distinto."]], corregidas: r };
+    return { final: vivas[0][0], razones: vivas, corregidas: r.filter(function (x) { return vivas.indexOf(x) < 0; }) };
   }
 
   /* Alertas para el facilitador. ahora y actualizado en milisegundos. */
@@ -182,6 +185,19 @@
     return out.slice(-(max || 8));
   }
 
+  /* Lo que vieron y clasificaron en la planta (catálogo de datos/hallazgos.js). Antes vivía en gemba.js; aquí lo comparten la planta 3D, el tablero y el cuaderno. */
+  function gemba(s) {
+    var H = window.DM_HALLAZGOS || {}, g = (s && s.gemba) || {}, v = g.vistos || [], f = g.fichas || {}, r = { vistos: 0, reales: 0, falsas: 0, clasificadas: 0, aciertos: 0, conPorque: 0, cronometro: false };
+    v.forEach(function (id) { if (H[id]) { r.vistos++; if (H[id].real) r.reales++; else r.falsas++; } });
+    Object.keys(f).forEach(function (id) {
+      if (!H[id] || !f[id].tipo) return; r.clasificadas++;
+      if (f[id].tipo === H[id].tipo) r.aciertos++;
+      if (String(f[id].porque || "").trim().length >= 10) r.conPorque++;
+    });
+    r.cronometro = (g.cronos || []).some(function (c) { return c.turno === 2 && c.ok; });
+    return r;
+  }
+
   var ETAPAS = ["apertura", "junta", "gemba", "dm", "analyze", "ic", "cierre"];
-  window.DM_EVAL = { conCausa: true, puntos: puntos, ruta: ruta, alertas: alertas, preguntas: preguntas, ej1: ej1, ETAPAS: ETAPAS };
+  window.DM_EVAL = { conCausa: true, puntos: puntos, ruta: ruta, alertas: alertas, preguntas: preguntas, ej1: ej1, gemba: gemba, ETAPAS: ETAPAS };
 })();

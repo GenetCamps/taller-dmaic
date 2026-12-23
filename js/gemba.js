@@ -50,6 +50,7 @@
   function guardarLuego() { clearTimeout(guardarT); guardarT = setTimeout(function () { app.guardar(); pintarBandeja(); }, 450); }
 
   function resumen(s) {
+    if (window.DM_EVAL && DM_EVAL.gemba) return DM_EVAL.gemba(s);
     var g = (s && s.gemba) || {}, v = g.vistos || [], f = g.fichas || {}, r = { vistos: v.length, reales: 0, falsas: 0, clasificadas: 0, aciertos: 0, conPorque: 0, cronometro: false };
     v.forEach(function (id) { if (H[id]) { if (H[id].real) r.reales++; else r.falsas++; } });
     Object.keys(f).forEach(function (id) {

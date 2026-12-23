@@ -1,0 +1,31 @@
+/* El camino de la mesa (js/kit/caminos.js): vía recta, ramales y final */
+.cm-fin { display: grid; gap: var(--e2); padding: var(--e5); background: var(--tinta); color: var(--papel); border-left: 10px solid var(--verde); clip-path: var(--placa); }
+.cm-fin[data-mal] { border-color: var(--amarillo); }
+.cm-fin small { font: 500 var(--t0)/1.2 var(--txt); color: var(--concreto-o); }
+.cm-fin h3 { font: 600 var(--t3)/1.1 var(--disp); text-wrap: balance; }
+.cm-fin p { margin: 0; max-width: 64ch; line-height: 1.45; }
+.cm-fin__l { font: 600 var(--t1)/1.3 var(--disp); color: var(--amarillo); }
+.cm-via { margin: 0; padding: 0; list-style: none; }
+.cm-p { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--e3); padding-bottom: var(--e4); }
+.cm-p::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: -4px; width: 6px; background: var(--verde); }
+.cm-p:last-child::before { display: none; }
+.cm-p > i { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-s); background: var(--verde-o, var(--verde)); color: var(--papel); font: 600 var(--t1)/1 var(--disp); font-style: normal; }
+.cm-p__t { display: grid; align-content: center; min-height: 34px; }
+.cm-p__t b { font: 600 var(--t1)/1.2 var(--disp); }
+.cm-p__t span { font: var(--t-1)/1.3 var(--txt); color: var(--tinta-s); }
+.cm-p[data-e="ramal"] > i { background: var(--amarillo); color: var(--tinta); }
+.cm-p[data-e="ramal"] .cm-p__t span { color: var(--tinta); font-weight: 600; }
+.cm-p[data-e="tropiezo"] > i { background: var(--pizarra); }
+.cm-p[data-e="falta"] > i { background: var(--papel); color: var(--tinta-s); box-shadow: inset 0 0 0 2px var(--concreto-o); }
+.cm-p[data-e="falta"]::before { background: repeating-linear-gradient(var(--concreto-o) 0 6px, transparent 6px 12px); }
+.cm-r { position: relative; grid-column: 2; display: grid; gap: var(--e2); justify-items: start; margin-top: var(--e2); padding: var(--e3) var(--e4); background: color-mix(in srgb, var(--concreto) 55%, var(--papel)); border-left: 6px solid var(--amarillo); }
+.cm-r::before { content: ""; position: absolute; left: calc(-6px - var(--e3) - 20px); top: 14px; width: calc(var(--e3) + 20px); height: 6px; background: var(--amarillo); }
+.cm-p[data-e="tropiezo"] .cm-r, .cm-p[data-e="tropiezo"] .cm-r::before { border-color: var(--pizarra-c); } .cm-p[data-e="tropiezo"] .cm-r::before { background: var(--pizarra-c); }
+.cm-p[data-e="corregido"] .cm-r { border-color: var(--verde); } .cm-p[data-e="corregido"] .cm-r::before { background: var(--verde); }
+.cm-r p { margin: 0; max-width: 68ch; line-height: 1.4; }
+.cm-form { display: grid; gap: var(--e2); width: 100%; } .cm-form label { font: 600 var(--t1)/1.25 var(--disp); }
+.cm-aviso { display: grid; gap: var(--e2); justify-items: start; padding: var(--e3) var(--e4); border-left: 6px solid var(--amarillo); background: color-mix(in srgb, var(--amarillo) 14%, var(--papel)); }
+.cm-aviso p { margin: 0; line-height: 1.4; } .cm-aviso[data-e="corregido"] { border-color: var(--verde); background: color-mix(in srgb, var(--verde) 10%, var(--papel)); } .cm-aviso[data-e="tropiezo"] { border-color: var(--pizarra-c); background: color-mix(in srgb, var(--concreto) 55%, var(--papel)); }
+.cm-aviso .k-campo { width: 100%; background: var(--papel); color: var(--tinta); border: 1.5px solid var(--pizarra-c); }
+.cm-otros { border-top: 1px solid var(--concreto-o); padding-top: var(--e3); } .cm-otros summary { font: 600 var(--t1)/1.3 var(--disp); cursor: pointer; } .cm-otros summary:focus-visible { outline: 3px solid var(--rojo); outline-offset: 2px; }
+.cm-otros ul { display: grid; gap: var(--e2); margin: var(--e3) 0 0; padding: 0; list-style: none; } .cm-otros li { display: grid; gap: 2px; max-width: 72ch; } .cm-otros b { font: 600 var(--t0)/1.25 var(--disp); } .cm-otros span { font: var(--t-1)/1.4 var(--txt); color: var(--tinta-s); }

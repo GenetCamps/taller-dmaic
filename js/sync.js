@@ -4,7 +4,9 @@
    - La llave NO está en el código: viaja en el enlace de sesión, en la parte después de «#» (no se envía a ningún servidor),
      se guarda solo en esta pestaña (sessionStorage) y se borra de la barra de direcciones.
    - Modo «local»: mismo funcionamiento pero guardando en este navegador (varias pestañas), para probar sin internet.
-   Ruta de datos: v1/<org>/<curso>/<sesion>/equipos/<mesa>.json y v1/<org>/<curso>/<sesion>/sesion.json */
+   Ruta de datos: v1/<org>/<curso>/<sesion>/equipos/<mesa>.json y v1/<org>/<curso>/<sesion>/sesion.json
+   - Registro (js/registro.js): el archivo de cada mesa lleva además la clave «registro» (personas, bitácora y sellos) y sesion.json
+     lleva «respuestas» (sellar o devolver con nota), que la mesa recoge por el mismo camino que las entregas de evidencia. */
 (function () {
   var CLAVE_SES = "dm_sesion_v1";
   var S = null;                     // sesión activa {r, o, c, s, t, m}
@@ -12,7 +14,7 @@
   var app = null, listeners = [];
   var est = { red: "sin sesión", ultimoEnvio: 0, error: "", pendiente: false };
   var shaPropio = null, ultimoHash = "", timer = null, enviando = false, reintentos = 0;
-  var pollTimer = null, cacheAdmin = {}, etagLista = null, etagSesion = null, shaSesion = null;
+  var pollTimer = null, cacheAdmin = {}, etagLista = null, etagSesion = null, shaSesion = null, vueltaAdmin = null;
 
   function notificar() { listeners.forEach(function (f) { try { f(estadoPublico()); } catch (e) {} }); }
   function alCambiarEstado(f) { listeners.push(f); }
@@ -92,10 +94,10 @@
   function B() { return S.m === "local" ? LOC : GH; }
 
   /* ---------- Sesión: enlace, guardado y cierre ---------- */
-  function enlace(cfg) {
+  function enlace(cfg, pagina) {
     var p = { r: cfg.r || "GenetCamps/taller-dmaic-datos", o: cfg.o || "daimay", c: cfg.c || "dmaic-yb", s: cfg.s, m: cfg.m || "gh" };
     if (cfg.t) p.t = cfg.t;
-    return location.origin + location.pathname + "#s=" + b64u(p);
+    return (pagina ? new URL(pagina, location.href).href.split("#")[0] : location.origin + location.pathname) + "#s=" + b64u(p);
   }
   function configurar(cfg, r) {
     S = { r: cfg.r, o: cfg.o, c: cfg.c, s: cfg.s, t: cfg.t || "", m: cfg.m || "gh" };
@@ -127,18 +129,23 @@
   }
   function armarArchivo() {
     var nombre = app.nombre();
-    return { esquema: 1, equipo: nombre, actualizado: Date.now(), etapa: app.etapa(), estado: recortar(app.estado()) };
+    var arch = { esquema: 1, equipo: nombre, actualizado: Date.now(), etapa: app.etapa(), estado: recortar(app.estado()) };
+    if (window.DM_REG) { try { arch.registro = DM_REG.paraSync(); arch.caso = arch.registro.caso; } catch (e) {} }
+    return arch;
   }
+  /* Las páginas de la academia no mandan nada hasta que la mesa diga quién es (app.listo): si no, todas escribirían en «mesa-1». */
+  var esperaMesa = false;
   function cambio() {
     if (!S || rol !== "equipo" || !app) return;
+    if (esperaMesa) { if (!app.listo()) return; esperaMesa = false; conectarEquipo(); return; }
     est.pendiente = true; notificar();
     clearTimeout(timer);
     var espera = Math.max(3000, 15000 - (Date.now() - est.ultimoEnvio));
     timer = setTimeout(enviar, espera);
   }
   function enviar() {
-    if (!S || rol !== "equipo" || !app || enviando) return;
-    var arch = armarArchivo(), h = hash(JSON.stringify(arch.estado) + arch.etapa);
+    if (!S || rol !== "equipo" || !app || enviando || esperaMesa) return;
+    var arch = armarArchivo(), h = hash(JSON.stringify(arch.estado) + arch.etapa + (arch.registro ? JSON.stringify(arch.registro) : ""));
     if (h === ultimoHash && !est.error) { est.pendiente = false; notificar(); return; }
     enviando = true;
     var ruta = dir() + "/equipos/" + slug(arch.equipo) + ".json";
@@ -154,6 +161,7 @@
   }
   function conectarEquipo() {
     // Recupera el avance si este equipo ya había guardado antes (otra laptop, recarga, etc.)
+    if (app.listo && !app.listo()) { esperaMesa = true; est.red = "en vivo"; est.error = ""; notificar(); return; }
     var ruta = dir() + "/equipos/" + slug(app.nombre()) + ".json";
     return B().leer(ruta).then(function (r) {
       est.red = "en vivo"; est.error = "";
@@ -161,7 +169,8 @@
         shaPropio = r.sha;
         var s = app.estado();
         var vacio = s.expediente.length <= 2 && !s.ej1 && !s.criterio && !s.contencion && !(s.gemba && s.gemba.notas.length);
-        if (vacio && r.obj.estado) { app.adoptar(r.obj.estado); ultimoHash = hash(JSON.stringify(r.obj.estado) + r.obj.etapa); }
+        if (vacio && r.obj.estado) { app.adoptar(r.obj.estado, r.obj.caso || "yellow"); ultimoHash = hash(JSON.stringify(r.obj.estado) + r.obj.etapa); }
+        if (window.DM_REG && r.obj.registro) { try { DM_REG.adoptar(r.obj.registro); } catch (e) {} }
       }
       notificar(); cambio();
       clearInterval(pollTimer); pollTimer = setInterval(revisarEntregas, 12000); revisarEntregas();
@@ -176,6 +185,7 @@
       var e = r.obj.entregas || {}, mias = (e["*"] || []).concat(e[slug(app.nombre())] || []);
       var nuevas = mias.filter(function (x) { return app.estado().expediente.indexOf(x) < 0; });
       if (nuevas.length) app.registrarEv(nuevas);
+      if (window.DM_REG && r.obj.respuestas) { try { DM_REG.recibir(r.obj.respuestas[slug(app.nombre())]); } catch (x) {} }
     }).catch(function () {});
   }
 
@@ -194,10 +204,18 @@
         })).then(function () { Object.keys(cacheAdmin).forEach(function (k) { if (!lista.some(function (x) { return x.nombre === k; })) delete cacheAdmin[k]; }); cb(cacheAdmin, null); });
       }).catch(function (e) { est.red = "sin conexión"; est.error = e.amable || "No se pudo leer la sesión."; cb(cacheAdmin, est.error); }).then(notificar);
     }
-    clearInterval(pollTimer); pollTimer = setInterval(vuelta, 8000); vuelta();
+    clearInterval(pollTimer); pollTimer = setInterval(vuelta, 8000); vueltaAdmin = vuelta; vuelta();
     return true;
   }
-  function detenerAdmin() { clearInterval(pollTimer); pollTimer = null; rol = "equipo"; cacheAdmin = {}; etagLista = null; }
+  function detenerAdmin() { clearInterval(pollTimer); pollTimer = null; rol = "equipo"; cacheAdmin = {}; etagLista = null; vueltaAdmin = null; }
+  function refrescar() { if (rol === "admin" && vueltaAdmin) vueltaAdmin(); else revisarEntregas(); }
+  /* Archivos de la sesión (sesion.json, facilitador.json): leer, y leer-cambiar-escribir con un reintento si hubo choque. */
+  function leerArchivo(nombre) { return B().leer(dir() + "/" + nombre).then(function (r) { return r.existe && r.obj ? r.obj : null; }); }
+  function editarArchivo(nombre, cambiar) {
+    var ruta = dir() + "/" + nombre;
+    function paso() { return B().leer(ruta).then(function (r) { var o = cambiar(r.existe && r.obj ? r.obj : null) || {}; return B().escribir(ruta, o, r.sha).then(function () { return o; }); }); }
+    return paso().catch(function (e) { if (e.conflicto) return paso(); throw e; });
+  }
   function entregar(para, evs) {
     // para: "*" (todos) o nombre del archivo del equipo sin .json
     var ruta = dir() + "/sesion.json";
@@ -228,5 +246,6 @@
 
   window.DM_SYNC = { iniciarDesdeEnlace: iniciarDesdeEnlace, configurar: configurar, desconectar: desconectar, enlace: enlace, conectarApp: conectarApp,
     cambio: cambio, enviarYa: enviar, iniciarAdmin: iniciarAdmin, detenerAdmin: detenerAdmin, entregar: entregar, estado: estadoPublico,
-    alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, slug: slug, sesion: function () { return S; }, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };
+    alCambiarEstado: alCambiarEstado, leerCaso: leerCaso, slug: slug, sesion: function () { return S; },
+    revisar: revisarEntregas, refrescar: refrescar, leerArchivo: leerArchivo, editarArchivo: editarArchivo, _probar: { GH: GH, LOC: LOC, aB64: aB64, deB64: deB64, deB64u: deB64u, b64u: b64u } };
 })();

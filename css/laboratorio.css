@@ -1,0 +1,43 @@
+/* Laboratorio de datos: marco nuevo para los análisis del cuaderno. Va después de estilo, historia, ak e impacto y solo cambia lo que chocaba. */
+body.lab { margin: 0; height: 100vh; overflow: hidden; display: grid; grid: 56px minmax(0, 1fr) / 264px minmax(0, 1fr); background: var(--concreto); color: var(--tinta); font-family: var(--txt); }
+.lab-barra { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--e5); padding: 0 var(--e5); background: var(--tinta); color: var(--papel); border-top: var(--filo) solid var(--rojo); }
+.lab-barra h1 { margin: 0; font: 600 var(--t3)/1 var(--disp); letter-spacing: 0; text-transform: none; color: inherit; }
+.lab-casos { display: flex; gap: 2px; color: var(--vidrio-txt-s); }
+.lab-caso, .lab-salir { padding: var(--e2) var(--e4); border: 1px solid var(--vidrio-borde); border-radius: var(--r-s); background: transparent; color: var(--papel); font: 600 var(--t0)/1 var(--disp); cursor: pointer; }
+.lab-caso b { font: inherit; }
+.lab-caso[aria-pressed="true"], .lab-salir { background: var(--papel); color: var(--tinta); }
+.lab-salir { margin-left: auto; }
+.lab-riel { display: flex; flex-direction: column; gap: 2px; padding: var(--e4) 0; background: var(--pizarra); overflow: auto; }
+.lab-her { display: grid; gap: 3px; padding: var(--e3) var(--e4); border: 0; border-left: var(--filo) solid transparent; background: transparent; color: var(--papel); text-align: left; cursor: pointer; }
+.lab-her b { font: 600 var(--t1)/1.2 var(--disp); } .lab-her span { font: var(--t-1)/1.35 var(--txt); color: var(--vidrio-txt-s); }
+.lab-her:hover:not(:disabled) { background: var(--pizarra-c); }
+.lab-her[aria-current] { background: var(--tinta); border-left-color: var(--rojo); }
+.lab-her:disabled { cursor: default; } .lab-her:disabled b { color: var(--vidrio-txt-s); }
+.lab :is(.lab-her, .lab-caso, .lab-salir):focus-visible { outline: 3px solid var(--amarillo); outline-offset: -3px; }
+.lab-hueco { grid-column: 2; display: grid; place-items: center; padding: var(--e6); font: var(--t2)/1.4 var(--disp); color: var(--tinta-s); text-align: center; }
+
+/* Los módulos ocupan el hueco y pierden su encabezado */
+.lab :is(.doe, .his-root, .pic-root, .des-root) { inset: 56px 0 0 264px; animation: none; background: var(--concreto); }
+.lab :is(.doe-barra, .his-barra) { display: none; }
+.lab .ak-pregunta { display: none; }
+.lab :is(.doe-tabs, .pic-tabs, .des-tabs) { flex: none; padding: 0 var(--e5); background: var(--papel) !important; box-shadow: none; border-bottom: 1px solid var(--concreto-o) !important; gap: var(--e2) !important; }
+.lab :is(.doe-tabs, .pic-tabs, .des-tabs):empty { display: none; }
+.lab :is(.doe-tabs, .pic-tabs, .des-tabs) button { margin: 0; padding: var(--e3) var(--e2) !important; clip-path: none; transform: none; background: none !important; color: var(--tinta-s); font: 600 var(--t0)/1.2 var(--disp); border-bottom: 3px solid transparent !important; }
+.lab :is(.doe-tabs, .pic-tabs, .des-tabs) button[aria-pressed="true"] { color: var(--tinta); border-bottom-color: var(--rojo) !important; }
+.lab .ak-steps .ak-paso span { background: var(--concreto-o); color: var(--tinta); } .lab .ak-steps .ak-hecho span { background: var(--ok); color: var(--papel); }
+.lab .ak-steps .ak-paso[aria-pressed="true"] span { background: var(--tinta); color: var(--papel); }
+.lab :is(.doe-cuerpo, .pic-cuerpo, .des-cuerpo, .his-cuerpo) { padding: var(--e5) var(--e6) var(--e7) !important; max-width: 1120px !important; }
+.lab .his-cuerpo { max-width: 900px !important; }
+.lab :is(.doe-cuerpo, .pic-cuerpo, .des-cuerpo, .his-cuerpo) :is(h2, h3, h4) { font-family: var(--disp); letter-spacing: 0; text-transform: none; }
+.lab :is(.doe-cuerpo, .pic-cuerpo, .des-cuerpo, .his-cuerpo) h2 { font-size: var(--t5); line-height: 1.1; }
+.lab :is(.doe-cuerpo, .pic-cuerpo, .des-cuerpo, .his-cuerpo) h3 { font-size: var(--t3); }
+.lab .doe-cuerpo h4::before { content: none; }
+.lab :is(.his-sobre, .his-med span, .his-cab small, .his-pistas h4, .his-leccion h4, .des-sup, .des-real, .des-big span, .des-lec span, .ak-w5 b, .ak-w5 span, .ak-card *, .doe-cuerpo th) { text-transform: none !important; letter-spacing: 0 !important; }
+.lab :is(.doe-ctx, .doe-aviso, .doe-form, .doe-q, .doe-resumen, .doe-svg, .doe-mini, .doe-pred, .ak-card) { box-shadow: none; }
+.lab :is(.doe-ctx, .doe-aviso, .doe-form) { background: var(--papel); border-left: 0; clip-path: var(--placa); }
+.lab .v-vacio { color: var(--tinta-s); border: 0; }
+@media (max-width: 900px) {
+  body.lab { grid: 56px auto minmax(0, 1fr) / minmax(0, 1fr); } .lab-riel { flex-direction: row; padding: 0; height: 52px; } .lab-her { flex: none; } .lab-her span { display: none; } .lab-hueco { grid-column: 1; }
+  .lab :is(.doe, .his-root, .pic-root, .des-root) { inset: 108px 0 0 0; } .lab-barra h1 { font-size: var(--t1); }
+}
+@media (prefers-reduced-motion: reduce) { .lab * { animation: none !important; transition: none !important; } }

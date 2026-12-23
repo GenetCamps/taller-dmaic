@@ -185,7 +185,7 @@
   function construir() {
     if (el) return;
     el = document.createElement("div"); el.id = "pictograma"; el.className = "pic-root"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Pictograma de defectos");
-    el.innerHTML = '<header class="his-barra"><img src="img/daimay_blanco.png" alt="DAIMAY" class="barra-logo"><b>Pictograma de defectos</b><span class="his-tag">Dónde falla la visera</span><div class="v-acc"><button class="btn chico" data-x="1">Cerrar</button></div></header><nav class="pic-tabs" aria-label="Pasos"></nav><div class="pic-cuerpo"></div>';
+    el.innerHTML = '<header class="his-barra"><img src="img/taller_blanco.svg" alt="" class="barra-logo"><b>Pictograma de defectos</b><span class="his-tag">Dónde falla la visera</span><div class="v-acc"><button class="btn chico" data-x="1">Cerrar</button></div></header><nav class="pic-tabs" aria-label="Pasos"></nav><div class="pic-cuerpo"></div>';
     document.body.appendChild(el);
     el.querySelector("[data-x]").onclick = cerrar;
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && el.classList.contains("abierto")) cerrar(); });
