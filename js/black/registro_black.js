@@ -2,14 +2,14 @@
    Los textos de entrega salen del guion (privado/); aquí solo están las reglas. */
 export function declararRegistro(ctx) {
   const REG = ctx.REG, g = ctx.guion; if (!REG?.declarar) return;
-  const E = g.escenas, etapas = (g.guia && g.guia.etapas) || [];
+  const E = g.escenas, sellosG = g.sellos || {};
   const ultima = s => E.filter(e => e.sello === s).pop(), hasta = s => (ultima(s) || {}).n || 0;
   const nPreg = st => Object.values(st.beto || {}).filter(k => k === 'pregunta').length;
   const base = (s, st) => { const es = E.filter(e => e.sello === s), hechas = es.filter(e => (st.escena || 0) >= e.n || st.decisiones?.[e.id] && st.beto?.[e.id]).length, hay = es.reduce((a, e) => a + (e.se_sabe || []).length, 0), junt = es.reduce((a, e) => a + (st.hechos?.[e.id] || []).length, 0), dec = es.filter(e => st.decisiones && st.decisiones[e.id]).length, reales = es.filter(e => st.decisiones && st.decisiones[e.id] && st.decisiones[e.id].ok).length, bt = es.filter(e => st.beto && st.beto[e.id]).length;
     return [{ txt: `${hechas} de ${es.length} escenas cerradas`, ok: hechas === es.length }, { txt: `${junt} de ${hay} datos juntados en la planta`, ok: junt >= hay * .7 }, { txt: `${dec} de ${es.length} decisiones tomadas, ${reales} como el equipo real`, ok: dec === es.length }, { txt: `${bt} de ${es.length} pláticas con Beto`, ok: bt === es.length }]; };
   const extra = {
     llamada: st => [{ txt: 'Abrieron la matriz de pérdidas', ok: (st.herramientas || []).includes('perdidas') }],
-    gemba: st => [{ txt: 'Vieron el ciclo de la espumadora A', ok: !!(st.vistos && st.vistos.maquina) }, { txt: `${Object.keys(st.estaciones || {}).length} de 5 estaciones de la máquina visitadas`, ok: Object.keys(st.estaciones || {}).length >= 5 }, { txt: `${Object.keys(st.areas || {}).length} de 10 áreas de alrededor visitadas y ${Object.keys(st.lineas || {}).length} líneas de investigación abiertas`, ok: Object.keys(st.lineas || {}).length > 0 }],
+    gemba: st => [{ txt: 'Vieron el ciclo de la espumadora A', ok: !!(st.vistos && st.vistos.maquina) }, { txt: `${Object.keys(st.estaciones || {}).length} de 5 estaciones de la máquina visitadas`, ok: Object.keys(st.estaciones || {}).length >= 5 }, { txt: `${Object.keys(st.areas || {}).length} de 10 áreas de alrededor visitadas y ${Object.keys(st.lineas || {}).length} líneas de investigación abiertas`, ok: Object.keys(st.lineas || {}).length > 0 }, { txt: `Van en el día ${st.traza?.dia || 0} y revisaron ${Object.keys(st.revisadas || {}).length} líneas`, ok: null }],
     dm: st => [{ txt: 'Abrieron el molde en corte', ok: !!(st.vistos && st.vistos.molde) }, { txt: 'Hicieron el estudio de medición', ok: !!(st.exp && st.exp.mse >= 15) }],
     analyze: st => [{ txt: `${(st.exp && st.exp.pagadas) || 0} de 16 corridas pagadas`, ok: !!(st.exp && st.exp.pagadas >= 16) }, { txt: 'Encontraron un ajuste que pega el gasket y vieron lo que cuesta', ok: !!(st.vistos && (st.vistos.compromiso || st.vistos.optimo)) }],
     ic: st => [{ txt: 'Revisaron la detección y las 5 preguntas', ok: !!(st.finanzas && st.finanzas.control) }, { txt: 'Defendieron el beneficio separando duro y virtual', ok: !!(st.finanzas && st.finanzas.bc === 'ambos') }],
@@ -17,8 +17,8 @@ export function declararRegistro(ctx) {
   };
   const sellos = {};
   for (const s of ['llamada', 'junta', 'gemba', 'dm', 'analyze', 'ic', 'cierre']) {
-    const et = etapas.find(x => (x.sello || x.id) === s) || {}, u = ultima(s);
-    sellos[s] = { entrega: u ? u.expediente.join(' ') : undefined, corrobora: et.corta_cuando, ahora: et.sigue || et.objetivo,
+    const et = sellosG[s] || {}, u = ultima(s);
+    sellos[s] = { entrega: u ? u.expediente.join(' ') : undefined, corrobora: et.corrobora, ahora: et.ahora,
       revisar: (estado) => { const st = estado || ctx.estado || {}; return [...base(s, st), ...((extra[s] || (() => []))(st))]; } };
   }
   REG.declarar('black', { nombre: 'El gasket que se mueve', sellos,

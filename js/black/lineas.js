@@ -1,19 +1,20 @@
 /* Caso Black: líneas de investigación. La mesa decide qué revisar, cómo y qué la haría descartarlo; nadie le dice cuál es la buena.
    Lo que se puede revisar en cada área y lo que dice la gente sale de privado/black_lineas.json.
-   Si una línea no trae «resultado», se dice que falta: aquí no se inventa. Lo que escriben se queda en esta laptop; al registro solo va el estado. */
+   Revisar cuesta días del proyecto y el resultado depende de cómo lo revisen. Separar datos solo sirve si su hoja de registro los trae.
+   Lo que escriben se queda en esta laptop; al registro solo va el estado y con qué lo revisaron. */
 import { h, boton } from '../kit/hud.js';
-import { chip, dato, limpio } from './historia.js';
+import { dato, limpio } from './historia.js';
 
 const COMO = [['medir', 'Medir y comparar contra el estándar'], ['pares', 'Comparar puertas buenas contra malas'], ['historial', 'Separar los datos por lote, modelo, máquina o turno'], ['regresion', 'Buscar relación con una regresión'], ['prueba', 'Hacer una prueba cambiando solo eso'], ['otra', 'De otra manera']];
 const ESTADO = { abierta: 'Sigue abierta', sigue: 'La siguen a fondo', fuera: 'La descartan' };
 
-export function crearLineas(C, datos) {
+export function crearLineas(C, datos, traza) {
   const S = C.estado, D = datos || { areas: {}, personas: {}, extra: {}, lineas: [] }, de = Object.fromEntries(D.lineas.map(l => [l.id, l]));
-  S.lineas ??= {}; const L = () => (C.local.lineas ??= {});
+  S.lineas ??= {}; S.revisadas ??= {}; const L = () => (C.local.lineas ??= {});
   const abiertas = () => Object.keys(S.lineas).filter(id => de[id]);
   const plan = id => { const v = L()[id] || {}; return !!(v.creen && v.como && v.descarta); };
   const pinta = () => { C.guardar(); C.pintar(); };
-  let ver = null;
+  let ver = null, caja3 = null;
 
   function abrir(id) {
     const nueva = !S.lineas[id]; if (nueva) { S.lineas[id] = 'abierta'; C.REG?.evento('nota', { txt: 'Abrieron una línea: ' + de[id].titulo, clave: 'black:linea:' + id }); pinta(); }
@@ -31,12 +32,27 @@ export function crearLineas(C, datos) {
     const campo = (n, t) => { const e = h('textarea', { id: k + n, class: 'k-campo', rows: 2 }); e.value = v[n] || ''; e.addEventListener('input', () => { v[n] = e.value.trim(); C.guardarLocal(); salio(); }); return h('div', { class: 'bk-campo' }, h('label', { for: k + n, text: t }), e); };
     const como = h('select', { id: k + 'como', class: 'k-campo' }, h('option', { value: '', text: 'Escojan una' }), COMO.map(([a, t]) => h('option', { value: a, text: t }))); como.value = v.como || '';
     como.addEventListener('change', () => { v.como = como.value; C.guardarLocal(); salio(); });
-    function salio() {
-      const r = l.resultado, listo = plan(id), clave = listo + ''; if (sal.dataset.k === clave) return; sal.dataset.k = clave;
-      sal.replaceChildren(...(!listo ? [h('p', { class: 'r-nota', text: 'Primero contesten las tres preguntas de arriba. Decidir qué la descartaría antes de ver el resultado evita acomodarlo después.' })]
-        : r ? [h('ul', { class: 'bk-datos' }, [].concat(r).map(dato))]
-        : l.sigue_en && C.T[l.sigue_en] ? [h('p', { class: 'r-nota', text: 'Esto se revisa con las corridas en el banco de moldes.' }), h('div', { class: 'r-fila' }, boton({ texto: `Ir a «${C.T[l.sigue_en].titulo}»`, tam: 'chico', al: () => C.vistas.abrir(C.T[l.sigue_en]) }))]
-        : [h('p', null, chip('pendiente'), 'El proyecto sí lo revisó, pero falta el dato de qué salió. Decidan con lo que tienen y digan qué pedirían.')]));
+    const M = D.metodos || {}, hechas = () => S.revisadas[id] || [];
+    /* qué salió con una manera de revisar: un texto, su propia tabla o la puerta al experimento */
+    function resultado(m) {
+      const r = l.revision?.[m], t = h('h5', { text: COMO.find(c => c[0] === m)[1] });
+      if (r?.columna) return [t, traza.anota(r.columna) ? [h('p', { class: 'r-nota', text: 'Esto sale de su propia hoja de registro.' }), traza.tabla([r.columna])] : null];
+      if (r?.sigue && C.T[r.sigue]) return [t, h('p', { text: 'Aquí no basta con cambiar una cosa: hay seis ajustes. Se revisa con las corridas del banco de moldes.' }), h('div', { class: 'r-fila' }, boton({ texto: `Ir a «${C.T[r.sigue].titulo}»`, tam: 'chico', al: () => C.vistas.abrir(C.T[r.sigue]) }))];
+      return [t, h('ul', { class: 'bk-datos' }, dato(r?.dato ? r : { dato: M[m]?.no || 'Con eso no pudieron saberlo.', origen: 'supuesto' }))];
+    }
+    function revisar() {
+      const m = v.como, r = l.revision?.[m], n = r?.sigue ? 0 : M[m]?.dias ?? 0;
+      if (n && !traza.avanzar(n)) return;
+      S.revisadas[id] = [...hechas(), m]; C.REG?.evento('nota', { txt: `Revisaron «${l.titulo}»: ${COMO.find(c => c[0] === m)[1].toLowerCase()}` + (n ? `. Costó ${n} ${n === 1 ? 'día' : 'días'}` : ''), clave: 'black:revisa:' + id + m }); C.guardar(); C.pintar(); salio(true);
+      caja3?.querySelector('.tz-dias')?.replaceWith(traza.tira());
+    }
+    function salio(ya) {
+      const listo = plan(id), m = v.como, r = l.revision?.[m], n = r?.sigue ? 0 : M[m]?.dias ?? 0, hay = hechas(), sinDato = r?.columna && !traza.anota(r.columna), clave = [listo, m, hay.length, sinDato, traza.quedan() < n].join(); if (!ya && sal.dataset.k === clave) return; sal.dataset.k = clave;
+      const pie = !listo ? h('p', { class: 'r-nota', text: 'Contesten las tres preguntas de arriba. Decidir qué la descartaría antes de ver el resultado evita acomodarlo después.' }) : hay.includes(m) ? null
+        : sinDato ? [h('p', { text: 'Nadie anota ese dato por puerta. Para separarlo, primero tiene que estar en su hoja de registro.' }), h('div', { class: 'r-fila' }, boton({ texto: 'Abrir la hoja de registro', tam: 'chico', al: () => C.vistas.abrir(C.T.TRAZA) }))]
+        : n > traza.quedan() ? h('p', { class: 'tz-ojo', text: `Cuesta ${n} ${n === 1 ? 'día' : 'días'} y les quedan ${traza.quedan()}. Decidan con lo que ya tienen.` })
+        : h('div', { class: 'r-fila' }, boton({ texto: hay.length ? 'Revisarla también así' : 'Revisarla así', tipo: 'prim', al: revisar }), h('span', { class: 'r-nota', text: n ? `Cuesta ${n} ${n === 1 ? 'día' : 'días'}. Les quedan ${traza.quedan()}.` : 'No cuesta días.' }));
+      sal.replaceChildren(...[...hay.map(resultado), pie].flat(3).filter(Boolean));
     }
     const est = h('div', { class: 'bk-estado', role: 'radiogroup', 'aria-label': 'Qué hacen con esta línea' }, Object.entries(ESTADO).map(([e, t]) => { const i = h('input', { type: 'radio', name: k + 'e', value: e }); i.checked = S.lineas[id] === e; i.addEventListener('change', () => { S.lineas[id] = e; C.guardar(); C.pintarLista(); cab.querySelector('span').textContent = t; }); return h('label', null, i, t); }));
     const cuerpo = h('div', { class: 'bk-linea__c', id: k + 'c' }, h('p', { class: 'r-nota', text: l.que }), campo('creen', '¿Por qué creen que esto movería el gasket?'), h('div', { class: 'bk-campo' }, h('label', { for: k + 'como', text: '¿Cómo lo revisarían?' }), como), campo('descarta', '¿Qué tendrían que ver para descartarlo?'),
@@ -51,6 +67,7 @@ export function crearLineas(C, datos) {
     montar(caja) {
       const n = abiertas(), c = h('div', { class: 'r-trab r-hoja' }); caja.append(c);
       if (!n.length) { c.append(h('p', { class: 'r-nota', text: 'Todavía no abren ninguna. Recorran las áreas del otro lado del pasillo, pregunten y escojan qué vale la pena revisar.' }), h('div', { class: 'r-fila' }, boton({ texto: 'Volver a la planta', tipo: 'prim', al: () => { C.vistas.abrir(null); C.vistas.poner('planta'); } }))); return; }
+      caja3 = c; if (traza.hay) c.append(traza.tira());
       c.append(h('p', { class: 'r-nota', text: 'La gente opina distinto y puede equivocarse. Aquí no se califica cuál escogen: se revisa en qué se basan.' }), h('div', { class: 'bk-lineas' }, n.map(forma)));
       c.append(h('p', { class: 'r-nota', text: 'Del proyecto: lo contó el dueño o viene en sus documentos. Pendiente: falta confirmarlo. Del curso: lo agregó el curso.' }));
       if (ver) requestAnimationFrame(() => c.querySelector(`[data-linea="${ver}"]`)?.scrollIntoView({ block: 'nearest' }));

@@ -28,6 +28,7 @@ import { crearExperimento } from './experimento.js';
 import { crearFinanzas } from './finanzas.js';
 import { AREAS, crearAreas, brazo as armaBrazo } from './areas.js';
 import { crearLineas } from './lineas.js';
+import { crearTraza } from './traza.js';
 import { crearDoe, abrirPlanos } from './doe.js';
 import { abrirLaboratorio } from '../kit/laboratorio.js';
 import { declararRegistro } from './registro_black.js';
@@ -49,9 +50,9 @@ const cam = mundo.cam;
 const hud = crearHud(mundo, { nivel: 'black' });
 const carga = hud.carga({ titulo: 'El gasket que se mueve', pista: 'Abriendo la planta' });
 
-const [guion, cfg, doe, mse, lineasD, planosD] = await Promise.all([
+const [guion, cfg, doe, mse, lineasD, planosD, trazaD] = await Promise.all([
   leerPrivadoJSON('guion_black.json', 'privado/guion_black.json'), leerPrivadoJSON('ak_config.json', 'privado/ak_config.json'),
-  leerPrivadoCSV('ak_doe.csv', 'privado/ak_doe.csv'), leerPrivadoCSV('ak_mse.csv', 'privado/ak_mse.csv'), leerPrivadoJSON('black_lineas.json', 'privado/black_lineas.json'), leerPrivadoJSON('black_planos.json', 'privado/black_planos.json')]);
+  leerPrivadoCSV('ak_doe.csv', 'privado/ak_doe.csv'), leerPrivadoCSV('ak_mse.csv', 'privado/ak_mse.csv'), leerPrivadoJSON('black_lineas.json', 'privado/black_lineas.json'), leerPrivadoJSON('black_planos.json', 'privado/black_planos.json'), leerPrivadoJSON('black_traza.json', 'privado/black_traza.json')]);
 if (!guion || !cfg || !doe || doe.length < 16) { carga.error({ sinLlave: 'Black' }); throw new Error('sin datos del caso'); }
 const modelo = crearModelo(cfg, doe, guion);
 carga.avance(.25, 'Levantando la nave');
@@ -334,7 +335,7 @@ function abrirLugar(L) {
 }
 function abrirArea(a) {
   if (!S.areas?.[a.id]) { (S.areas ??= {})[a.id] = 1; guardar(); evento('hallazgo', 'Visitaron ' + a.de, 'black:area:' + a.id); }
-  fichaNueva({ titulo: a.nombre, texto: limpio(ctx.lineas.area(a.id).texto || ''), nodo: ctx.lineas.ficha(a.id), acciones: [{ texto: 'Verlo de cerca', al: () => { regresaA = null; ir('area', { area: a, vista: 'area-' + a.id, lugar: a.nombre }); } }] }); ctx.pintar();
+  fichaNueva({ titulo: a.nombre, texto: limpio(ctx.lineas.area(a.id).texto || ''), nodo: ctx.lineas.ficha(a.id), acciones: [...(a.id === 'inspeccion' && ctx.traza.hay ? [{ texto: 'Abrir la hoja de registro', al: () => { cerrarFicha(); ctx.vistas.abrir(ctx.T.TRAZA); } }] : []), { texto: 'Verlo de cerca', al: () => { regresaA = null; ir('area', { area: a, vista: 'area-' + a.id, lugar: a.nombre }); } }] }); ctx.pintar();
 }
 function abrirEstacion(id) {
   const s = ESTACION[id], nueva = !S.estaciones[id]; if (nueva) { S.estaciones[id] = 1; guardar(); evento('hallazgo', 'Visitaron la estación de ' + nombreEst(id), 'black:est:' + id); }
@@ -368,7 +369,8 @@ modos.maquina = (() => {
 })();
 
 /* ───────────── preguntar: cada quien entrega lo de su área ───────────── */
-ctx.lineas = crearLineas(ctx, lineasD);
+ctx.traza = crearTraza(ctx, trazaD);
+ctx.lineas = crearLineas(ctx, lineasD, ctx.traza);
 const fuentes = ctx.fuentes = crearFuentes(escenas, id => !!actores[id]);
 S.total = { escenas: escenas.length, datos: Object.values(fuentes.total).reduce((a, l) => a + l.length, 0) };
 ctx.juntados = id => S.hechos[id] || [];
@@ -443,10 +445,10 @@ const altB = (e, k) => e.decision.alternativas[+String(k).slice(3)] || {};
 ctx.camino = crearCamino({ caso: 'black', escenas, leer: id => S.decisiones[id] ? { clave: S.decisiones[id].opcion, corrige: S.decisiones[id].corrige } : null, corregir: (id, t) => { S.decisiones[id].corrige = t; guardar(); },
   opcion: (e, k) => limpio(altB(e, k).opcion || ''), consecuencia: (e, k) => limpio(altB(e, k).que_habria_pasado || ''), abrir: e => ctx.vistas.abrir(ctx.T[e.id]), abrirCamino: () => ctx.vistas.abrir(ctx.T.CAMINO), pintar: () => ctx.pintarLista(),
   finalVisto: () => !!S.finalVisto, alVerFinal: () => { const f = ctx.camino.estado().final?.titulo || 'Como el equipo real'; if (S.finalVisto !== f) { S.finalVisto = f; guardar(); } } });
-ctx.T.LINEAS = ctx.lineas.trabajo;
+ctx.T.LINEAS = ctx.lineas.trabajo; ctx.T.TRAZA = ctx.traza.trabajo;
 ctx.T.CAMINO = { ...ctx.camino.trabajo, grupo: 'Cierre' };
 ctx.T.FIN = { ...ctx.historia.fin, grupo: 'Cierre' };
-ctx.vistas = crearVistas(mundo, hud, { lateral: crearLado(ctx), inicio: () => [...escenas.flatMap(e => e.id === 'B03' && ctx.lineas.hay ? [ctx.T.B03, ctx.T.LINEAS] : [ctx.T[e.id]]), ctx.T.CAMINO, ctx.T.FIN], alCambiar: v => { if (v === 'mesa') { cerrarFicha(); av.cancelar(); } } });
+ctx.vistas = crearVistas(mundo, hud, { lateral: crearLado(ctx), inicio: () => [...escenas.flatMap(e => e.id === 'B03' && ctx.lineas.hay ? [ctx.T.B03, ctx.T.LINEAS, ...(ctx.traza.hay ? [ctx.T.TRAZA] : [])] : [ctx.T[e.id]]), ctx.T.CAMINO, ctx.T.FIN], alCambiar: v => { if (v === 'mesa') { cerrarFicha(); av.cancelar(); } } });
 ctx.escena = esc[S.actual] || escenas.find(e => !cerrada(e)) || escenas.at(-1);
 R.lista({ etapas: ETAPAS, etapa: ctx.escena.sello, pendientes, alEtapa: id => { if (ctx.escena.sello !== id) ctx.ponerEscena(escenas.find(e => e.sello === id)); }, pie: [{ texto: 'Los siete sellos', al: () => hud.sellos.abrir() }] });
 function pendientes() {
@@ -454,7 +456,7 @@ function pendientes() {
     if (e.id === 'B01') l.push({ etapa: 'llamada', titulo: 'Escuchar a Tomás', nota: 'Está en el rincón de calidad', hecho: ctx.juntados('B01').length > 0, al: () => ctx.irCon('tomas') });
     if (e.id === 'B03') l.push({ etapa: 'gemba', titulo: 'Recorrer las estaciones', nota: 'De la carga a la descarga', hecho: !!S.decisiones.B03, al: () => { if (ctx.vistas.vista === 'mesa') ctx.vistas.poner('mitad'); av.visitar('est:carga'); } });
     const s = ctx.T[e.id].estado(); l.push({ etapa: e.sello, titulo: e.titulo, nota: s.texto, hecho: s.hecho, al: () => ctx.vistas.abrir(ctx.T[e.id]) });
-    if (e.id === 'B03' && ctx.lineas.hay) { const g = ctx.T.LINEAS.estado(); l.push({ etapa: 'gemba', titulo: ctx.T.LINEAS.titulo, nota: g.texto, hecho: g.hecho, al: () => ctx.vistas.abrir(ctx.T.LINEAS) }); }
+    if (e.id === 'B03' && ctx.lineas.hay) { const g = ctx.T.LINEAS.estado(); l.push({ etapa: 'gemba', titulo: ctx.T.LINEAS.titulo, nota: g.texto, hecho: g.hecho, al: () => ctx.vistas.abrir(ctx.T.LINEAS) }); if (ctx.traza.hay) { const t = ctx.T.TRAZA.estado(); l.push({ etapa: 'gemba', titulo: ctx.T.TRAZA.titulo, nota: t.texto, hecho: t.hecho, al: () => ctx.vistas.abrir(ctx.T.TRAZA) }); } }
   }
   const k = ctx.T.CAMINO.estado(); l.push({ etapa: 'cierre', titulo: ctx.T.CAMINO.titulo, nota: k.texto, hecho: k.hecho, al: () => ctx.vistas.abrir(ctx.T.CAMINO) });
   const f = ctx.T.FIN.estado(); l.push({ etapa: 'cierre', titulo: ctx.T.FIN.titulo, nota: f.texto, hecho: f.hecho, al: () => ctx.vistas.abrir(ctx.T.FIN) }); return l;

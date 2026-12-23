@@ -17,6 +17,7 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 | Yellow, Green y Black | `yellow.html`, `green.html`, `black.html` | Cada caso en su planta, con avatar, entrevistas, evidencias y mesa de trabajo |
 | Carpeta de formatos | botón «Carpeta» en la planta y «Nuestra carpeta» en el portal | Los formatos del curso en blanco (1x1, 5G, Ishikawa, cinco porqués, A3 y demás): 25 hojas en Yellow, 30 en Green y 32 en Black. Los llena la mesa a mano |
 | Experimentos y planos de Black | botones «Experimentos» y «Planos» en su planta | Análisis del experimento (Pareto, interacciones, contorno, superficie y optimizador) y siete planos con cotas. Los resultados se abren al pagar las 16 corridas. Usan `privado/black_lineas.json` y `privado/black_planos.json` |
+| Líneas y hoja de registro de Black | en su mesa de trabajo, etapa de gemba | La mesa tiene 30 días para revisar condiciones y decide qué anota de cada puerta. Los datos son supuestos del curso y se cambian en `privado/black_lineas.json` y `privado/black_traza.json` |
 | Laboratorio de datos | `laboratorio.html` | Análisis completos de Green (Pareto, mapa térmico, pictograma, desgaste, experimento, decisiones) y Black (diseño de experimentos y los siete pasos). Dentro de una planta cada herramienta se abre al llegar a su etapa; desde Accesos y desde el modo facilitador están todas abiertas |
 | Modo facilitador | botón de la barra, o `academia.html?fac` | Corroborar sellos, guía con tiempos, ranking, evidencias, pruebas, carpeta guía, talleres, descargas y sesión |
 | Caja de mesa | `materiales/index.html` | Lo poco que va en papel |
@@ -48,6 +49,8 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 - **Herramientas** abre 40 fichas cortas, solo para ti: cómo explicar cada una en un minuto, cómo se lee, errores típicos, datos interesantes y respuestas a preguntas. Salen primero las de la etapa en curso. El texto general está en `datos/guia_herramientas.js` y lo de «En este caso» en `privado/guia_herramientas.json`. No abre mientras proyectas.
 - **Carpeta guía** trae cada formato resuelto. «Verla llenarse» lo escribe paso a paso con lo que conviene explicar en cada parte; también se puede ver completa, en blanco, proyectar o imprimir. Si el proyecto de Green o Black no documentó una hoja, lo dice y enseña la de Yellow.
 - Al tocar una mesa, **Su carpeta** enseña lo que lleva escrito. Desde ahí le puedes abrir el ejemplo de una hoja para que lo compare con la suya.
+- **Las mesas lado a lado**, en el menú Mesas, compara rutas, decisiones y tiempos de cada etapa. Se puede proyectar e imprimir. El equipo real no aparece hasta que lo pides.
+- La guía de Green y Black está en `privado/guia_green.json` y `privado/guia_black.json`. Las plantas de las mesas no cargan esos archivos.
 - **Talleres** abre los tres niveles para ti. En internet, Green y Black piden la llave una sola vez y dura lo que dure abierta la ventana.
 - En el menú **Talleres** también se abre Yellow con el reloj en tus manos y con «cómo lo pensó» cada personaje, los ocho finales y las preguntas que nadie supo contestar.
 

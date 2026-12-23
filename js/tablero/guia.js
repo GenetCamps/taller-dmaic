@@ -1,6 +1,6 @@
 /* Guía en vivo del facilitador. Es lo primero que mira: arriba el cronómetro contra los minutos de la guía (#tb-reloj),
    abajo qué sigue ahora y cuándo cortar (#tb-guia). La respuesta del caso vive detrás del botón «Ver la respuesta», para poder proyectar el tablero.
-   Lee window.DM_GUIA[caso] (datos/guia_facilitador.js). Para Green y Black intenta privado/guion_<caso>.json, clave «guia».
+   Lee window.DM_GUIA[caso] (datos/guia_facilitador.js). Para Green y Black lee privado/guia_<caso>.json, que la planta de las mesas no carga.
    Si no hay guía, el tablero sigue funcionando: cronómetro y etapas con los nombres de los sellos. Se cuelga de DM_TAB.guia. */
 (function () {
   "use strict";
@@ -13,7 +13,7 @@
     if (!g && !pedidas[caso] && caso !== "yellow" && window.DM_SYNC.puedePrivado()) {
       pedidas[caso] = 1;
       try {
-        window.DM_SYNC.leerPrivado("guion_" + caso + ".json").then(function (j) { if (j && j.guia && j.guia.etapas) { extra[caso] = j.guia; D.T.html = {}; D.pintar(); } }).catch(function () {});
+        window.DM_SYNC.leerPrivado("guia_" + caso + ".json").then(function (j) { return j && j.guia ? j : window.DM_SYNC.leerPrivado("guion_" + caso + ".json"); /* datos de antes de separar la guía */ }).then(function (j) { if (j && j.guia && j.guia.etapas) { extra[caso] = j.guia; D.T.html = {}; D.pintar(); } }).catch(function () {});
       } catch (e) {}
     }
     return g && Array.isArray(g.etapas) ? g : null;

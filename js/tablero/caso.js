@@ -172,5 +172,5 @@
       '<hr><button role="menuitem" data-a="finales">Los finales<small>A dónde lleva cada camino, en los tres niveles</small></button><button role="menuitem" data-a="sin-respuesta">Preguntas sin respuesta<small>' + (n ? n + (n === 1 ? " pregunta" : " preguntas") + " de las mesas" : "Ninguna por ahora") + "</small></button>", b);
   });
 
-  D.contraClave = contraClave; D.camino = camino; D.caminoHtml = caminoHtml; D.ranking = puestos;
+  D.contraClave = contraClave; D.camino = camino; D.traer = traer; D.decisiones = decisiones; D.quita = quita; D.caminoHtml = caminoHtml; D.ranking = puestos;
 })();

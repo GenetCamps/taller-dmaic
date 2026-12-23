@@ -601,3 +601,22 @@ g.nuevo { animation: mq-sella var(--cine) var(--ease); }
   .exp-doc + .exp-doc { margin-top: 0; break-before: page; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Las mesas lado a lado ---------- */
+.hoja-cuerpo:has(> .cmp-rueda) { padding-top: 0; }
+.cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 var(--t0)/1.4 var(--txt); }
+.cmp th, .cmp td { vertical-align: top; text-align: left; padding: var(--e2) var(--e3); overflow-wrap: anywhere; }
+.cmp thead th { position: sticky; top: 0; z-index: 1; background: var(--tinta); color: var(--papel); font: 600 var(--t2)/1.2 var(--disp); }
+.cmp thead td { width: 21%; position: sticky; top: 0; z-index: 1; background: var(--papel); } .cmp thead small { color: var(--vidrio-txt-s); }
+.cmp small { display: block; font: 400 var(--t-1)/1.35 var(--txt); color: var(--tinta-s); }
+.cmp tbody th { font: 600 var(--t0)/1.3 var(--disp); } .cmp tbody tr + tr > * { border-top: 1px solid var(--concreto-o); }
+.cmp-g th { padding-top: var(--e4) !important; font-size: var(--t2) !important; border-bottom: 2px solid var(--tinta); }
+.cmp p { margin: 0 0 var(--e1); } .cmp .cifra { font-size: var(--t3); }
+.cmp-nada { color: var(--tinta-s); } .cmp-e.fuera { color: var(--rojo-o); } .cmp-e.sigue { color: var(--verde-o); } .cmp-e.abierta { color: var(--tinta-s); }
+.cmp td.cmp-real { background: var(--concreto); } .cmp thead .cmp-real { background: var(--rojo); }
+.cmp-total > * { border-top: 2px solid var(--tinta) !important; }
+.proyecta .cmp { font-size: var(--t1); } .proyecta .cmp small { font-size: var(--t0); }
+@media print {
+  body.imp-cmp > #tb-velo { position: static; display: block !important; height: auto; padding: 0; background: none; } body.imp-cmp .cmp-hoja { position: static; width: 100%; max-height: none; box-shadow: none; transform: none; clip-path: none; }
+  body.imp-cmp .cmp-hoja .hoja-acc, body.imp-cmp .cmp-hoja .cerrar { display: none; } body.imp-cmp .cmp-hoja .hoja-cuerpo, body.imp-cmp .cmp-rueda { overflow: visible; max-height: none; } body.imp-cmp .cmp { font-size: 9pt; } body.imp-cmp .cmp th { font-size: 9pt !important; } body.imp-cmp .cmp small { font-size: 8pt; } body.imp-cmp .cmp tr { break-inside: avoid; } body.imp-cmp .cmp thead th, body.imp-cmp .cmp thead td { position: static; }
+}

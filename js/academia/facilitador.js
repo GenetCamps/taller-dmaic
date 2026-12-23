@@ -14,8 +14,8 @@ const pedido = () => location.hash === '#facilitador' || new URLSearchParams(loc
 const PIEZAS = [
   ['js/sync.js?v=22', () => window.DM_SYNC], ['datos/caso.js', () => window.DM_CASO], ['datos/hallazgos.js', () => window.DM_HALLAZGOS], ['js/evaluacion.js?v=21', () => window.DM_EVAL],
   ['js/puntos.js?v=1', () => window.DM_PUNTOS],
-  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=7'], ['js/tablero/guia.js?v=6'],
-  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=6'], ['js/tablero/carpeta.js?v=2'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
+  ['js/tablero/base.js?v=3'], ['js/tablero/almacen.js?v=3'], ['js/tablero/xlsx.js?v=2'], ['datos/guia_facilitador.js', null, true], ['js/tablero/tablero.js?v=7'], ['js/tablero/guia.js?v=7'],
+  ['js/tablero/seguimiento.js?v=3'], ['js/tablero/descargas.js?v=3'], ['js/tablero/caso.js?v=7'], ['js/tablero/comparar.js?v=1'], ['js/tablero/carpeta.js?v=2'], ['js/tablero/certifica.js?v=2'], ['js/tablero/maqueta.js?v=1'], ['js/tablero/ejemplo.js?v=3'],
   ['datos/guia_herramientas.js?v=1', null, true], ['js/tablero/herramientas.js?v=3'],
 ];
 function pieza([src, ya, opcional]) {
@@ -45,6 +45,7 @@ const MARCO = `
       <div class="tb-grupo">${BOTON('grupo', 'Mesas', ' data-de="mesas" aria-haspopup="true" aria-expanded="false"')}
         <div class="tb-menu" role="menu" data-grupo="mesas" hidden>
           ${RENGLON('ranking', 'Ranking', 'Quién lleva más demostrado. Se puede proyectar')}
+          ${RENGLON('comparar', 'Las mesas lado a lado', 'Qué revisaron, qué decidieron y cuánto tardaron. Se puede proyectar')}
           ${RENGLON('evidencias', 'Evidencias', 'Entregar tarjetas a una mesa o a todas')}
           ${RENGLON('pista', 'Pistas', 'Mandarle una pregunta a una mesa o a todas')}
           ${RENGLON('pruebas', 'Pruebas', 'Capturar la prueba inicial y la final')}
@@ -84,7 +85,7 @@ export function crearFacilitador({ pausar, alSalir }) {
   let nodos = null, css = null, dentro = false, montando = null, antes = null;
 
   async function montar() {
-    css = await hojaDeEstilos('css/tablero.css?v=6'); css.disabled = true;
+    css = await hojaDeEstilos('css/tablero.css?v=7'); css.disabled = true;
     await hojaDeEstilos('css/herramientas.css?v=2');
     for (const p of PIEZAS) await pieza(p);
     const caja = document.createElement('div'); caja.innerHTML = MARCO; nodos = [...caja.children];
