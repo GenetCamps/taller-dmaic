@@ -14,13 +14,13 @@ export function crearRecorrido(mundo, hud, av, { zonas = [], alSaltar = () => {}
   /* ── mapa ── */
   const mapa = h('nav', { class: 'r-mapa', 'aria-label': etiquetaMapa, 'data-sin-avatar': '' }), bot = {};
   for (const z of zonas) {
-    const cuenta = h('i'), b = h('button', { type: 'button', class: z.fuera ? 'r-fuera' : '', title: `Ir a ${z.nombre.toLowerCase()} (tecla ${z.tecla})`, onclick: () => alSaltar(z) }, h('b', { text: z.num }), h('span', { text: z.nombre }), cuenta);
+    const cuenta = h('i'), b = h('button', { type: 'button', class: z.fuera ? 'r-fuera' : '', title: `Ir a ${z.nombre.toLowerCase()}` + (z.tecla == null ? '' : ` (tecla ${z.tecla})`), onclick: () => alSaltar(z) }, h('b', { text: z.num }), h('span', { text: z.nombre }), cuenta);
     bot[z.id] = { b, cuenta, z }; mapa.append(b);
   }
   document.body.append(mapa);
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || !libre() || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('.k-capa--modal *, [aria-modal="true"]')) return;
-    const z = zonas.find(x => String(x.tecla) === e.key); if (z) { e.preventDefault(); alSaltar(z); }
+    const z = zonas.find(x => x.tecla != null && String(x.tecla) === e.key); if (z) { e.preventDefault(); alSaltar(z); }
   });
   setInterval(() => { const id = zonaDe(av.siguiendo ? av.posicion : null); for (const k in bot) bot[k].b.setAttribute('aria-current', String(k === id)); }, 400);
 

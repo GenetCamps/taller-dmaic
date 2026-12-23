@@ -16,6 +16,7 @@ No usa internet, salvo la sesión en vivo entre computadoras.
 | Portal | `academia.html` | Los tres niveles, la mesa, los sellos y los accesos |
 | Yellow, Green y Black | `yellow.html`, `green.html`, `black.html` | Cada caso en su planta, con avatar, entrevistas, evidencias y mesa de trabajo |
 | Carpeta de formatos | botón «Carpeta» en la planta y «Nuestra carpeta» en el portal | Los formatos del curso en blanco (1x1, 5G, Ishikawa, cinco porqués, A3 y demás): 25 hojas en Yellow, 30 en Green y 32 en Black. Los llena la mesa a mano |
+| Experimentos y planos de Black | botones «Experimentos» y «Planos» en su planta | Análisis del experimento (Pareto, interacciones, contorno, superficie y optimizador) y siete planos con cotas. Los resultados se abren al pagar las 16 corridas. Usan `privado/black_lineas.json` y `privado/black_planos.json` |
 | Laboratorio de datos | `laboratorio.html` | Análisis completos de Green (Pareto, mapa térmico, pictograma, desgaste, experimento, decisiones) y Black (diseño de experimentos y los siete pasos). Dentro de una planta cada herramienta se abre al llegar a su etapa; desde Accesos y desde el modo facilitador están todas abiertas |
 | Modo facilitador | botón de la barra, o `academia.html?fac` | Corroborar sellos, guía con tiempos, ranking, evidencias, pruebas, carpeta guía, talleres, descargas y sesión |
 | Caja de mesa | `materiales/index.html` | Lo poco que va en papel |
